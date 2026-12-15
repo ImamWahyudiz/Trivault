@@ -1,0 +1,38 @@
+# Literatur, paper referensi, dan dokumen presentasi lokal
+literature-review/
+*.pdf
+*.pptx
+*.docx
+
+# Hasil kompilasi Arduino / ESP32 / PlatformIO
+build/
+.pio/
+*.bin
+*.elf
+*.hex
+*.map
+*.o
+*.d
+*.a
+*.eep
+
+# Cache & file sementara (Python, Node, log, scratch)
+__pycache__/
+*.py[cod]
+node_modules/
+scratch/
+*.log
+*.tmp
+*.bak
+*.swp
+
+# Konfigurasi IDE, Editor & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Variabel lingkungan & rahasia lokal
+.env
+.env.*
