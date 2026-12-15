@@ -1,0 +1,201 @@
+--- Page 3 ---
+Network 2025, 5, 37 3 of 15
+for interception and minimizing interference from other signals, making it suitable for
+applications such as contactless payments, data transfer, and access control [6].
+NFC operates in a manner similar to RFID technology, utilizing electromagnetic fields
+to establish an interface between devices. If two NFC devices are held close to one another,
+they can exchange data securely, with the initiating device generating the electromagnetic
+field to power passive NFC tags [7]. The technology operates at a frequency of 13.56 MHz,
+limiting its data transfer rates to between 106 kbps and 424 kbps, which makes it unsuitable
+for bandwidth-hungry applications such as streaming or file transfers [8].
+Despite having low bandwidth, NFC has more spatial degrees of freedom, which
+can be used to improve efficiency in scenarios where there are multiple communicating
+devices [6]. NFC systems have the ability to utilize multiple transmit-and-receive antennas
+of varying polarizations to achieve optimal signal reception and enhance communica-
+tion performance. Antenna distance is crucial and must not exceed a set limit, which is
+determined by the antenna size and transmission wavelength, to ensure successful com-
+munication [9]. Security is one of the primary features of NFC due to its short working
+distance; however, it is not impenetrable. Thus, NFC is susceptible to eavesdropping, relay
+attacks, denial-of-service (DoS) attacks, and data forgery on the exchange [9].
+NFCs strive to prevent these types of attacks by using encryption (symmetric or asym-
+metric) and mutual authentication; however, additional security levels, such as biometrics,
+are typically required for high-risk uses [10]. Passive NFC tags, which are powered by an
+active device, have limited storage capacity and computational ability, restricting their use
+in advanced applications and offline authentication scenarios [8]. The energy efficiency
+of NFC is an advantage, particularly in passive mode; however, power provision is re-
+strained, with wireless charging currently capped at 1 W (with a target of 3 W). Active
+NFC devices, such as mobile phones, may experience significant power consumption
+during communication, with implications for battery life [8,10]. It operates in the industrial,
+scientific, and medical (ISM) band, which is shared with other devices, and this can lead to
+interference [10].
+Apart from inductive coupling, NFC can also employ magneto-inductive (MI) princi-
+ples for close-range communication. Magneto-inductive communication relies on magnetic
+field coupling between coils, enabling data transmission in environments where traditional
+RF-based NFC may face challenges, such as in underwater or underground applications [11].
+Unlike conventional NFC, which operates at 13.56 MHz, MI systems can leverage lower
+frequencies for enhanced penetration and reduced interference [6,8]. These systems are
+particularly suited for applications like medical implants, industrial IoT, and secure access
+control, where robust and low-power communication is critical [8,10]. While MI commu-
+nication shares NFC’s proximity-based security advantages, it offers unique benefits in
+non-line-of-sight (NLoS) scenarios, complementing NFC’s role in hybrid VLC systems for
+authentication and device pairing [6,12]. The integration of MI with NFC-VLC frameworks
+could further expand its applicability in RF-restricted or harsh environments, such as
+hospitals or factories [2,10].
+Standardization, such as ISO/IEC 14443 [10] and NDEF, offers compatibility but can
+limit flexibility with future technology [10]. Despite its limitations, NFC is widely accepted
+within consumer electronics and mobile devices for its simplicity and secure proximity-to-
+proximity communications. Advances look to address problems like larger ranges, more
+rapid data transmission speeds, and more robust security mechanisms. Combining NFC
+with other technologies in the process of evolution can further enhance its functionalities,
+rendering it an even more crucial asset within future wireless networks [6,7]. But its intrinsic
+limitations, such as a low range, a low capacity, and susceptibility to attack, tend towards
+having supporting technologies to amplify its functionality and applicability [8,10].
+
+--- Page 4 ---
+Network 2025, 5, 37 4 of 15
+2.2. Visible Light Communication
+Visible Light Communication (VLC) is a wireless communication system that uses
+visible light, which can be supplied by light-emitting diodes (LEDs) in most cases, for data
+transmission and illumination. VLC depends on the fundamental principle of employing
+modulated intensity of LED light to transmit information, with techniques such as on–off
+keying (OOK) [12], orthogonal frequency division multiplexing (OFDM), and Color Shift
+Keying (CSK) [11,13–15]. These modulation techniques allow data transmission by varying
+the light intensity or color, where the simplest type is OOK in which light “on” is a binary
+one and light “off” is a binary zero. More complex methods such as OFDM increase spectral
+efficiency by dividing data into parallel subcarriers, although they also have problems such
+as a high peak-to-average power ratio (PAPR) [13,14]. The bandwidth of VLC is one of
+its strongest capabilities, offering unlicensed bandwidth up to 200 THz [11,13,16], with a
+theoretical data rate of up to 10 Gbps or a Tbps level in the context of 6G networks [15–17].
+The ultrawide bandwidth of VLC makes it a powerful candidate for high-speed communi-
+cation and performs better than traditional RF technologies in certain applications.
+One of the strongest abilities of VLC is its immunity to electromagnetic interference
+(EMI), making it suitable for applications like hospitals and industrial settings where RF
+interference is a concern [13,15]. In addition, VLC systems make use of already installed
+LED infrastructure, enabling dual-use of the system for both communication and lighting,
+hence enhancing energy efficiency and saving on costs [11,14]. The technology also entails
+inherent security benefits, as the visible light signals cannot go through walls, restricting
+communication to light-reachable areas and restricting threats of eavesdropping [11,15,16].
+But VLC has some limitations. Its largest limitation is that it depends on line-of-sight (LoS)
+conditions, and obstacles can cause interference with signal transmission [14,16]. Noise
+from ambient light, such as sunlight or artificial illumination, can also degrade signal
+quality through the injection of noise, necessitating adaptive receivers and noise-canceling
+techniques [11,13,14]. Another issue is flickers, which can cause health problems and show
+instability; they are prevented through methods like Manchester coding or high-frequency
+modulation in a bid to hinder human perception [11,14].
+VLC finds its uses in different areas, starting from indoor blind navigation systems to
+underwater communication by divers [18,19], as well as vehicle-to-vehicle communication
+in a bid to avoid collisions [13,16]. It is also a fundamental part of intelligent illumination
+and IoT networks, where it supports high-rate information exchange in RF-sensitive envi-
+ronments [14,15]. Emerging technologies like machine learning (ML) and Reconfigurable
+Intelligent Surfaces (RISs) are being explored to improve VLC performance, i.e., channel
+equalization and interference mitigation [13,15]. Additionally, VLC convergence with RF
+technologies, such as 60 GHz WiGig, is being explored to create hybrid networks, capitaliz-
+ing on the strengths of both worlds [15,16]. Standardization, such as IEEE 802.15.7, [11]
+is aimed at popularizing VLC and its interoperability with future 6G networks [11,15,16].
+In summary, VLC is a groundbreaking technology with immense potential due to its high
+bandwidth, security, and energy efficiency, though it has some issues that must be resolved
+through ongoing research and innovation.
+2.3. Hybridization of NFC with VLC/LiFi
+Near-Field Communication (NFC) combined with Visible Light Communication (VLC)
+and Light Fidelity (LiFi) is an innovative technique that maximizes smart retailing, secures
+IoT pairing, and enables power-efficient communication systems. It capitalizes on the
+strengths of each technology, NFC-secure proximity-based interaction and VLC light-
+based high-speed data transfer, combining them to create seamless and multi-dimensional
+solutions. We discuss below the integration approaches and the technical enablers of this
+
+--- Page 5 ---
+Network 2025, 5, 37 5 of 15
+synergy. Table 1 summarizes the key differences between NFC and LiFi, highlighting their
+complementary roles in hybrid systems.
+Table 1. Comparison of NFC and LiFi Technologies.
+Feature NFC LiFi
+Communication medium Radio waves (13.56 MHz) Visible light (LEDs)
+Range ≤10 cm Up to 10 m (LoS-dependent)
+Data rate 106–424 kbps Up to 10 Gbps
+Security High (proximity-based authentication) Moderate (requires additional
+authentication)
+Interference immunity Susceptible to RF interference Immune to RF interference
+Power consumption Low (passive tags available) Moderate (requires illumination)
+Typical applications Contactless payments and secure access
+control
+High-speed data transfer, smart lighting,
+and IoT
+Key limitations Limited range and bandwidth Requires a line of sight and ambient
+light interference
+2.4. Integration Strategies
+2.4.1. NFC-VLC for Smart Retail
+In smart retailing environments, NFC and VLC complement each other in a specific
+way to offer interactive and customized shopping experiences. The procedure is that an
+NFC-enabled phone is tapped by a shopper on the tag of the product, and VLC-enabled
+LEDs display targeted ads or product information [20–22]. The interaction is enabled by
+combined protocols and low-power circuits, which make it real-time responsive and eco-
+nomic. For instance, [22]’s SMARTKet system demonstrates how VLC indoor positioning
+can guide customers to products and how NFC-triggered systems offers enhance interactiv-
+ity. The fusion is also in line with [21]’s Y-Mart system, where NFC-enabled electronic shelf
+labels (ESLs) fetch real-time product details from cloud services, which are augmented by
+dynamic VLC lighting.
+2.4.2. Secure IoT Pairing with NFC-LiFi
+NFC’s usage in secure device provisioning is even extended to LiFi systems, where it
+authenticates and associates IoT devices for safe streaming of encrypted data. For example,
+tapping an NFC-enabled phone against a LiFi bulb provisions network credentials and
+cryptographic keys, enabling secure transmission of data of vital information like medical
+records [23–25]. The lightweight NFC key exchange protocol [24] eliminates the need for
+complex public key infrastructures (PKIs) and relies instead on physical proximity and
+symmetric encryption in order to authenticate one another. This is particularly beneficial in
+resource-constrained IoT applications, as noted in [25]’s secure element (SE)-based scheme,
+which combines NFC’s proof of locality with tamper-resistant hardware for end-to-end
+security [25]. In addition, [26]’s NFC-based setup processes entail secure data transfer and
+hardware-protected security, further supporting LiFi integrations in factory and individual
+IoT installations. To highlight the novelty of our NFC-VLC hybridization, Table 2 compares
+its key features with other hybrid VLC systems (e.g., VLC-RF and VLC-OCC) in terms
+of security, data rate, range, and application suitability. Unlike VLC-RF or VLC-OCC,
+NFC-VLC uniquely combines proximity-based authentication (NFC) with high-speed,
+interference-free data transfer (VLC), addressing critical gaps in secure handshaking and
+dynamic environments [3,5,11].
+
+--- Page 6 ---
+Network 2025, 5, 37 6 of 15
+Table 2. Comparison of hybrid VLC systems.
+Feature NFC-VLC (Proposed) VLC-RF [2,3] VLC-OCC [12,18] VLC-LiDAR [19]
+Authentication High (NFC proximity) Low (RF reliant) Moderate (camera-based) None
+Data Rate Up to 10 Gbps (VLC) High (RF + VLC) Low (camera limits) Medium
+Range NFC: ≤10 cm; VLC: ≤10 m RF: Long; VLC: Medium Short (LoS required) Medium (LoS)
+Security Encrypted handshaking RF eavesdropping risks Limited (open LoS) Minimal
+Interference Immunity High (VLC) RF interference Ambient light noise LiDAR cross-talk
+Applications Secure IoT and healthcare Broadband hybrid networks Indoor navigation Autonomous vehicles
+2.5. Technical Enablers
+2.5.1. Unified Protocols
+The coexistence of the ISO/ IEC 18092 (NFC) and IEEE 802.15.7 (VLC) standards
+is critical for interoperability between these technologies [27,28]. The ELIoT project [27]
+emphasizes the alignment of LiFi with 5G and Wi-Fi standards, while the improved NFC
+authentication protocol [28] ensures secure communication within hybrid NFC-VLC ecosys-
+tems. These unified protocols enable seamless integration across smart retail, healthcare,
+and industrial IoT applications.
+2.5.2. Energy Harvesting
+Energy efficiency is a cornerstone of NFC-VLC hybridization. NFC can power LiFi
+wake-up circuits, reducing energy consumption and extending device lifespans [27,29]. The
+energy-adaptive MAC protocol (EA-CSMA/CA) dynamically adjusts contention windows
+based on energy harvesting rates [29], ensuring a fair throughput distribution among VLC
+devices. This model can be extended to NFC-triggered systems, where energy harvested
+from NFC signals complements VLC-based power sources [29].
+2.6. High-Brightness Light-Emitting Diodes (LEDs)
+High-brightness LEDs form the core of VLC systems and serve both as a light source
+and as a data transmitter. These LEDs must possess high bandwidths for modulation in
+order to provide gigabit-order data rates with sufficient luminous flux to be useful as lights.
+Micro-LEDs and RCLEDs, for instance, offer bandwidths over 100 MHz and therefore
+support high-speed data transmission without flicker interference [11,15]. In hybrid NFC-
+VLC schemes, LEDs are typically paired with NFC-activated activation circuits, where NFC
+activates secure handshaking and then VLC LEDs for data transmission. This pairing is
+particularly useful in smart retail, where LEDs display dynamic targeted advertisements
+after NFC authentication [20–22]. Future work emphasizes improving LED efficiency and
+modulation depth to further boost data rates and coverage.
+2.7. Advanced Modulation Schemes
+For maximum spectral efficiency and noise reduction, hybrid systems employ ad-
+vanced modulation schemes. OFDM is increasingly favored in VLC due to its resistance
+to multipath distortion and its high data rate capability [13,14]. However, the high PAPR
+of OFDM necessitates maximum LED linearity control. Alternatively, Color Shift Key-
+ing (CSK) employs multi-wavelength LEDs to encode data in color variations for higher
+throughput in RGB LED-based systems [11,15]. Load modulation or backscattering adap-
+tive modulation techniques are used in NFC to provide optimal energy efficiency during
+authentication [8,10]. Hybrid systems use these approaches, using low-complexity NFC for
+secure pairing and VLC’s high-order modulation for data transfer.

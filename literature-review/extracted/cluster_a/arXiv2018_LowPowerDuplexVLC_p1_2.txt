@@ -1,0 +1,209 @@
+--- Page 1 ---
+Retro-VLC: Enabling Low-power Duplex Visible Light
+Communication
+Angli Liu
+University of Washington
+anglil@cs.washington.edu
+Jiangtao Li
+Microsoft Research, Beijing
+jangtao.li@gmail.com
+Guobin Shen
+Microsoft Research, Beijing
+jacky.shen@microsoft.com
+Chao Sun
+Microsoft Research, Beijing
+v-csun@microsoft.com
+Liqun Li
+Microsoft Research, Beijing
+liqul@microsoft.com
+Feng Zhao
+Microsoft Research, Beijing
+zhao@microsoft.com
+ABSTRACT
+The new generation of LED-based illuminating infrastruc-
+tures has enabled a “dual-paradigm" where LEDs are used
+for both illumination and communication purposes. The ubiq-
+uity of lighting makes visible light communication (VLC)
+well suited for communication with mobile devices and sen-
+sor nodes in indoor environment. Existing research on VLC
+has primarily been focused on advancing the performance
+of one-way communication. In this paper, we present Retro-
+VLC, a low-power duplex VLC system that enables a mobile
+device to perform bi-directional communication with the il-
+luminating LEDs over the same light carrier. The design fea-
+tures a retro-reflector fabric that backscatters light, an LCD
+shutter that modulates information bits on the backscattered
+light carrier, and several low-power optimization techniques.
+We have prototyped the Reader system and made a few battery-
+free tag devices. Experimental results show that the tag can
+achieve a 10kbps downlink speed and 0.5kbps uplink speed
+over a distance of 2.4m. We also outline several potential
+applications of the proposed Retro-VLC system.
+1. INTRODUCTION
+Nowadays, white LEDs have been prevalently deployed
+for illumination purpose for its advantageous properties such
+as high energy efficiency, long lifetime, environment friend-
+liness, to name a few. Being semiconductor devices, LEDs
+also possess another feature, i.e. it can be turned on and
+off instantaneously [22]. This effectively turns illuminat-
+ing LED lights into a carrier and gives rise to a new “dual-
+paradigm” of simultaneous illumination and visible light com-
+munication (VLC). The ubiquity of illuminating infrastruc-
+ture makes this dual-paradigm VLC (i.e., communication
+over existing lighting infrastructures) especially well suited
+for communication with mobile devices or sensor nodes such
+as streaming video to one’s mobile phone or collecting envi-
+ronmental data from home sensors.
+Like any communication system, it is essential to have bi-
+directional (i.e. both LED-to-device downlink and device-
+to-LED uplink) communication capability to ensure relia-
+bility and flexibility. For instance, a minimum requirement
+would be to acknowledge correct or incorrect reception of
+packets. One immediate solution would be using another
+medium such as a radio link to complement the VLC link.
+For instance, ByteLight [2], which exploits LED lighting in-
+frastructure for both communication and localization [19,
+30], has resorted to Bluetooth Low Energy (BLE) for the
+uplink device-to-LED communication. But such solution in-
+curs additional cost and increased overall system complex-
+ity, and undermines the benefits of VLC such as security.
+In this paper, we are interested in a bi-directional com-
+munication system solely relying on VLC. An intuitive way
+to realize bi-directional VLC system is to put together two
+one-way VLC links with reverse transmitting direction, i.e.
+a symmetric solution. It is indeed a viable solution for dedi-
+cated VLC systems. It is perhaps a widely taken assumption,
+as existing work on VLC has primarily been focused on im-
+proving the throughput for one-way link using power hun-
+gry, expensive, dedicated sending/receiving devices and in-
+termediate light concentrating optical components (e.g. lenses)
+[7, 24, 28, 29].
+However, the dual-paradigm nature of a VLC system and
+the practicality considerations render such symmetric solu-
+tion not suitable, for two basic reasons. First, the dual-
+paradigm VLC system, with illumination being the primary
+goal, has quite asymmetric capabilities at the two ends: one
+end is the externally powered lighting LED and the other
+end is the power-constrained mobile or sensor device. Sec-
+ondly, while the position of lights are usually fixed, that of a
+mobile or sensor node can be arbitrary and changing. In par-
+ticular, the weak end cannot afford lighting up a high power
+LED to transmit information especially when communicat-
+ing at a relative large distance (e.g. a few meters for typi-
+cal indoor environments). Using optical light concentrating
+components may allow low-power LEDs being used, but it
+would require precise relative positioning and careful orient-
+ing (with the optical components being steerable) between
+the two ends, and is obviously impractical.
+Inspired by recent work on backscatter communication
+systems [14, 27], in this paper, we present the design and
+implementation of Retro-VLC – a low-power duplex VLC
+1
+arXiv:1801.09812v1 [cs.NI] 30 Jan 2018
+
+--- Page 2 ---
+Solar pannel
+Retro-reflector LCD shutter
+Photodiode
+LED+Photodiode
+Irradiation
+angle
+Incidence
+angleFigure 1: System architecture.
+system that consists of a reader (ViReader) residing in the
+lighting infrastructure and tags (ViTags) integrated in mo-
+bile devices or sensor nodes. The ViReader is made up of an
+externally powered lighting LED, a light sensor (e.g. photo-
+diode) and the control circuits. The ViTag consists of a light
+sensor, a retro-reflective fabric, a transparent LCD shutter
+and the control circuits. One example tag implementation is
+shown in Fig. 1.
+Central to Retro-VLC is the adoption of retro-reflective
+fabric which retrospectively reflects light, i.e. bounces light
+back to the lighting source exactly along its incoming direc-
+tion. Its reflecting nature helps to establish an uplink over
+the same visible light channel established by the high power
+lighting LED, which thus avoids using another high-power
+LED on the weak end and makes it possible to achieve the
+low-power design goal. Its retrospective nature further not
+only allows arbitrary relative positioning between the light-
+ing source and the tag, but also helps to concentrate the re-
+flected light from a scattering light source. The two favor-
+able properties render Retro-VLC an effective visible light
+based backscattering communication system.
+Retro-VLC works as follows. For the downlink (LED-to-
+tag), the LED in ViReader switches on and off at a high fre-
+quency (e.g. 1MHz, to avoid human perceptible flickering),
+turning the illuminating light into a communication carrier.
+Information bits are carried using certain modulation method
+(e.g. Manchester coding). The light signals are picked up by
+the light sensor on ViTag and decoded to restore the informa-
+tion. For the uplink (tag-to-LED) communication, the same
+carrier is leveraged via reflection. To carry bits over the re-
+flected light carrier, we cover the retro-reflector fabric with a
+transparent LCD that serves as a shutter, and adopt On-Off-
+Keying (OOK) modulation over the reflected light carrier by
+controlling the passing or blocking state of the LCD shutter.
+The modulated reflected light carrier is then picked up by
+a photodiode on the ViReader and decoded by a dedicated
+subsystem.
+Two major challenges arose in the design of the Retro-
+VLC system, especially the uplink. The root causes are the
+practicality considerations of the system and the low-power
+requirement of the tag. Specifically, the first challenge is
+the extremely weak and noisy signal (reflected by the re-
+mote tag) received by at the ViReader. We use a photodiode
+with wide field of view (FoV) on the ViReader to avoid con-
+straining the range of possible tag deployment. The wide
+FoV of the photodiode not only makes it less sensitive to the
+reflected lights (as only a tiny portion of its view actually
+corresponds to the retro-reflecting area of a tag), but also
+invites severe interference from the leakage and ambient re-
+flection of the strong downlink signal and carrier. Secondly,
+the low power consumption requirement of ViTag (in hope
+to achieve battery-free operation by only harvesting energy
+from the illuminating LED) entails careful design as well.
+The receiving (demodulation and decoding) unit and modu-
+lation unit (the LCD) on the ViTag consume significant en-
+ergy. The LCD shutter leverages the electric field to con-
+trol the arrangement of liquid crystal molecules (to polarize
+the light). It itself is a capacitor. Frequent charging and
+discharging the LCD consumes relatively significant energy,
+especially when the refresh rate is high. In addition, for sake
+of cost and energy consumption, we do not use any high
+precision oscillator on the ViTag. There is no clock synchro-
+nization between a ViReader and ViTag (s) either.
+We have addressed these challenges with the following
+design. We employ a differential amplifier in the ViReader
+receiver to filter out the noises; we adopt a multi-stage am-
+plification design with feedbacks for automatic gain control
+to pull the system away from self-excitation. With these de-
+signs, we amplify the signal by up to 120dB while ensur-
+ing the stability of the system. We devise a sliding-window
+multi-symbol match filter to handle possible clock offsets
+and drifts between the ViReader and the ViTag. To achieve
+low power consumption of the ViTag, we have followed the
+principles of using as much analog components as possi-
+ble, making the circuit work at the most energy-efficient
+(i.e. close to cut-off) state, and seeking maximal energy
+reuse. In particular, we avoid energy-demanding analog-to-
+digital converters (ADCs) with a specially designed com-
+parator. The microcontroller (MCU) in ViTag handles only
+simple tasks such as parity check and duty cycling, and the
+control of LCD states. We further design an energy reuse
+module that collects almost half of the LCD’s discharging
+current.
+We have implemented several prototypes that demonstrate
+the effectiveness of our Retro-VLC design. We built battery-
+free ViTag device, which operates by harvesting energy from
+the incoming light. Fig. 1 depicts the architecture of a ViTag.
+It is the same size of a credit card, one-third of the area being
+the retro-reflector and two-thirds the polycrystalline silicon
+solar cell. We made two types of ViReader, modified from a
+normal LED bulb and a flashlight, respectively.
+We evaluate our system in locations where illuminating
+LEDs are typically deployed such as office environments.
+We also evaluate in dark chambers for benchmark purpose.
+We measure the maximum communication range between
+the LED and the ViTag with various LED illumination lev-
+2

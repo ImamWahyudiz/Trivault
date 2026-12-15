@@ -1,0 +1,578 @@
+--- Page 1 ---
+Plug-and-Play Quantum-Resistant BLE Pairing for
+Medical Implants via NFC Out-of-Band
+Muhammad Asim Javaid∗, Muhammad Shafay Tanveer Hassan∗, Faaiz Umer∗, Sotirios Panagiotou§,
+Christos Strydis§, Naveed Anwar Bhatti∗, Muhammad Adeel Pasha∗, Muhammad Ali Siddiqi∗§
+∗Syed Babar Ali School of Science and Engineering, Lahore University of Management Sciences, Lahore, Pakistan
+§Department of Neuroscience, Erasmus University Medical Center, Rotterdam, The Netherlands
+Abstract—Bluetooth Low Energy (BLE) pairing establishes
+the cryptographic foundation for secure device communication.
+However, mainstream man-in-the-middle (MITM)-resistant pair-
+ing methods, such as Numeric Comparison and Passkey Entry,
+require user interfaces that implantable medical devices (IMDs)
+inherently lack, making Near-Field Communication (NFC)-
+assisted Out-of-Band (OOB) pairing an attractive alternative.
+Existing NFC-assisted OOB schemes authenticate a classical
+BLE key exchange that remains vulnerable to quantum attacks,
+while the NFC channel itself is susceptible to eavesdropping
+and active injection under stronger threat models. To address
+these limitations, we propose a lightweight, plug-and-play NFC-
+based OOB pairing protocol that performs a post-quantum
+key encapsulation mechanism (KEM) entirely over the NFC
+channel, ensuring that no shared secret is transmitted over
+NFC while reducing long-range radio-frequency (RF) exposure
+during pairing. The proposed protocol requires no modifications
+to the BLE stack and inherently resists RF battery-depletion
+attacks. Evaluation on an IMD-class proof-of-concept testbed
+demonstrates that post-quantum OOB pairing is practical on
+resource-constrained devices, reducing projected battery life by
+less than 0.57% for Kyber-1024 and 0.56% for FireSABER under
+an operational usage model relative to the MITM-vulnerable Just
+Works method.
+Index Terms—IMD, Bluetooth Low Energy, post-quantum
+cryptography, KEM, out-of-band, NFC, battery DoS
+I. INTRODUCTION
+Bluetooth Low Energy (BLE) employs user-mediated meth-
+ods such as numeric comparison or passkey entry to prevent
+MITM attacks during pairing [1]. These approaches, however,
+assume that both devices provide a user interface (screen
+and/or keypad). Implantable medical devices (IMDs) are
+among the most security-sensitive BLE endpoints and typically
+lack any such interface, making such pairing methods infeasi-
+ble (see Fig. 1A). A seemingly straightforward alternative is to
+perform public-key cryptography (PKC) directly over the BLE
+radio channel for key establishment. However, this requires a
+public-key infrastructure (PKI) with certificates, which BLE
+pairing deliberately avoids since devices (including IMDs)
+typically lack Internet connectivity and cannot validate or
+update certificates, making such an approach infeasible in
+practice.
+Consequently, the BLE specification defines an Out-of-Band
+(OOB) pairing method [1], particularly suited for devices
+without a user interface. In OOB pairing, devices exchange
+authentication data over an auxiliary channel (e.g., NFC) and
+subsequently complete the BLE pairing procedure over the
+Fig. 1. (A) BLE pairing with Numeric Comparison / Passkey Entry: User-
+mediated verification of public keys prevents MITM. (B) BLE pairing with
+IMD via NFC OOB: A shared secret is transferred over NFC, leaving it
+vulnerable to eavesdropping. (C) Proposed PQC-based NFC OOB pairing:
+The shared secret is established via KEM, ensuring secrecy and plug-and-
+play compatibility with BLE.
+wireless link to establish an encrypted session (see Fig. 1B).
+The security of this process therefore depends on both the
+OOB channel and the underlying key-establishment mech-
+anism. Among the available OOB technologies, Near-Field
+Communication (NFC) is the preferred choice due to its low
+energy consumption, short nominal range, and widespread sup-
+port in smartphones and clinical programmers [2]. However,
+NFC communications remain susceptible to eavesdropping at
+greater-than-expected distances and, under stronger adversarial
+models, to active injection attacks [3], [4]. Moreover, the BLE
+LE Secure Connections OOB model still relies on classical
+elliptic-curve cryptography for key establishment, leaving it
+vulnerable to future quantum adversaries.
+To address these limitations, we propose a lightweight NFC-
+based OOB pairing protocol that performs a post-quantum
+key encapsulation mechanism (KEM) entirely over the NFC
+channel. This strengthens the OOB exchange against passivearXiv:2610.07870v1 [cs.CR] 6 Oct 2026
+
+--- Page 2 ---
+eavesdropping, renders active MITM infeasible under the
+stated NFC threat model via NFC’s touch-to-access property,
+and reduces long-range RF exposure during pairing. The proto-
+col is fully BLE stack-compatible, requiring no modifications
+to the BLE stack or Bluetooth Core Specification, as the OOB
+exchange is implemented entirely at the application layer. We
+validate the proposed protocol on an IMD-class testbed using
+CRYSTALS-Kyber [5], the basis of NIST’s standardized ML-
+KEM [6], and the Round 3 finalist SABER [7].
+In summary, this paper makes the following contributions:
+C1. We design a lightweight BLE pairing protocol for
+IMDs that uses a post-quantum KEM over the NFC OOB
+channel to prevent passive eavesdropping, strengthen re-
+sistance to active MITM attacks, and mitigate RF-based
+battery denial-of-service (DoS) attacks [8], [9].
+C2. We implement the protocol on a real-world testbed
+demonstrating its plug-and-play compatibility with ex-
+isting BLE stacks.
+C3. We evaluate protocol feasibility on resource-
+constrained IMDs using lattice-based PQC schemes
+(Kyber, SABER), reporting execution time, energy
+consumption, and battery lifetime.
+II. BACKGROUND
+A. BLE Association Models
+BLE defines several association models, i.e., mechanisms
+for establishing shared keying material during pairing, which
+is subsequently used to derive session keys for secure com-
+munication. The achieved security level depends on the de-
+vices’ input/output (I/O) capabilities and the association model
+selected during feature exchange [1]. The main models are
+summarized as follows.
+Just Works establishes a shared key without user verification
+of the peer. It provides no protection against active MITM
+attacks because it lacks authentication. It is the default fallback
+for devices without displays or keypads, including resource-
+constrained endpoints, but is unsuitable for safety-critical
+IMDs due to its weak security.
+In Passkey Entry, one device displays a six-digit passkey
+that the user enters on the other device. This enables au-
+thenticated pairing and strong MITM resistance. However, it
+requires a display on one device and input capability on the
+other, making it impractical for IMDs without a user interface.
+Numeric Comparison displays a six-digit value on both
+devices, which the user confirms as matching. It provides
+strong MITM protection with less user effort than Passkey
+Entry, but similarly requires displays on both devices and is
+therefore unsuitable for IMDs.
+Finally, the Out-of-Band (OOB) model uses a secondary
+channel (e.g., NFC) to exchange authentication data used in
+key derivation. It eliminates the need for displays or keypads
+and is therefore attractive for IMDs. Its security, however,
+depends on the trustworthiness and attack resistance of the
+OOB channel.
+B. The Need for Post-Quantum Cryptography
+PQC studies cryptographic algorithms believed to remain
+secure against adversaries equipped with large-scale quantum
+computers. The urgency stems from the fact that widely de-
+ployed public-key schemes, RSA, Diffie-Hellman, and elliptic-
+curve cryptography (which is used in BLE), would be rendered
+insecure by quantum algorithms such as Shor’s once scalable
+quantum hardware becomes available. This threat is com-
+pounded by “store-now, decrypt-later” adversaries who archive
+encrypted traffic today for future decryption [10]. However,
+PQC primitives generally incur higher computational and
+memory overheads, posing challenges for resource-constrained
+IoT and IMD platforms.
+For bootstrapping on constrained devices, key encapsulation
+mechanisms (KEMs) are particularly suitable for establishing
+shared secrets from which symmetric keys are derived. Among
+these, lattice-based KEMs offer comparatively efficient key
+establishment. In this work, we focus on Kyber and SABER.
+Kyber is the basis of NIST’s standardized ML-KEM, while
+SABER was a Round 3 finalist. They reflect distinct lattice
+design approaches, Module Learning With Errors (Kyber) and
+Module Learning With Rounding (SABER), offering comple-
+mentary perspectives on feasibility in IMD-class devices.
+C. Related Work
+Considerable research effort has been devoted to securing
+IMDs over the past two decades, yet this has not been
+effectively translated into commercial practice [11]; one such
+shortcoming concerns the quantum readiness of the underlying
+communication standards. BLE LE Secure Connections pair-
+ing relies on Elliptic Curve Diffie-Hellman (ECDH). Although
+classically secure, ECDH is vulnerable to quantum adver-
+saries, creating a long-term security gap for these devices.
+Recent work therefore explores lightweight PQC schemes that
+provide quantum resistance without overwhelming constrained
+platforms. Liu et al. [12] propose a backward-compatible
+design that replaces ECDH with KYBER-512 in the BLE
+stack. Their approach maps key generation, encapsulation,
+and decapsulation onto GATT characteristics, while claiming
+interoperability with existing systems. However, the protocol
+still exchanges sensitive information such as the initial pairing
+request, acknowledgment, and public key over the long-range
+RF channel, leaving it vulnerable to active MITM attacks
+despite post-quantum security. Its use of a 404-byte maximum
+transmission unit (MTU) requires support for that negotiated
+size at both endpoints.
+A natural progression is the use of OOB pairing, which
+shifts sensitive key exchange to an auxiliary channel, reducing
+exposure on the BLE RF link itself. Once established, the
+secure link supports normal BLE communication. Candidate
+OOB channels include wired links, body-coupled communi-
+cation (BCC), optical signaling (e.g., LED/QR codes), human
+motion, and NFC, each offering different trade-offs in usabil-
+ity, hardware constraints, and threat assumptions [13]–[19].
+Among these, NFC is the most practical option for IMDs
+and constrained IoT devices. It enforces close proximity, is
+
+--- Page 3 ---
+widely supported on smartphones and clinical programmers,
+and enables an intuitive touch-to-pair workflow. Consequently,
+it has become the de facto OOB channel in industry practice
+and joint NFC Forum/Bluetooth SIG specifications [2].
+In current (non-IMD) deployments, NFC is commonly used
+to convey BLE OOB authentication data without additional
+protection, relying on the short operating range of NFC to
+provide security. However, prior studies demonstrate passive
+eavesdropping beyond nominal distances [3] and active injec-
+tion attacks at close proximity with specialized hardware [4].
+Therefore, while NFC remains the most practical OOB channel
+for IMDs, its security assumptions require strengthening.
+In summary, several BLE pairing methods have been ex-
+plored in the literature [20]; however, to the best of our
+knowledge, none demonstrates a quantum-resistant OOB pair-
+ing mechanism that leaves the BLE stack unmodified. Our
+approach is the first to achieve this, securing the pairing
+process itself against passive eavesdropping, rendering active
+MITM attacks infeasible under the stated NFC threat model,
+and mitigating RF-based battery DoS attacks.
+III. SYSTEM AND THREAT MODELS
+A. System Overview
+We consider a system comprising two main components:
+an IMD and a programmer (e.g., tablet or smartphone), as
+illustrated in Fig. 1C. The IMD is a resource-constrained
+endpoint, while the smartphone serves as a resource-rich
+interface for users and clinicians. Communication between
+these components occurs over two complementary channels:
+(i) NFC is used as a short-range OOB channel for bootstrap-
+ping cryptographic material during pairing, after which (ii)
+BLE provides the primary, higher-bandwidth link for ongoing
+encrypted data exchange.
+B. Threat Model
+We model the adversary as a probabilistic polynomial-
+time (PPT) algorithm A interacting with honest protocol
+participants over the BLE and NFC channels.
+1) Channel Model:
+a) Bluetooth Channel.: The Bluetooth channel is mod-
+eled under the standard Dolev–Yao adversarial setting. A has
+full control over this channel and may:
+• eavesdrop on all messages,
+• block, delay, replay, or reorder transmissions,
+• inject arbitrary protocol-level messages,
+• initiate and interleave concurrent protocol sessions.
+b) NFC Channel.: Due to its physical proximity re-
+quirements, NFC communication requires close-range inter-
+action. We assume that large-scale or remote physical-layer
+manipulation of the NFC carrier signal requires specialized
+hardware and close physical access beyond that of a typical
+remote adversary. Empirical studies report that passive NFC
+eavesdropping is feasible at distances of up to approximately
+10 m under favorable conditions [3], while practical active
+injection and relay attacks are generally limited to distances
+below approximately 0.5 m under laboratory conditions [4],
+reflecting the substantially tighter proximity constraints of
+active attacks relative to passive eavesdropping. Accordingly,
+active physical-layer signal injection is considered infeasible
+under this model; since replaying a captured message or
+relaying a live exchange likewise requires actively transmitting
+into the NFC near-field at this same close range, we treat
+replay and relay as similarly infeasible against a remote
+adversary. We therefore assume that, within communication
+range, the adversary is limited to passive eavesdropping on
+NFC exchanges.
+2) Cryptographic Assumptions: All employed crypto-
+graphic primitives (hash functions, MACs, authenticated en-
+cryption, and key derivation functions) satisfy their standard
+security definitions. Each NFC key exchange establishes fresh
+keying material. The lattice-based KEM is assumed to be IND-
+CCA secure against probabilistic polynomial-time adversaries.
+3) Security Arguments:
+Theorem 1 (Resistance to MITM on NFC KEM Exchange).
+Under the above channel models and assumptions, a textbook
+MITM on the NFC-based post-quantum KEM is infeasible.
+Proof Sketch. A classical MITM attack on unauthenticated
+public-key exchange requires the adversary to intercept and
+substitute public keys, thereby establishing separate shared
+secrets with each honest party. Under our NFC threat model,
+the adversary may passively eavesdrop but cannot synthesize
+new protocol-compliant messages or perform real-time modi-
+fication of NFC frames.
+Since public-key substitution is excluded by assumption, the
+adversary cannot instantiate two independent KEM sessions
+with the honest devices. Moreover, by the IND-CCA security
+of the underlying lattice-based KEM, passive observation
+alone does not reveal the derived shared secret. Therefore,
+under the stated proximity-constrained NFC model, a textbook
+MITM attack on the NFC-based PQC KEM is infeasible.
+Theorem 2 (Protection Against Remote RF Battery DoS).
+Under the aforementioned channel models, a PPT adversary
+without close physical proximity cannot induce unbounded
+energy consumption on the IMD via the BLE interface.
+Proof Sketch. Protocol initiation is exclusively triggered via
+NFC, and the IMD enables BLE only after successful NFC
+interaction. The adversary has full control over BLE but NFC
+is proximity-constrained and excludes active signal injection,
+replay, and relay; hence a remote adversary cannot initiate
+NFC and therefore cannot activate BLE. Since BLE remains
+disabled without valid NFC initiation, repeated high-energy
+radio activity cannot be remotely triggered.
+Within NFC range, an adversary is limited to passive eaves-
+dropping and therefore cannot generate fresh valid session
+initiations on its own. Consequently, remote RF-based battery
+DoS is infeasible under the stated assumptions.
+IV. PROPOSED PROTOCOL
+Our protocol first establishes a shared secret via a brief
+exchange over the NFC OOB channel, which is then used
+
+--- Page 4 ---
+Fig. 2. Proposed secure BLE communication protocol.
+to generate a symmetric session key to secure the BLE
+communication (see Fig. 1C). To preserve compatibility with
+existing BLE implementations, our design performs the entire
+post-quantum key encapsulation over the NFC OOB channel
+while leaving the BLE stack and Security Manager Protocol
+(SMP) unchanged. This approach avoids exposing public key
+exchange material over the long-range BLE radio channel
+and avoids dependence on larger negotiated BLE MTUs, both
+limitations of the KYBER-512-over-GATT design in [12].
+Consequently, the proposed protocol supports plug-and-play
+deployment with commodity BLE devices while providing
+quantum-resistant OOB bootstrapping. The protocol is illus-
+trated in detail in Fig. 2.
+A. Public Key Transfer (Programmer → IMD)
+The protocol begins when the programmer sends an NFC
+application-selection request containing an application identi-
+fier (AID), which the IMD acknowledges. The programmer
+generates a post-quantum KEM key pair (pk, sk) and sends
+the public key pk to the IMD for encapsulation. This design
+confines the IMD to a single encapsulation operation, leaving
+resource-intensive key generation and decapsulation to the
+programmer, while avoiding certificate overhead since active
+MITM attacks are infeasible (Theorem 1).
+Because PQC public keys exceed NFC payload limits, the
+key is fragmented into packets, each with a slim header for
+reassembly and duplicate/replay detection against a proximate
+attacker. A stop-and-wait protocol ensures the programmer
+sends one fragment at a time, waiting for IMD acknowl-
+edgment before proceeding (Algorithm 1). This guarantees
+Algorithm 1 Stop-and-Wait Fragment Transmission over NFC
+Require: M , Cmax, timeout τ , retry limit R, session s, type tag
+1: Split M into fragments {F1, F2, . . . , Fn}, |Fi| ≤ Cmax
+2: for i = 1 → n do
+3: Hi ← (tag, |M |, offseti, |Fi|, s)
+4: for r = 0 → R do ▷ Initial attempt plus R retries
+5: Send (Hi, Fi); await matching ACK/NACK or τ
+6: On ACK: break; on NACK/timeout: continue
+7: end for
+8: If no matching ACK: abort transfer
+9: end for
+▷ Receiver verification
+10: buffer ← ∅; bytes received ← 0
+11: for each (Hi, Fi) received do
+12: if header or payload invalid for this transfer then
+13: Send NACK; discard fragment
+14: else if exact duplicate of an accepted fragment then
+15: Resend ACK; do not append
+16: else if offseti = bytes received then
+17: Append Fi; bytes received ← bytes received+|Fi|; ACK
+18: If bytes received = |M |: deliver M once
+19: else
+20: Send NACK; discard fragment
+21: end if
+22: end for
+complete reconstruction without exceeding the IMD’s limited
+memory while preventing loss, duplication, or reordering.
+B. Ciphertext Transfer (IMD → Programmer)
+After reassembling the public key, the IMD generates a
+shared secret ss and encapsulates it using pk to produce
+ct = encpk(ss). If ct exceeds the NFC frame size, it is frag-
+mented into packets with headers specifying message type and
+total length for correct reassembly. The IMD sends fragments
+using the same stop-and-wait protocol (Algorithm 1), awaiting
+acknowledgment before sending the next. Once fully received,
+the programmer decapsulates ct with sk to recover ss.
+C. Key Derivation and Secure Communication
+The protocol establishes a shared secret through a post-
+quantum KEM exchange over the NFC out-of-band channel.
+Both endpoints derive a symmetric key k from this secret using
+a key-derivation function and use authenticated encryption to
+protect application data transmitted over BLE. NFC carries
+the KEM public key and ciphertext, not k itself. This OOB
+exchange bootstraps a secure channel at the Generic Attribute
+Profile (GATT) application layer and does not perform BLE
+SMP pairing. Android restricts OOB bond creation to system-
+privileged apps [21], while iOS exposes no pairing parameters
+through CoreBluetooth [22]. BLE remains disabled until the
+NFC key exchange completes.
+V. IMPLEMENTATION
+A. Hardware Setup
+The proof-of-concept IMD uses an ESP32-S3 connected
+to an NXP PN532 NFC transceiver via SPI. The ESP32-
+S3 provides BLE connectivity and sufficient processing for
+post-quantum operations under resource constraints, while the
+
+--- Page 5 ---
+Fig. 3. Left: Experimental setup for measuring IMD current during NFC-
+OOB key exchange and BLE data transmission. Right: Oscilloscope trace of
+the voltage drop across the series current-sense resistor.
+PN532 is a commodity NFC frontend typical in embedded
+systems. The programmer is a Samsung Galaxy A54 running
+Android 14, acting as NFC initiator and BLE central. Fig. 3
+(left) shows the experimental setup.
+B. Software Setup
+On the IMD side, the protocol is implemented using the
+built-in Bluedroid stack for BLE services. Cryptographic op-
+erations use the Open Quantum Safe liboqs library [23]
+for Kyber and the reference SABER implementation from
+COSIC [24]. On the programmer side, a mobile application
+was developed in Flutter v3.19. Native Kotlin modules are
+invoked through platform channels to access Android’s IsoDep
+API for NFC and the BluetoothGatt API for BLE services.
+C. Packet Fragmentation and Reassembly
+Each PQC public-key/ciphertext fragment (see Algorithm 1)
+includes a fixed 34-byte header: Message Tag (8 B), iden-
+tifying the message type (public key or ciphertext); Total
+Message Length (4 B), specifying the total message length
+in bytes; Byte Offset (4 B), indicating the fragment’s zero-
+based starting byte position within the message; Fragment
+Length (2 B), specifying the number of data bytes carried
+(0–200); and Session ID (16 B), associating fragments with
+the same key-exchange session. With up to 200 data bytes,
+each fragment occupies at most 234 bytes including its header,
+fitting within the 255-byte data field of a short command
+application protocol data unit (APDU).
+VI. RESULTS
+A. Execution Time and Memory Footprint
+As reported in Table I and illustrated in Fig. 4A, end-to-
+end NFC–OOB session durations (Key ex. time) range from
+11.4 s to 20.7 s for Kyber and 11.8 s to 20.3 s for SABER.
+The increase in duration correlates directly with the growth in
+ciphertext and public key sizes since larger messages require
+proportionally more NFC fragments to transmit. The encapsu-
+lation times for all variants are in the range of 10.0 to 47.2 ms
+(cf. Table I), representing less than 0.25% of the corresponding
+session duration. These results indicate that session duration is
+dominated by NFC transfer and fragmentation overhead rather
+than by KEM computation. Moreover, all variants remain
+Fig. 4. (A) OOB key exchange durations. (B) Battery life (1.5 Ah) vs.
+frequency of re-pairing events.
+within the resource limits of IMD-class microcontrollers. The
+compiled firmware image sizes are in the range of 0.93 to
+0.96 MB, and reported DRAM usage remains below 45%.
+B. Energy Consumption and Autonomy
+The oscilloscope trace in Fig. 3 (right) records the voltage
+drop Vsense(t) across a 1 Ω precision current-sense resistor
+placed in series with the IMD supply. We converted each
+sample to current using Ohm’s law, I(t) = Vsense(t)/1 Ω,
+and time-averaged the samples belonging to each labeled
+protocol phase. With the ESP32-S3 clocked at 80 MHz, this
+procedure yielded average currents of 25 mA during NFC
+operation and 35 mA during BLE operation. Fig. 4B shows
+the resulting projected battery lifetimes for a 1.5 Ah, 3.3 V
+battery, assuming a typical pacemaker stimulation energy of
+20 μJ per heartbeat, an average heart rate of 70 beats/min [15],
+and one 60 s BLE session per day. This operational model
+assumes that the established symmetric key is retained across
+daily BLE sessions and refreshed through a monthly NFC
+exchange. Compared with the MITM-vulnerable Just Works
+baseline, the quantum-resistant NFC-OOB protocol reduces
+projected battery life by less than 0.57% for Kyber-1024 and
+0.56% for FireSABER under this one-re-pairing-event-per-
+month operational workload.
+VII. DISCUSSION
+The prototype demonstrates NFC-assisted post-quantum key
+establishment without BLE stack modifications. Its 11.4–20.7 s
+exchange duration is suited to infrequent, supervised medical
+procedures. KEM encapsulation accounts for less than 0.25%
+of this duration, making NFC transport the main optimization
+target. Larger NFC transfer payloads, higher supported bit
+rates, and fewer acknowledgment round trips could reduce
+latency; hardware acceleration would provide a smaller, com-
+plementary improvement.
+
+--- Page 6 ---
+TABLE I
+MICRO-BENCHMARK RESULTS FOR KYBER AND SABER VARIANTS ON ESP32-S3.
+Algorithm / Variant pk gen. & trans. time (μs) ct gen. time (μs) Encaps (μs) Key ex. time (μs) ct size (B) Image size (B) DRAM usage (%)
+Kyber-512 4 652 878 10 508 10 000 11 421 778 768 929 756 42.66
+Kyber-768 6 977 926 15 743 15 300 16 062 045 1088 929 676 43.73
+Kyber-1024 9 304 518 22 517 22 000 20 712 095 1568 929 772 44.94
+LightSABER 4 789 729 17 447 16 800 11 792 524 672 957 548 42.81
+SABER 6 085 585 30 733 30 100 15 522 213 992 957 236 43.84
+FireSABER 8 480 967 47 820 47 200 20 342 097 1568 957 360 44.88
+Under the stated NFC threat model (Theorem 1), close
+physical access to the patient is treated as a basis for trust,
+and NFC touch-to-access provides implicit authorization to
+initiate pairing without pre-provisioned programmer creden-
+tials or certificate exchange. Keeping BLE disabled until NFC
+initiation also limits exposure to remote RF-based battery DoS
+(Theorem 2).
+VIII. CONCLUSION
+We have presented a lightweight, plug-and-play post-
+quantum pairing protocol for BLE-enabled IMDs that lever-
+ages NFC as an out-of-band channel. By integrating lattice-
+based KEMs (Kyber and SABER) into the NFC-assisted key
+exchange without modifying the BLE stack, the approach
+protects against passive eavesdropping, renders active MITM
+attempts infeasible under the stated NFC threat model, and
+mitigates RF-based battery DoS attacks, while imposing min-
+imal overhead on resource-constrained IMDs. Experimental
+results on an IMD-class testbed demonstrate feasible execution
+times, memory footprints, and energy consumption, with a
+projected battery-life reduction below 0.57% for Kyber-1024
+and 0.56% for FireSABER under operational usage assump-
+tions. As session duration is dominated by NFC transfer rather
+than KEM computation, future work will focus on reducing
+transport latency through optimized NFC framing.
+REFERENCES
+[1] Bluetooth SIG, “Bluetooth Core Specification, Vol. 3, Part H:
+Security Manager Protocol / Security Manager Specification,”
+2023, [Online]. Available: https://www.bluetooth.com/specifications/
+specs/core-specification/.
+[2] NFC Forum, “Bluetooth Secure Simple Pairing Using NFC,” Application
+Document, Version 1.3, Nov. 2020, document ID: BTSSP, Final.
+[3] A. A. Al Islam, T. Chakraborty, T. A. Khan, M. Zoraf, and C. S. Hyder,
+“Towards defending eavesdropping on NFC,” Journal of Network and
+Computer Applications, vol. 100, pp. 11–23, 2017.
+[4] Y. Sun, S. Kumar, S. He, J. Chen, and Z. Shi, “You foot the bill!
+Attacking NFC with passive relays,” IEEE Internet of Things Journal,
+vol. 8, no. 2, pp. 1197–1210, 2020.
+[5] R. Avanzi, J. Bos, L. Ducas, E. Kiltz, T. Lepoint, V. Lyubashevsky,
+J. M. Schanck, P. Schwabe, G. Seiler, D. Stehl´e et al., “CRYSTALS-
+Kyber algorithm specifications and supporting documentation,” NIST
+PQC Round, vol. 2, no. 4, pp. 1–43, 2019.
+[6] National Institute of Standards and Technology, “Module-Lattice-Based
+Key-Encapsulation Mechanism Standard,” U.S. Department of Com-
+merce, Tech. Rep. FIPS 203, 2024.
+[7] J.-P. D’Anvers, A. Karmakar, S. Sinha Roy, and F. Vercauteren, “Saber:
+Module-LWR based key exchange, CPA-secure encryption and CCA-
+secure KEM,” in International Conference on Cryptology in Africa.
+Springer, 2018, pp. 282–305.
+[8] M. A. Siddiqi, W. A. Serdijn, and C. Strydis, “Zero-power defense done
+right: Shielding IMDs from battery-depletion attacks,” Journal of Signal
+Processing Systems, vol. 93, no. 4, pp. 421–437, 2021.
+[9] M. A. Siddiqi and C. Strydis, “Towards realistic battery-DoS protection
+of implantable medical devices,” in Proceedings of the 16th ACM
+international conference on computing frontiers, 2019, pp. 42–49.
+[10] C. Paar, J. Pelzl, and T. G¨uneysu, Understanding cryptography: from
+established symmetric and asymmetric ciphers to post-quantum algo-
+rithms. Springer Nature, 2024.
+[11] M. A. Siddiqi, M. Taouil, S. Hamdioui, and C. Strydis, “Securing
+medical implants: Still a long way to go,” TechRxiv preprint, 2022.
+[12] T. Liu, G. Ramachandran, and R. Jurdak, “Towards Quantum Resilient
+IoT: A Backward-Compatible Approach to Secure BLE Key Exchange
+Against Quantum Threats,” in Proceedings of the 9th ACM/IEEE Con-
+ference on Internet of Things Design and Implementation (IoTDI 2024).
+Institute of Electrical and Electronics Engineers Inc., 2024, pp. 170–180.
+[13] K. Yazdandoost, R. Chavez-Santiago, and I. Balasingham, “Energy-
+Efficient Body Area Network Transceiver Using Body-Coupled
+Communication,” in Body Area Networks: Technology, Applications,
+and Systems, R. Chavez-Santiago, I. Balasingham, and K. Yazdandoost,
+Eds. Springer, 2018, pp. 173–190. [Online]. Available: https:
+//link.springer.com/chapter/10.1007/978-3-319-93100-5 8
+[14] M. Zhang, E. Marin, M. Ryan, V. Kostakos, T. Murray, B. Tag, and
+D. Oswald, “OOBKey: Key Exchange with Implantable Medical Devices
+Using Out-Of-Band Channels,” in Proceedings of the 19th International
+Conference on Availability, Reliability and Security, 2024, pp. 1–13.
+[15] M. A. Siddiqi, R. H. Beurskens, P. Kruizinga, C. I. De Zeeuw, and
+C. Strydis, “Securing Implantable Medical Devices Using Ultrasound
+Waves,” IEEE Access, vol. 9, pp. 80 170–80 182, 2021.
+[16] S. Latvala, M. Sethi, and T. Aura, “Evaluation of out-of-band channels
+for IoT security,” SN Computer Science, vol. 1, no. 1, p. 18, 2020.
+[17] J. Mao, H. Yang, and B. Zhao, “An investigation on ground electrodes
+of capacitive coupling human body communication,” IEEE transactions
+on biomedical circuits and systems, vol. 11, no. 4, pp. 910–919, 2017.
+[18] Y. Chung, H. Lee, D. Lee, S. Ha, and M. Je, “Implantable Galvanic-
+Coupled Body Channel Communication Transceiver with Serpentine-
+Interconnection Electrode Pair for Post-Operative Monitoring of Joint
+Replacement,” in 2025 IEEE International Symposium on Circuits and
+Systems (ISCAS). IEEE, 2025, pp. 1–5.
+[19] D. Inyangson, A. Gaur, A. Almogbil, T. M. Jois, and A. D. Rubin, “SoK:
+Security in the Inaudible World,” in 18th ACM Conference on Security
+and Privacy in Wireless and Mobile Networks, 2025, pp. 211–223.
+[20] M. Shi, J. Chen, K. He, H. Zhao, M. Jia, and R. Du, “Formal Analyzing,
+Attacking, and Patching of Bluetooth Pairing Protocols,” IEEE Internet
+of Things Journal, 2025.
+[21] Google, “Manifest.permission – BLUETOOTH PRIVILEGED,”
+https://developer.android.com/reference/android/Manifest.permission#
+BLUETOOTH PRIVILEGED, 2024, accessed: 2025-09-01.
+[22] Apple Inc., “Core Bluetooth Framework Documentation,” https:
+//developer.apple.com/documentation/corebluetooth/, 2024, accessed:
+2025-09-01.
+[23] Open Quantum Safe Project, “liboqs: C library for quantum-resistant
+cryptographic algorithms,” GitHub repository, 2025, [Online]. Available:
+https://github.com/open-quantum-safe/liboqs.
+[24] KU Leuven COSIC, “SABER: Module-LWR based key encapsulation
+mechanism (Reference Implementation),” GitHub repository, 2025, [On-
+line]. Available: https://github.com/KULeuven-COSIC/SABER.

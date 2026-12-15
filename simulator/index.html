@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TriVault · Simulator Akses Tri-Band ECIES</title>
+<style>
+:root {
+  --bg: #EEF1F5; --surface: #FFFFFF; --surface-subtle: #F8FAFC;
+  --ink: #0F172A; --ink-secondary: #475569; --ink-muted: #64748B;
+  --line: #E2E8F0; --line-strong: #CBD5E1; --navy: #0B1F3A;
+  --emerald: #047857; --emerald-bg: #ECFDF5; --emerald-line: #A7F3D0;
+  --amber: #B45309; --amber-bg: #FFFBEB; --amber-line: #FDE68A;
+  --crimson: #B91C1C; --crimson-bg: #FEF2F2; --crimson-line: #FECACA;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.5; }
+.sim-header {
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  padding: 13px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.sim-brand { display: flex; align-items: center; gap: 10px; }
+.sim-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--navy); color: #FFF; display: grid; place-items: center; }
+.sim-header h1 { font-size: 15.5px; font-weight: 700; letter-spacing: -0.015em; }
+.sim-sub { font-size: 12px; color: var(--ink-muted); }
+.header-controls { display: flex; align-items: center; gap: 8px; }
+.ctrl-btn { font-size: 12.5px; font-weight: 600; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); cursor: pointer; }
+.ctrl-btn.on { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald); }
+
+.workbench { max-width: 1460px; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: 382px 412px 1fr; gap: 18px; align-items: start; }
+@media (max-width: 1240px) { .workbench { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 840px) { .workbench { grid-template-columns: 1fr; } }
+
+.phone-shell { background: #111827; border-radius: 30px; padding: 11px; box-shadow: 0 14px 32px rgba(15,23,42,0.16); }
+.phone-screen { background: #F4F6F9; border-radius: 20px; min-height: 630px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.phone-statusbar { background: #FFF; color: var(--ink-muted); font-family: var(--mono); font-size: 10.5px; padding: 6px 14px 2px; display: flex; justify-content: space-between; }
+.phone-appheader { background: #FFF; border-bottom: 1px solid var(--line); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; }
+.phone-body { padding: 14px; flex: 1; overflow-y: auto; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; overflow: hidden; margin-bottom: 13px; }
+.panel-section { padding: 15px; }
+.panel-section + .panel-section { border-top: 1px solid var(--line); }
+h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 5px; }
+.desc { font-size: 12.5px; color: var(--ink-secondary); margin-bottom: 12px; }
+.notice { padding: 10px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 500; margin-bottom: 12px; border: 1px solid var(--line); background: var(--surface-subtle); }
+.notice.warn { background: var(--amber-bg); border-color: var(--amber-line); color: #78350F; }
+.notice.ok { background: var(--emerald-bg); border-color: var(--emerald-line); color: #064E3B; }
+.notice.err { background: var(--crimson-bg); border-color: var(--crimson-line); color: #7F1D1D; }
+
+.band-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 13px; }
+.band-item { padding: 8px 7px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-subtle); font-size: 11px; }
+.band-item .b-name { font-weight: 700; }
+.band-item .b-sub { font-size: 10px; color: var(--ink-muted); }
+.band-item.active { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber); }
+.band-item.active .b-sub { color: var(--amber); }
+.band-item.done { background: var(--emerald-bg); border-color: var(--emerald-line); color: var(--emerald); }
+.band-item.done .b-sub { color: var(--emerald); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 42px; padding: 9px 14px; border: 1px solid transparent; border-radius: 9px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-primary { background: var(--navy); color: #FFF; }
+.btn-amber { background: #B45309; color: #FFF; }
+.btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.btn-sm { min-height: 30px; width: auto; padding: 4px 10px; font-size: 12px; border-radius: 7px; }
+.mono-num { font-family: var(--mono) !important; font-variant-numeric: tabular-nums; }
+
+.vault-pass { background: var(--surface); border: 1px solid var(--emerald-line); border-radius: 13px; overflow: hidden; }
+.pass-top { background: var(--emerald-bg); padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; }
+.pass-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--emerald); }
+.pass-body { padding: 14px; border-top: 1px dashed var(--emerald-line); }
+.token-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--navy); color: #FFF; padding: 11px 13px; border-radius: 9px; margin: 6px 0 10px; }
+.token-code { font-family: var(--mono); font-size: 16.5px; font-weight: 700; letter-spacing: 0.06em; }
+.copy-btn { background: rgba(255,255,255,0.14); color: #FFF; border: 1px solid rgba(255,255,255,0.22); border-radius: 6px; padding: 5px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.secret-doc { background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: var(--ink); }
+
+.phone-lifi-overlay { position: absolute; inset: 0; background: #000; color: #FFF; z-index: 30; display: none; flex-direction: column; justify-content: space-between; padding: 20px 14px; }
+.phone-lifi-overlay.white-flash { background: #FFF !important; color: #000 !important; }
+.aperture-circle { width: 192px; height: 192px; margin: auto; border-radius: 50%; border: 2px solid rgba(255,255,255,0.42); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 14px; cursor: pointer; }
+.phone-lifi-overlay.white-flash .aperture-circle { border-color: rgba(0,0,0,0.22); }
+.wf-grid { display: grid; grid-template-columns: 1.4fr repeat(8, 1fr); gap: 3px; margin-bottom: 12px; }
+.wf-item { font-family: var(--mono); font-size: 9.5px; text-align: center; padding: 5px 1px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.28); }
+.wf-item.sent { background: #10B981; border-color: #10B981; color: #000; font-weight: 700; }
+
+.board-panel { background: #111827; color: #E2E8F0; border-radius: 14px; padding: 14px; border: 1px solid #334155; }
+.board-box { background: #1E293B; border: 1px solid #334155; border-radius: 10px; padding: 11px; margin-bottom: 10px; }
+.board-title { font-size: 12.5px; font-weight: 700; color: #F8FAFC; margin-bottom: 7px; }
+.led-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; text-align: center; }
+.led-unit { background: #0F172A; border: 1px solid #334155; border-radius: 8px; padding: 8px 4px; }
+.led-bulb { width: 19px; height: 19px; border-radius: 50%; margin: 0 auto 4px; background: #334155; }
+.led-bulb.red-on { background: #EF4444; box-shadow: 0 0 12px #EF4444; }
+.led-bulb.yel-on { background: #F59E0B; box-shadow: 0 0 12px #F59E0B; }
+.led-bulb.grn-on { background: #10B981; box-shadow: 0 0 12px #10B981; }
+.led-bulb.buz-on { background: #38BDF8; box-shadow: 0 0 12px #38BDF8; }
+.led-caption { font-family: var(--mono); font-size: 9.5px; color: #94A3B8; }
+.rfid-grid { display: grid; gap: 6px; }
+.hw-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #0F172A; color: #F8FAFC; font-size: 12px; font-weight: 600; cursor: pointer; text-align: left; }
+.hw-btn:hover { border-color: #60A5FA; background: #172554; }
+.hw-btn.danger { border-color: #7F1D1D; color: #FCA5A5; }
+.hw-uid { font-family: var(--mono); font-size: 10.5px; color: #93C5FD; }
+.ldr-chamber { display: flex; align-items: center; gap: 10px; background: #0F172A; border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; }
+.ldr-eye { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #D97706; background: #1E293B; display: grid; place-items: center; font-family: var(--mono); font-size: 8.5px; font-weight: 700; flex-shrink: 0; }
+.ldr-eye.lit { background: #FEF08A; color: #000; }
+canvas#scopeCanvas { width: 100%; height: 58px; background: #020617; border: 1px solid #334155; border-radius: 6px; display: block; }
+.serial-box { background: #020617; border: 1px solid #334155; border-radius: 6px; padding: 8px 9px; font-family: var(--mono); font-size: 10.5px; color: #A7F3D0; height: 112px; overflow-y: auto; }
+
+.right-shell { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.subtabs { display: flex; gap: 4px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--surface-subtle); flex-wrap: wrap; }
+.subtab-btn { border: none; background: transparent; padding: 11px 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-muted); border-bottom: 2px solid transparent; cursor: pointer; margin-bottom: -1px; }
+.subtab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
+.right-body { padding: 16px; }
+.sniffer-box { background: #0B1120; color: #E2E8F0; border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 11px; line-height: 1.5; max-height: 290px; overflow-y: auto; }
+.pkt-row { padding: 6px 0; border-bottom: 1px solid #1E293B; }
+.pkt-row:last-child { border-bottom: none; }
+.pkt-meta { color: #93C5FD; font-weight: 700; }
+.pkt-hex { color: #FDE68A; word-break: break-all; margin-top: 2px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+input[type="text"], textarea, select { width: 100%; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; font-family: var(--sans); font-size: 13px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); background: var(--surface-subtle); }
+tr:last-child td { border-bottom: none; }
+.pill { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.pill-ok { background: var(--emerald-bg); color: var(--emerald); }
+.pill-err { background: var(--crimson-bg); color: var(--crimson); }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="sim-header">
+  <div class="sim-brand">
+    <div class="sim-mark" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+      </svg>
+    </div>
+    <div>
+      <h1>TriVault · Simulator Per-Card ECIES Sealed Box + X25519 CBR</h1>
+      <div class="sim-sub">Tiap Kartu Pesan Terisolasi · X25519(e_priv, PK_card) + K_nvs_pepper + HMAC-SHA256</div>
+    </div>
+  </div>
+  <div class="header-controls">
+    <button id="btnAudio" class="ctrl-btn on" onclick="toggleAudio()">Suara Buzzer: Aktif</button>
+    <button class="ctrl-btn" onclick="resetSimulator()">Muat Ulang</button>
+  </div>
+</header>
+
+<main class="workbench">
+  <section class="phone-shell">
+    <div class="phone-screen">
+      <div class="phone-statusbar"><span>TriVault-Node01</span><span>192.168.4.1</span></div>
+      <div class="phone-appheader">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:26px;height:26px;border-radius:6px;background:var(--navy);color:#FFF;display:grid;place-items:center;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div>
+            <div style="font-size:13.5px;font-weight:700;line-height:1.15;">TriVault Access</div>
+            <div style="font-size:11px;color:var(--ink-muted);">X25519 · CBR · ECIES Sealed Box</div>
+          </div>
+        </div>
+        <span class="pill pill-ok">Terhubung</span>
+      </div>
+
+      <div class="phone-body">
+        <div id="pAlert" class="notice hidden"></div>
+        <div class="panel">
+          <div class="panel-section">
+            <div class="band-grid">
+              <div id="pB1" class="band-item active"><div class="b-name">1. RFID</div><div class="b-sub">Sektor 1</div></div>
+              <div id="pB2" class="band-item"><div class="b-name">2. X25519</div><div class="b-sub">3-Move CBR</div></div>
+              <div id="pB3" class="band-item"><div class="b-name">3. Optik</div><div class="b-sub">8-Bit SAS</div></div>
+            </div>
+
+            <div id="pStWait">
+              <h2>Tempelkan Kartu Akses pada Perangkat</h2>
+              <p class="desc">Sentuhkan kartu MIFARE terdaftar satu kali untuk memverifikasi kunci EEPROM dan membuka arsip pribadi kartu tersebut.</p>
+              <button class="btn btn-secondary" onclick="phoneAttemptRemote()">Buka Isi Dokumen</button>
+            </div>
+
+            <div id="pStDh" class="hidden">
+              <div class="notice ok" style="margin-bottom:10px;">
+                Kartu <strong id="pCardOwner"></strong> sah (Generasi #<span id="pCardGen" class="mono-num">1</span>).
+              </div>
+              <h2>Pertukaran Kunci X25519 (3-Move CBR)</h2>
+              <p class="desc">Bentuk kunci kurva eliptik X25519 dengan protokol Commit-Before-Reveal sebelum pemindaian cahaya layar.</p>
+              <button class="btn btn-primary" onclick="phoneRunX25519Cbr()">Mulai Handshake X25519</button>
+            </div>
+
+            <div id="pStLifi" class="hidden">
+              <div class="notice warn" style="margin-bottom:10px;">
+                Komitmen X25519 sah. Selesaikan verifikasi cahaya dalam <strong class="mono-num"><span id="pRemSec">25</span> detik</strong>.
+              </div>
+              <h2>Verifikasi Cahaya Anti-MitM (8-Bit SAS)</h2>
+              <p class="desc">Arahkan layar tepat di atas sensor cahaya pada perangkat.</p>
+              <button class="btn btn-amber" onclick="openOpticalOverlay()">Pindai 8-Bit SAS Layar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="pDecryptedBox" class="vault-pass hidden">
+          <div class="pass-top">
+            <div class="pass-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
+              <span>Terdekripsi di Perangkat Anda</span>
+            </div>
+            <div class="mono-num" style="font-size:11.5px;font-weight:600;color:#065F46;" id="pDecTime"></div>
+          </div>
+          <div class="pass-body">
+            <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);">Kode Verifikasi Unik Tri-Band</div>
+            <div class="token-row">
+              <div class="token-code" id="pUniqueCode"></div>
+              <button id="pCopyBtn" class="copy-btn" onclick="copyCode()">Salin</button>
+            </div>
+            <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);margin-bottom:5px;" id="pDocTitle"></div>
+            <div class="secret-doc" id="pDocBody"></div>
+            <div style="font-size:11.5px;color:var(--ink-muted);margin-top:8px;" id="pRollingMsg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="vLifiOverlay" class="phone-lifi-overlay">
+        <div style="text-align:center;">
+          <div style="font-size:14px;font-weight:700;">Verifikasi 8-Bit Optical SAS</div>
+          <div style="font-size:11.5px;opacity:0.8;margin-top:2px;">170 ms Guard Band · 920 ms SYNC · 160/560 ms Bit</div>
+        </div>
+        <div class="aperture-circle" onclick="fireOpticalSas8()">
+          <div id="vApTitle" style="font-size:16px;font-weight:700;">Ketuk untuk Mulai</div>
+          <div id="vApSub" style="font-size:11.5px;opacity:0.82;margin-top:5px;">Tahan selama 5 detik hingga seluruh 8 bit selesai dipindai</div>
+        </div>
+        <div>
+          <div class="wf-grid">
+            <div class="wf-item" id="vwf0">SYNC</div><div class="wf-item" id="vwf1">7</div><div class="wf-item" id="vwf2">6</div>
+            <div class="wf-item" id="vwf3">5</div><div class="wf-item" id="vwf4">4</div><div class="wf-item" id="vwf5">3</div>
+            <div class="wf-item" id="vwf6">2</div><div class="wf-item" id="vwf7">1</div><div class="wf-item" id="vwf8">0</div>
+          </div>
+          <button id="vBtnCancel" class="btn" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.25);" onclick="closeOpticalOverlay()">Batalkan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="board-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;">
+      <div style="font-size:14px;font-weight:700;color:#FFF;">Hardware Node ESP32 + RC522 + LDR</div>
+      <span id="hwModeBadge" class="mono-num" style="font-size:11px;padding:3px 8px;border-radius:6px;background:#1E293B;color:#93C5FD;border:1px solid #334155;">IDLE</span>
+    </div>
+
+    <div class="board-box">
+      <div class="board-title">Indikator LED &amp; Buzzer</div>
+      <div class="led-strip">
+        <div class="led-unit"><div id="bulbRed" class="led-bulb red-on"></div><div class="led-caption">MERAH<br>D26</div></div>
+        <div class="led-unit"><div id="bulbYel" class="led-bulb"></div><div class="led-caption">KUNING<br>D27</div></div>
+        <div class="led-unit"><div id="bulbGrn" class="led-bulb"></div><div class="led-caption">HIJAU<br>D14</div></div>
+        <div class="led-unit"><div id="bulbBuz" class="led-bulb"></div><div class="led-caption">BUZZER<br>D25</div></div>
+      </div>
+    </div>
+
+    <div class="board-box">
+      <div class="board-title">Kanal 1 — RFID Sektor 1 (Isolasi Pesan Per-Kartu)</div>
+      <div class="rfid-grid">
+        <button class="hw-btn" onclick="tapCard(0)">
+          <span>Tap Kartu Andi Pratama</span>
+          <span class="hw-uid" id="lblGen0">Gen #1</span>
+        </button>
+        <button class="hw-btn" onclick="tapCard(1)">
+          <span>Tap Kartu Budi Santoso</span>
+          <span class="hw-uid" id="lblGen1">Gen #1</span>
+        </button>
+        <button class="hw-btn danger" onclick="tapCardClone(0)">
+          <span>Tap Kartu Kloningan Andi (3x -> Karantina)</span>
+          <span class="hw-uid" id="lblStrike0">0 / 3</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="board-box">
+      <div class="board-title">Kanal 3 — Sensor LDR (GPIO 32 · 170 ms Guard Band)</div>
+      <div class="ldr-chamber">
+        <div id="ldrEye" class="ldr-eye lit">TERANG</div>
+        <div>
+          <div style="font-size:12px;font-weight:600;" id="ldrDesc">Cahaya ruangan (DO=LOW)</div>
+          <div class="mono-num" style="font-size:10.5px;color:#94A3B8;" id="ldrDec">Standby</div>
+        </div>
+      </div>
+      <canvas id="scopeCanvas" width="360" height="58"></canvas>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;">
+        <button class="hw-btn danger" style="justify-content:center;" onclick="simulateDeadZoneSpoof()">Pulsa Dead-Zone (340 ms)</button>
+        <button class="hw-btn danger" style="justify-content:center;" onclick="simulateMitmWrongSas()">Serangan MitM (SAS Salah)</button>
+      </div>
+    </div>
+
+    <div class="board-box" style="margin-bottom:0;">
+      <div class="board-title">Serial Monitor ESP32 (115200 baud)</div>
+      <div id="serialLog" class="serial-box"></div>
+    </div>
+  </section>
+
+  <section class="right-shell">
+    <div class="subtabs">
+      <button id="rTabSniff" class="subtab-btn active" onclick="switchRightTab('sniffer')">Live Wi-Fi Sniffer</button>
+      <button id="rTabDoc" class="subtab-btn" onclick="switchRightTab('doc')">Ubah Pesan Kartu</button>
+      <button id="rTabFlash" class="subtab-btn" onclick="switchRightTab('flash')">Flash Dump ESP32</button>
+      <button id="rTabAudit" class="subtab-btn" onclick="switchRightTab('audit')">Log Audit (<span id="cntAudit">0</span>)</button>
+    </div>
+
+    <div class="right-body">
+      <div id="rViewSniffer">
+        <h2>Tangkapan Lalu Lintas Wi-Fi 2.4 GHz</h2>
+        <p class="desc">Menampilkan paket mentah di udara: 3-Move Commit-Before-Reveal X25519 dan ciphertext Tri-Band.</p>
+        <div id="snifferBox" class="sniffer-box"><div style="color:#64748B;">Menunggu paket X25519 atau ciphertext...</div></div>
+        <div class="panel" style="margin-top:14px;margin-bottom:0;">
+          <div class="panel-section">
+            <h2>Status Kartu Terdaftar (ECIES Sealed Box)</h2>
+            <table><thead><tr><th>Pemegang</th><th>Status</th><th>Arsip</th><th>Aksi</th></tr></thead><tbody id="tblCardStatus"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div id="rViewDoc" class="hidden">
+        <h2>Perbarui Pesan Terenkripsi per Kartu</h2>
+        <p class="desc">Pesan baru langsung dienkripsi menggunakan <code>PK_card</code> dan <code>K_nvs_pepper</code> (ECIES + HMAC-SHA256) tanpa memerlukan kartu fisik di meja.</p>
+        <div class="field"><label for="admSel">Pilih Kartu Tujuan</label><select id="admSel"><option value="0">Andi Pratama (A4:3F:91:0C)</option><option value="1">Budi Santoso (7B:12:E8:44)</option></select></div>
+        <div class="field"><label for="admTitle">Judul Arsip</label><input id="admTitle" type="text"></div>
+        <div class="field"><label for="admBody">Isi Pesan Rahasia Baru</label><textarea id="admBody" rows="3"></textarea></div>
+        <button class="btn btn-primary" onclick="adminResealCard()">Enkripsi &amp; Simpan Pesan</button>
+      </div>
+
+      <div id="rViewFlash" class="hidden">
+        <h2>Simulasi Dump NVS Flash ESP32</h2>
+        <p class="desc">Dump memori Flash ESP32 hanya memperlihatkan <code>PK_card</code>, <code>e_pub</code>, <code>ciphertext</code>, dan <code>hmac_tag</code>. Tanpa <code>sk_card</code> di Blocks 5–6 kartu fisik tujuan, seluruh pesan tidak dapat dibuka.</p>
+        <div id="flashDumpBox" class="sniffer-box"></div>
+      </div>
+
+      <div id="rViewAudit" class="hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin-bottom:0;">Audit Keamanan &amp; Karantina</h2>
+          <button class="btn btn-secondary btn-sm" onclick="clearAudits()">Bersihkan</button>
+        </div>
+        <table><thead><tr><th>Waktu</th><th>Kategori</th><th>Keterangan</th></tr></thead><tbody id="tblAudit"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const P25519 = (1n << 255n) - 19n, A24 = 121665n;
+const mod255 = n => { const r = n % P25519; return r >= 0n ? r : r + P25519; };
+function inv255(z) { let r = 1n, b = mod255(z), e = P25519 - 2n; while (e > 0n) { if (e & 1n) r = mod255(r*b); e >>= 1n; b = mod255(b*b); } return r; }
+function decodeLe255(b) { let r = 0n; for (let i = 31; i >= 0; i--) r = (r << 8n) | BigInt(b[i]); return r; }
+function encodeLe255(n) { const o = new Uint8Array(32); let v = mod255(n); for (let i = 0; i < 32; i++) { o[i] = Number(v & 255n); v >>= 8n; } return o; }
+function x25519(kB, uB) {
+  const k = new Uint8Array(kB); k[0] &= 248; k[31] &= 127; k[31] |= 64;
+  const u = new Uint8Array(uB); u[31] &= 127;
+  const x1 = decodeLe255(u); let x2 = 1n, z2 = 0n, x3 = x1, z3 = 1n, swap = 0n;
+  for (let t = 254; t >= 0; t--) {
+    const kt = BigInt((k[t >> 3] >> (t & 7)) & 1); swap ^= kt;
+    if (swap) { [x2,x3] = [x3,x2]; [z2,z3] = [z3,z2]; } swap = kt;
+    const A = mod255(x2+z2), AA = mod255(A*A), B = mod255(x2-z2), BB = mod255(B*B), E = mod255(AA-BB);
+    const C = mod255(x3+z3), D = mod255(x3-z3), DA = mod255(D*A), CB = mod255(C*B);
+    x3 = mod255((DA+CB)*(DA+CB)); z3 = mod255(x1*mod255((DA-CB)*(DA-CB)));
+    x2 = mod255(AA*BB); z2 = mod255(E*mod255(AA+mod255(A24*E)));
+  }
+  if (swap) { [x2,x3] = [x3,x2]; [z2,z3] = [z3,z2]; }
+  return encodeLe255(mod255(x2 * inv255(z2)));
+}
+const x25519Pub = priv => { const b = new Uint8Array(32); b[0] = 9; return x25519(priv, b); };
+const randomBytes = n => { const a = new Uint8Array(n); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for(let i=0;i<n;i++) a[i]=Math.floor(Math.random()*256); return a; };
+const bytesToHex = arr => Array.from(arr).map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+const hexToBytes = h => { const o = new Uint8Array(h.length/2); for(let i=0;i<o.length;i++) o[i]=parseInt(h.slice(i*2,i*2+2),16); return o; };
+function concatBytes(...arr) { let t=0; for(const a of arr) t+=a.length; const o=new Uint8Array(t); let f=0; for(const a of arr){o.set(a,f);f+=a.length;} return o; }
+const encUtf8 = s => new TextEncoder().encode(s);
+
+function sha256(bytes) {
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen=bytes.length*8, padLen=((bytes.length+9+63)>>6)<<6, msg=new Uint8Array(padLen); msg.set(bytes); msg[bytes.length]=0x80;
+  const dv=new DataView(msg.buffer); dv.setUint32(padLen-8,Math.floor(bitLen/0x100000000),false); dv.setUint32(padLen-4,bitLen>>>0,false);
+  const w=new Uint32Array(64), ror=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let off=0;off<padLen;off+=64){
+    for(let i=0;i<16;i++) w[i]=dv.getUint32(off+i*4,false);
+    for(let i=16;i<64;i++){const s0=ror(w[i-15],7)^ror(w[i-15],18)^(w[i-15]>>>3), s1=ror(w[i-2],17)^ror(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}
+    let[a,b,c,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const S1=ror(e,6)^ror(e,11)^ror(e,25), ch=(e&f)^(~e&g), t1=(h+S1+ch+K[i]+w[i])>>>0, S0=ror(a,2)^ror(a,13)^ror(a,22), maj=(a&b)^(a&c)^(b&c), t2=(S0+maj)>>>0; h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+  }
+  const out=new Uint8Array(32), odv=new DataView(out.buffer); for(let i=0;i<8;i++) odv.setUint32(i*4,H[i],false); return out;
+}
+function hmacSha256(key, data) {
+  const ip = new Uint8Array(64).fill(0x36), op = new Uint8Array(64).fill(0x5C);
+  for (let i = 0; i < 32; i++) { ip[i] ^= key[i]; op[i] ^= key[i]; }
+  return sha256(concatBytes(op, sha256(concatBytes(ip, data))));
+}
+function sha256CtrXor(key, nonce, inputBytes) {
+  const out=new Uint8Array(inputBytes.length); let ctr=0, pos=0;
+  while(pos<inputBytes.length){
+    const ks=sha256(concatBytes(key,nonce,new Uint8Array([(ctr>>>24)&255,(ctr>>>16)&255,(ctr>>>8)&255,ctr&255])));
+    const ch=Math.min(32,inputBytes.length-pos); for(let i=0;i<ch;i++) out[pos+i]=inputBytes[pos+i]^ks[i]; pos+=ch; ctr++;
+  } return out;
+}
+
+class LiFiDecoder8 {
+  constructor() { this.cfg = { debounceMs: 18, preDarkMinMs: 90, syncMinMs: 780, syncMaxMs: 1150, bit0MinMs: 60, bit0MaxMs: 270, bit1MinMs: 440, bit1MaxMs: 760, gapMaxMs: 750, totalBits: 8, maxNoiseGlints: 6 }; this.reset(); }
+  reset() { this.state='IDLE'; this.expectedToken=0; this.receivedToken=0; this.bitsRead=0; this.noiseGlints=0; this.deadlineMs=0; this.stateEnteredMs=0; this.rawBright=true; this.stableBright=true; this.lastRawChangeMs=0; }
+  arm(sas8, nowMs, timeoutMs, currentBright) { this.reset(); this.expectedToken=sas8||0xA5; this.deadlineMs=nowMs+timeoutMs; this.rawBright=currentBright; this.stableBright=currentBright; this.lastRawChangeMs=nowMs; this.stateEnteredMs=nowMs; this.state=currentBright?'WAIT_DARK':'WAIT_SYNC'; }
+  isActive() { return ['WAIT_DARK','WAIT_SYNC','IN_SYNC','IN_GAP','IN_BIT'].includes(this.state); }
+  remainingMs(nowMs) { return (!this.isActive()||nowMs>=this.deadlineMs)?0:(this.deadlineMs-nowMs); }
+  update(isBrightRaw, nowMs) {
+    if(!this.isActive()) return 'NONE';
+    if(nowMs>=this.deadlineMs){ this.state='ERR_TIMEOUT'; return 'FAILED'; }
+    if(isBrightRaw!==this.rawBright){ this.rawBright=isBrightRaw; this.lastRawChangeMs=nowMs; }
+    const prev=this.stableBright;
+    if((nowMs-this.lastRawChangeMs)>=this.cfg.debounceMs && this.stableBright!==this.rawBright) this.stableBright=this.rawBright;
+    const rising=(!prev&&this.stableBright), falling=(prev&&!this.stableBright), el=nowMs-this.stateEnteredMs;
+    switch(this.state){
+      case 'WAIT_DARK': if(!this.stableBright){ if(falling)this.stateEnteredMs=nowMs; else if(el>=this.cfg.preDarkMinMs){this.state='WAIT_SYNC';this.stateEnteredMs=nowMs;} } else this.stateEnteredMs=nowMs; break;
+      case 'WAIT_SYNC': if(rising){this.state='IN_SYNC';this.stateEnteredMs=nowMs;} break;
+      case 'IN_SYNC':
+        if(falling){
+          if(el>=this.cfg.syncMinMs&&el<=this.cfg.syncMaxMs){ this.bitsRead=0;this.receivedToken=0; if(this.deadlineMs<nowMs+10000)this.deadlineMs=nowMs+10000; this.state='IN_GAP';this.stateEnteredMs=nowMs;return 'SYNC_OK'; }
+          else { if(++this.noiseGlints>=this.cfg.maxNoiseGlints){this.state='ERR_SPOOF';return 'FAILED';} this.state='WAIT_SYNC';this.stateEnteredMs=nowMs; }
+        } else if(el>this.cfg.syncMaxMs+250){ if(++this.noiseGlints>=this.cfg.maxNoiseGlints){this.state='ERR_SPOOF';return 'FAILED';} this.state='WAIT_DARK';this.stateEnteredMs=nowMs; }
+        break;
+      case 'IN_GAP': if(rising){this.state='IN_BIT';this.stateEnteredMs=nowMs;} else if(el>this.cfg.gapMaxMs){this.state='ERR_SPOOF';return 'FAILED';} break;
+      case 'IN_BIT':
+        if(falling){
+          let bit=0;
+          if(el>=this.cfg.bit0MinMs&&el<=this.cfg.bit0MaxMs) bit=0;
+          else if(el>=this.cfg.bit1MinMs&&el<=this.cfg.bit1MaxMs) bit=1;
+          else{ this.state='ERR_SPOOF'; return 'FAILED'; }
+          this.receivedToken=((this.receivedToken<<1)|bit)&0xFF;
+          if(++this.bitsRead>=this.cfg.totalBits){
+            if(this.receivedToken===this.expectedToken){ this.state='SUCCESS'; return 'VERIFIED'; }
+            this.state='ERR_MISMATCH'; return 'FAILED';
+          }
+          this.state='IN_GAP'; this.stateEnteredMs=nowMs; return 'BIT_READ';
+        } else if(el>this.cfg.bit1MaxMs+150){ this.state='ERR_SPOOF'; return 'FAILED'; }
+        break;
+    }
+    return 'NONE';
+  }
+}
+
+let audioOn = true, audioCtx = null, buzzerVisualUntil = 0;
+function toggleAudio() { audioOn=!audioOn; const b=document.getElementById('btnAudio'); b.textContent='Suara Buzzer: '+(audioOn?'Aktif':'Mati'); b.classList.toggle('on',audioOn); }
+function beep(freq, ms, delay=0){ setTimeout(()=>{ buzzerVisualUntil=performance.now()+ms; if(!audioOn)return; try{ if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended')audioCtx.resume(); const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type='square';o.frequency.value=freq;g.gain.value=0.05; o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+ms/1000); }catch(e){} }, delay); }
+const soundTick=()=>beep(2450,26,0), soundTapOk=()=>{beep(2200,60,0);beep(2600,65,105);}, soundSuccess=()=>{beep(2100,65,0);beep(2500,65,110);beep(3100,200,220);}, soundAlarm=()=>{for(let i=0;i<4;i++)beep(1350,140,i*220);};
+
+const lifi = new LiFiDecoder8();
+let esp = {}, phone = {}, phoneDocked = false, phoneWhite = false, fakeOverride = null, isTx = false;
+const scope = new Array(180).fill(1);
+const clockStr = () => new Date().toTimeString().slice(0, 8);
+function logSerial(m) { const b=document.getElementById('serialLog'), d=document.createElement('div'); d.textContent='['+clockStr()+'] '+m; b.appendChild(d); b.scrollTop=b.scrollHeight; }
+
+function switchRightTab(t) {
+  ['Sniff','Doc','Flash','Audit'].forEach(k => {
+    const m = (t==='sniffer'&&k==='Sniff') || (t==='doc'&&k==='Doc') || (t==='flash'&&k==='Flash') || (t==='audit'&&k==='Audit');
+    document.getElementById('rTab'+k).classList.toggle('active', m);
+    document.getElementById('rView'+(k==='Sniff'?'Sniffer':k)).classList.toggle('hidden', !m);
+  });
+}
+
+function sealCard(card, title, body) {
+  const ePriv = randomBytes(32), ePub = x25519Pub(ePriv);
+  const shared = x25519(ePriv, hexToBytes(card.pkCardHex));
+  const kAtRest = sha256(concatBytes(encUtf8('ATREST'), shared, hexToBytes(esp.nvsPepperHex), encUtf8(card.uid)));
+  const kEnc = sha256(concatBytes(encUtf8('ENC'), kAtRest));
+  const kMac = sha256(concatBytes(encUtf8('MAC'), kAtRest));
+  const nonce = randomBytes(16);
+  const cipher = sha256CtrXor(kEnc, nonce, encUtf8(body));
+  const tag = hmacSha256(kMac, concatBytes(ePub, nonce, cipher));
+  card.docTitle = title;
+  card.ePubHex = bytesToHex(ePub);
+  card.docNonceHex = bytesToHex(nonce);
+  card.docCipherHex = bytesToHex(cipher);
+  card.hmacTagHex = bytesToHex(tag);
+}
+
+function resetSimulator() {
+  lifi.reset(); phoneDocked=false; phoneWhite=false; fakeOverride=null; isTx=false;
+  document.getElementById('vLifiOverlay').style.display='none';
+  document.getElementById('vLifiOverlay').classList.remove('white-flash');
+
+  const nvsPepper = randomBytes(32);
+  const makeCard = (uid, label, title, body) => {
+    const skCard = randomBytes(32), pkCard = x25519Pub(skCard), blk4 = bytesToHex(randomBytes(16));
+    const c = {
+      uid, label, docTitle: title,
+      activeKey: blk4, pendingKey: '', hasPending: false,
+      pkCardHex: bytesToHex(pkCard), ePubHex: '', docNonceHex: '', docCipherHex: '', hmacTagHex: '',
+      quarantined: false, strikes: 0, gen: 1,
+      physBlock4: blk4, physSkCardHex: bytesToHex(skCard)
+    };
+    return { card: c, initBody: body };
+  };
+
+  esp = {
+    mode: 'IDLE', modeUntil: 0, nvsPepperHex: bytesToHex(nvsPepper),
+    cards: [], activeIdx: -1,
+    sessionCardKey: '', sessionCardBind: null, sessionPlainDoc: '', sessionKx: null,
+    packets: [], audits: []
+  };
+
+  const c0 = makeCard('A4:3F:91:0C', 'Andi Pratama', 'Token Akses Kelas F3.2', 'Kode ruang: F32-ALPHA. Berlaku untuk sesi praktikum pagi.');
+  const c1 = makeCard('7B:12:E8:44', 'Budi Santoso', 'Kunci Arsip Kurir #02', 'Pin loker serah-terima: 884120. Jangan bagikan ke pihak lain.');
+  sealCard(c0.card, c0.card.docTitle, c0.initBody);
+  sealCard(c1.card, c1.card.docTitle, c1.initBody);
+  esp.cards.push(c0.card, c1.card);
+
+  phone = { kX: null, rc: null, rs: null, sas8: 0, alertMsg: '', alertType: '', decrypted: null };
+  document.getElementById('serialLog').innerHTML = '';
+  logSerial('TriVault Per-Card ECIES aktif (2 kartu terisolasi)');
+  renderAll();
+}
+
+function getLdrBright() { return fakeOverride!==null ? fakeOverride : (phoneDocked ? phoneWhite : true); }
+function addSniff(dir, label, hex) { esp.packets.unshift({time:clockStr(),dir,label,hex}); if(esp.packets.length>12) esp.packets.pop(); }
+function addAudit(type, detail, ok) { esp.audits.unshift({time:clockStr(),type,detail,ok}); if(esp.audits.length>15) esp.audits.pop(); }
+function triggerAlarm(type, detail) {
+  lifi.reset(); esp.mode='ALARM_HOLD'; esp.modeUntil=performance.now()+3400;
+  esp.activeIdx=-1; esp.sessionPlainDoc=''; phone.alertMsg=type+': '+detail; phone.alertType='err';
+  addAudit(type, detail, false); logSerial('[ALARM] '+type+' - '+detail); soundAlarm(); renderAll();
+}
+
+function tapCard(idx) {
+  const c = esp.cards[idx];
+  if (c.quarantined) { triggerAlarm('Kartu Dikarantina', c.label + ' dikunci pasca 3x deteksi kloning.'); return; }
+  if (c.physBlock4 === c.activeKey) { c.strikes = 0; esp.sessionCardKey = c.activeKey; }
+  else if (c.hasPending && c.physBlock4 === c.pendingKey) {
+    c.strikes = 0; c.activeKey = c.pendingKey; c.hasPending = false; c.gen++; esp.sessionCardKey = c.activeKey;
+  } else { triggerAlarm('Kloning EEPROM Terdeteksi', 'Kunci Block 4 tidak cocok.'); return; }
+
+  const nextKey = bytesToHex(randomBytes(16));
+  c.physBlock4 = nextKey; c.pendingKey = nextKey; c.hasPending = true;
+
+  // Buka ECIES Sealed Box khusus milik kartu ini + verifikasi HMAC-SHA256
+  const skCard = hexToBytes(c.physSkCardHex);
+  const shared = x25519(skCard, hexToBytes(c.ePubHex));
+  const kAtRest = sha256(concatBytes(encUtf8('ATREST'), shared, hexToBytes(esp.nvsPepperHex), encUtf8(c.uid)));
+  const kEnc = sha256(concatBytes(encUtf8('ENC'), kAtRest));
+  const kMac = sha256(concatBytes(encUtf8('MAC'), kAtRest));
+  const nonce = hexToBytes(c.docNonceHex), cipher = hexToBytes(c.docCipherHex);
+  const tagCheck = hmacSha256(kMac, concatBytes(hexToBytes(c.ePubHex), nonce, cipher));
+  if (bytesToHex(tagCheck) !== c.hmacTagHex) { triggerAlarm('Integritas ECIES Gagal', 'HMAC-SHA256 tidak cocok.'); return; }
+
+  esp.sessionPlainDoc = new TextDecoder().decode(sha256CtrXor(kEnc, nonce, cipher));
+  esp.sessionCardBind = sha256(concatBytes(encUtf8('CARD'), hexToBytes(esp.sessionCardKey), skCard));
+  esp.activeIdx = idx; esp.mode = 'WAIT_COMMIT'; esp.modeUntil = performance.now() + 30000;
+  phone.alertMsg=''; phone.decrypted=null; phone.kX=null; phone.sas8=0;
+  soundTapOk();
+  logSerial('[RFID] ' + c.label + ' valid (Gen #' + c.gen + ') -> ECIES Sealed Box terbuka di RAM.');
+  renderAll();
+}
+
+function tapCardClone(idx) {
+  const c = esp.cards[idx];
+  if (c.quarantined) { triggerAlarm('Kartu Dikarantina', c.label + ' sudah dikarantina.'); return; }
+  c.strikes++;
+  if (c.strikes >= 3) { c.quarantined = true; triggerAlarm('Karantina Kloning 3x', c.label + ' dikarantina permanen.'); }
+  else triggerAlarm('Kloning EEPROM Terdeteksi', 'Kunci Block 4 basi (' + c.strikes + '/3 sebelum karantina).');
+}
+
+function unquarantineCard(idx) {
+  const c = esp.cards[idx]; c.quarantined = false; c.strikes = 0; phone.alertMsg = '';
+  addAudit('Karantina Dibuka', 'Admin membuka karantina ' + c.label + '.', true);
+  soundTick(); renderAll();
+}
+
+function adminResealCard() {
+  const idx = parseInt(document.getElementById('admSel').value, 10);
+  const c = esp.cards[idx];
+  const title = document.getElementById('admTitle').value.trim() || ('Arsip Terenkripsi — ' + c.label);
+  const body = document.getElementById('admBody').value.trim() || ('Arsip aktif untuk ' + c.label + ' — belum ada catatan khusus.');
+  sealCard(c, title, body);
+  document.getElementById('admBody').value = '';
+  addAudit('Pesan Diperbarui', 'ECIES Sealed Box untuk ' + c.label + ' diperbarui tanpa kartu fisik.', true);
+  soundTick(); logSerial('[ADMIN] Pesan ' + c.label + ' disegel ulang (ECIES + HMAC).'); renderAll();
+}
+
+function phoneAttemptRemote() {
+  addAudit('Akses Jarak Jauh Ditolak', 'Permintaan ditolak tanpa sesi RFID & SAS optik.', false);
+  phone.alertMsg = 'Akses ditolak. Tempelkan kartu RFID dan selesaikan verifikasi cahaya terlebih dahulu.'; phone.alertType = 'err';
+  renderAll();
+}
+
+function phoneRunX25519Cbr() {
+  if (esp.mode !== 'WAIT_COMMIT' || esp.activeIdx < 0) return;
+  const c = esp.cards[esp.activeIdx];
+  const skC = randomBytes(32), pkC = x25519Pub(skC), rc = randomBytes(16);
+  const commit = sha256(concatBytes(encUtf8('COMMIT'), pkC, rc));
+  addSniff('HP -> ESP32', 'MOVE 1: X25519 PK_C + COMMIT', 'PK_C=' + bytesToHex(pkC).slice(0,26) + '... | H=' + bytesToHex(commit).slice(0,26) + '...');
+
+  const skS = randomBytes(32), pkS = x25519Pub(skS), rs = randomBytes(16);
+  esp.sessionKx = x25519(skS, pkC);
+  addSniff('ESP32 -> HP', 'MOVE 2: X25519 PK_S + R_S', 'PK_S=' + bytesToHex(pkS).slice(0,26) + '... | R_S=' + bytesToHex(rs));
+
+  phone.kX = x25519(skC, pkS); phone.rc = rc; phone.rs = rs;
+  addSniff('HP -> ESP32', 'MOVE 3: REVEAL R_C', 'R_C=' + bytesToHex(rc) + ' (SAS_8 tidak dikirim via Wi-Fi)');
+
+  const sas = sha256(concatBytes(encUtf8('SAS8'), pkC, pkS, rc, rs, encUtf8(c.uid)))[0] || 0xA5;
+  phone.sas8 = sas;
+  lifi.arm(sas, performance.now(), 25000, getLdrBright());
+  esp.mode = 'WAIT_LIFI'; soundTick();
+  logSerial('[X25519 CBR] Menunggu 8-Bit SAS (0x' + sas.toString(16).toUpperCase().padStart(2,'0') + ')...');
+  renderAll();
+}
+
+function openOpticalOverlay() {
+  if (esp.mode !== 'WAIT_LIFI' || !phone.sas8) return;
+  phoneDocked=true; phoneWhite=false;
+  const ov = document.getElementById('vLifiOverlay'); ov.classList.remove('white-flash'); ov.style.display='flex';
+  document.getElementById('vApTitle').textContent='Ketuk untuk Mulai';
+  document.getElementById('vApSub').textContent='Tahan selama 5 detik hingga seluruh 8 bit selesai dipindai';
+  for(let i=0;i<9;i++) document.getElementById('vwf'+i).classList.remove('sent');
+}
+function closeOpticalOverlay() { if(isTx)return; phoneDocked=false; phoneWhite=false; const ov=document.getElementById('vLifiOverlay'); ov.classList.remove('white-flash'); ov.style.display='none'; }
+const waitMs = ms => new Promise(r => setTimeout(r, ms));
+
+async function fireOpticalSas8() {
+  if(isTx || esp.mode!=='WAIT_LIFI' || !phone.sas8) return;
+  isTx=true; document.getElementById('vBtnCancel').disabled=true;
+  const ov=document.getElementById('vLifiOverlay'), ttl=document.getElementById('vApTitle'), sub=document.getElementById('vApSub');
+  for(let i=0;i<9;i++) document.getElementById('vwf'+i).classList.remove('sent');
+  phoneWhite=false; ov.classList.remove('white-flash'); ttl.textContent='Tahan posisi...'; sub.textContent='Menyiapkan sensor'; await waitMs(300);
+  ttl.textContent='SYNC'; sub.textContent='Sinkronisasi (920 ms)'; phoneWhite=true; ov.classList.add('white-flash'); await waitMs(920);
+  phoneWhite=false; ov.classList.remove('white-flash'); document.getElementById('vwf0').classList.add('sent'); await waitMs(240);
+  for(let b=7;b>=0;b--){
+    const bit=(phone.sas8>>b)&1, w=bit?560:160, cell=8-b;
+    ttl.textContent='SAS '+cell+'/8'; sub.textContent='Bit '+bit+' ('+w+' ms)';
+    phoneWhite=true; ov.classList.add('white-flash'); await waitMs(w);
+    phoneWhite=false; ov.classList.remove('white-flash'); document.getElementById('vwf'+cell).classList.add('sent'); await waitMs(240);
+  }
+  await waitMs(180); isTx=false; document.getElementById('vBtnCancel').disabled=false; closeOpticalOverlay(); renderAll();
+}
+
+async function simulateDeadZoneSpoof() {
+  if (esp.mode !== 'WAIT_LIFI') return;
+  fakeOverride=false; await waitMs(200); fakeOverride=true; await waitMs(920); fakeOverride=false; await waitMs(240);
+  fakeOverride=true; await waitMs(340); fakeOverride=false; fakeOverride=null;
+}
+
+async function simulateMitmWrongSas() {
+  if (esp.mode !== 'WAIT_LIFI') return;
+  const wrongSas = (lifi.expectedToken ^ 0xFF) || 0x5A;
+  fakeOverride=false; await waitMs(200); fakeOverride=true; await waitMs(920); fakeOverride=false; await waitMs(240);
+  for(let b=7;b>=0;b--){ if(esp.mode!=='WAIT_LIFI')break; const bit=(wrongSas>>b)&1; fakeOverride=true; await waitMs(bit?560:160); fakeOverride=false; await waitMs(240); }
+  fakeOverride=null;
+}
+
+function finalizeUnlock() {
+  const c = esp.cards[esp.activeIdx];
+  if (c.hasPending) { c.activeKey = c.pendingKey; c.hasPending = false; c.gen++; }
+  const kSessEsp = sha256(concatBytes(encUtf8('TRIBAND'), esp.sessionKx, esp.sessionCardBind, phone.rc, phone.rs));
+  const code = 'TV-' + bytesToHex(kSessEsp.slice(0,2)) + '-' + bytesToHex(kSessEsp.slice(2,4));
+  const plainObj = { title: c.docTitle, body: esp.sessionPlainDoc, code, owner: c.label, gen: c.gen, time: clockStr() };
+  const nonce = randomBytes(16), cipher = sha256CtrXor(kSessEsp, nonce, encUtf8(JSON.stringify(plainObj)));
+
+  addSniff('ESP32 -> HP', 'TRIBAND CIPHERTEXT (X25519 + ECIES + CBR)', 'NONCE=' + bytesToHex(nonce) + ' | CIPHER=' + bytesToHex(cipher).slice(0,78) + '...');
+  const kSessHp = sha256(concatBytes(encUtf8('TRIBAND'), phone.kX, esp.sessionCardBind, phone.rc, phone.rs));
+  phone.decrypted = JSON.parse(new TextDecoder().decode(sha256CtrXor(kSessHp, nonce, cipher)));
+  esp.sessionPlainDoc = ''; phone.alertMsg = '';
+  addAudit('Akses Tri-Band Sah', c.label + ' membuka arsip pribadi (Gen #' + c.gen + ').', true);
+  esp.mode = 'UNLOCKED'; esp.modeUntil = performance.now() + 20000;
+  soundSuccess(); logSerial('[SUKSES] ' + c.label + ' Gen #' + c.gen + ' terdekripsi di HP.'); renderAll();
+}
+
+function copyCode() { const b=document.getElementById('pCopyBtn'); if(navigator.clipboard&&phone.decrypted)navigator.clipboard.writeText(phone.decrypted.code).catch(()=>{}); b.textContent='Tersalin'; setTimeout(()=>{b.textContent='Salin';},1500); }
+function clearAudits() { esp.audits=[]; esp.packets=[]; renderAll(); }
+
+function tick() {
+  const now=performance.now(), bright=getLdrBright();
+  scope.push(bright?1:0); if(scope.length>180) scope.shift(); drawScope();
+  if(esp.mode==='ALARM_HOLD' && now>=esp.modeUntil){ esp.mode='IDLE'; renderAll(); }
+  if(esp.mode==='WAIT_LIFI'){
+    const ev=lifi.update(bright, now);
+    if(ev==='VERIFIED') finalizeUnlock();
+    else if(ev==='FAILED'){
+      if(lifi.state==='ERR_TIMEOUT') triggerAlarm('Timeout Verifikasi Optik','8-Bit SAS tidak diterima dalam 25 detik.');
+      else if(lifi.state==='ERR_MISMATCH') triggerAlarm('Optical SAS Mismatch','8-Bit SAS tidak cocok — indikasi serangan Man-in-the-Middle!');
+      else triggerAlarm('Pola Cahaya Tidak Valid','Pulsa dead-zone (271–439 ms) atau senter acak ditolak.');
+    }
+  }
+  const r=document.getElementById('bulbRed'),y=document.getElementById('bulbYel'),g=document.getElementById('bulbGrn'),bz=document.getElementById('bulbBuz');
+  r.className='led-bulb'; y.className='led-bulb'; g.className='led-bulb'; bz.className='led-bulb'+(now<buzzerVisualUntil?' buz-on':'');
+  if(esp.mode==='IDLE') r.classList.add('red-on');
+  else if(['WAIT_COMMIT','WAIT_LIFI'].includes(esp.mode)) y.classList.add('yel-on');
+  else if(esp.mode==='UNLOCKED') g.classList.add('grn-on');
+  else if(esp.mode==='ALARM_HOLD' && Math.floor(now/120)%2===0) r.classList.add('red-on');
+  const eye=document.getElementById('ldrEye'); eye.textContent=bright?'TERANG':'GELAP'; eye.classList.toggle('lit',bright);
+  document.getElementById('ldrDesc').textContent=bright?(phoneDocked?'Layar Putih (DO=LOW)':'Cahaya ruangan (DO=LOW)'):'Tertutup Layar Hitam (DO=HIGH)';
+  if(esp.mode==='WAIT_LIFI'){ const rem=Math.ceil(lifi.remainingMs(now)/1000); document.getElementById('ldrDec').textContent=lifi.state+' · Bit '+lifi.bitsRead+'/8 · '+rem+'s'; document.getElementById('pRemSec').textContent=rem; }
+  else document.getElementById('ldrDec').textContent='Standby';
+}
+
+function drawScope() {
+  const c=document.getElementById('scopeCanvas'), ctx=c.getContext('2d'), w=c.width, h=c.height;
+  ctx.fillStyle='#020617'; ctx.fillRect(0,0,w,h); ctx.strokeStyle='#1E293B'; ctx.beginPath(); ctx.moveTo(0,h/2); ctx.lineTo(w,h/2); ctx.stroke();
+  ctx.strokeStyle='#38BDF8'; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<scope.length;i++){ const x=(i/(scope.length-1))*w, y=scope[i]?11:(h-11); if(i===0)ctx.moveTo(x,y); else{ctx.lineTo(x,scope[i-1]?11:(h-11));ctx.lineTo(x,y);} }
+  ctx.stroke();
+}
+
+function renderAll() {
+  document.getElementById('hwModeBadge').textContent=esp.mode;
+  document.getElementById('lblGen0').textContent='Gen #'+esp.cards[0].gen;
+  document.getElementById('lblGen1').textContent='Gen #'+esp.cards[1].gen;
+  document.getElementById('lblStrike0').textContent=esp.cards[0].quarantined?'KARANTINA':(esp.cards[0].strikes+' / 3');
+  document.getElementById('cntAudit').textContent=esp.audits.length;
+
+  const al=document.getElementById('pAlert');
+  if(phone.alertMsg){ al.textContent=phone.alertMsg; al.className='notice '+phone.alertType; al.classList.remove('hidden'); } else al.classList.add('hidden');
+
+  const b1=document.getElementById('pB1'), b2=document.getElementById('pB2'), b3=document.getElementById('pB3');
+  document.getElementById('pStWait').classList.toggle('hidden', ['WAIT_COMMIT','WAIT_LIFI','UNLOCKED'].includes(esp.mode));
+  document.getElementById('pStDh').classList.toggle('hidden', esp.mode!=='WAIT_COMMIT');
+  document.getElementById('pStLifi').classList.toggle('hidden', esp.mode!=='WAIT_LIFI');
+  document.getElementById('pDecryptedBox').classList.toggle('hidden', !phone.decrypted);
+
+  if(esp.mode==='WAIT_COMMIT' && esp.activeIdx>=0){
+    const c=esp.cards[esp.activeIdx]; b1.className='band-item done';b2.className='band-item active';b3.className='band-item';
+    document.getElementById('pCardOwner').textContent=c.label; document.getElementById('pCardGen').textContent=c.gen;
+  } else if(esp.mode==='WAIT_LIFI'){ b1.className='band-item done';b2.className='band-item done';b3.className='band-item active'; }
+  else if(esp.mode==='UNLOCKED' && phone.decrypted){
+    b1.className='band-item done';b2.className='band-item done';b3.className='band-item done';
+    document.getElementById('pDecTime').textContent=phone.decrypted.time;
+    document.getElementById('pUniqueCode').textContent=phone.decrypted.code;
+    document.getElementById('pDocTitle').textContent=phone.decrypted.title;
+    document.getElementById('pDocBody').textContent=phone.decrypted.body;
+    document.getElementById('pRollingMsg').textContent='Kunci EEPROM '+phone.decrypted.owner+' dirotasi ke Gen #'+phone.decrypted.gen+'.';
+  } else { b1.className='band-item active';b2.className='band-item';b3.className='band-item'; }
+
+  const sn=document.getElementById('snifferBox');
+  sn.innerHTML=esp.packets.length===0 ? '<div style="color:#64748B;">Menunggu paket X25519 atau ciphertext...</div>'
+    : esp.packets.map(p=>`<div class="pkt-row"><div class="pkt-meta">[${esc(p.time)}] ${esc(p.dir)} · ${esc(p.label)}</div><div class="pkt-hex">${esc(p.hex)}</div></div>`).join('');
+
+  document.getElementById('tblCardStatus').innerHTML=esp.cards.map((c,i)=>`
+    <tr>
+      <td><strong>${esc(c.label)}</strong><br><span class="mono-num" style="font-size:11px;color:var(--ink-muted);">${esc(c.uid)}</span></td>
+      <td>${c.quarantined ? '<span class="pill pill-err">KARANTINA</span>' : '<span class="pill pill-ok">Gen #'+c.gen+'</span>'}</td>
+      <td>${esc(c.docTitle)}</td>
+      <td>${c.quarantined ? `<button class="btn btn-secondary btn-sm" onclick="unquarantineCard(${i})">Buka</button>` : '-'}</td>
+    </tr>`).join('');
+
+  document.getElementById('flashDumpBox').innerHTML = esp.cards.map((c,i)=>`
+    <div class="pkt-row"><div class="pkt-meta">NVS[c${i}_pkc] (${esc(c.label)} — Hanya Kunci Publik)</div><div class="pkt-hex">${esc(c.pkCardHex.slice(0,48))}...</div></div>
+    <div class="pkt-row"><div class="pkt-meta">NVS[c${i}_epb | dcp | tag] (ECIES Sealed Box + HMAC-SHA256)</div><div class="pkt-hex">CIPHER=${esc(c.docCipherHex.slice(0,48))}... | TAG=${esc(c.hmacTagHex.slice(0,32))}...</div></div>`).join('');
+
+  document.getElementById('tblAudit').innerHTML=esp.audits.length===0
+    ? '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:16px;">Belum ada catatan audit.</td></tr>'
+    : esp.audits.map(a=>`<tr><td class="mono-num" style="white-space:nowrap;color:var(--ink-muted);">${esc(a.time)}</td><td><span class="pill ${a.ok?'pill-ok':'pill-err'}">${esc(a.type)}</span></td><td>${esc(a.detail)}</td></tr>`).join('');
+}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+resetSimulator();
+setInterval(tick, 20);
+</script>
+</body>
+</html>

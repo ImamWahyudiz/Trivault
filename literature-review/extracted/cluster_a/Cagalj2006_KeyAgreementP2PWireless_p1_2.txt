@@ -1,0 +1,196 @@
+--- Page 1 ---
+Key Agreement in Peer-to-Peer
+Wireless Networks
+MARIO ˇCAGALJ, SRDJAN ˇCAPKUN, MEMBER, IEEE, AND
+JEAN-PIERRE HUBAUX, SENIOR MEMBER, IEEE
+Invited Paper
+We present a set of simple techniques for key establishment over
+a radio link in peer-to-peer networks. Our approach is based on
+the Diffie-Hellman key agreement protocol, which is known to be
+vulnerable to the “man-in-the-middle” attack if the two users in-
+volved in the protocol do not share any authenticated information
+about each other (e.g., public keys, certificates, passwords, shared
+keys, etc.) prior to the protocol execution. In this paper, we solve
+the problem by leveraging on the natural ability of users to authen-
+ticate each other by visual and verbal contact. We propose three
+techniques. The first is based on visual comparison of short strings,
+the second on distance bounding, and the third on integrity codes;
+in each case, the users do not need to enter any password or other
+data, nor do they need physical or infrared connectivity between
+their devices. We base our analysis on a well-established method-
+ology that leads us to a rigorous modularization and a thorough
+robustness proof of our proposal.
+Keywords—Diffie–Hellman (DH) protocol, key agreement proto-
+cols, man-in-the-middle (MITM) attacks, message authenticators,
+security, wireless networks.
+I. INTRODUCTION
+As the popularity of mobile systems such as PDAs, lap-
+tops, and mobile phones increases every day, users tend to
+rely more on them in a growing number of situations. In this
+paper, we focus on the frequent case in which two people get
+together (e.g., at a meeting, or in the street) and make use of
+their devices to communicate with each other, or at least to
+Manuscript received October 21, 2004; revised January 4, 2005.
+M. ˇCagalj and J.-P. Hubaux are with the Laboratory for Computer
+Communications and Applications (LCA), Ecole Polytechnique Fédérale
+de Lausanne (EPFL), Lausanne CH-1015, Switzerland (e-mail: mario.
+cagalj@epfl.ch; jean-pierre.hubaux@epfl.ch).
+S. ˇCapkun was with the Networked and Embedded Systems Laboratory
+(NESL), University of California, Los Angeles (UCLA). He is now with
+the Institute for Informatics and Mathematical Modeling (IMM), Technical
+University of Denmark (DTU), Lyngby DK-2800 Kgs., Denmark.
+.
+Digital Object Identifier 10.1109/JPROC.2005.862475
+exchange their (electronic) business cards. Clearly, the com-
+munication between these devices must be properly secured.
+Very often, the two users will want the security between
+their devices to be peer-to-peer, thus operating independently
+from any authority. In practice, this means that the mobile
+devices must run a protocol to authenticate each other and
+to protect the data they exchange (to ensure confidentiality
+and integrity); the latter operation typically requires setting
+up a symmetric shared key. This key can be used to secure
+both immediate communications and communications that
+take place afterwards (e.g., when users exchange e-mail over
+the Internet).
+It is a common belief that peer-to-peer security is more
+difficult to achieve than traditional security based on a
+central authority; moreover, wireless communication and
+mobility are considered to be at odds with security. Indeed,
+jamming or eavesdropping is easier on a wireless link than
+on a wired one, notably because such mischief can be
+perpetrated without physical access or contact; likewise, a
+mobile device is more vulnerable to impersonation and to
+denial-of-service attacks.
+In contrast to this widespread belief, we think that phys-
+ical presence is the best way to increase mutual trust and to
+exchange information in a secure way. Indeed, authentica-
+tion is straightforward, as users can visually recognize each
+other (if they meet for the first time, they can be introduced
+to each other by a common friend whom they trust, or they
+can check each other’s ID). In order to establish a shared key,
+they can make use of a location limited channel (e.g., phys-
+ical contact or infrared [1], [2]) between their two devices.
+The man-in-the-middle (MITM) attack is considered to be
+infeasible in these conditions.
+Recently, researchers have proposed solutions that run
+exclusively on a radio link (hence they do not require a
+special channel such as physical contact or infrared), which
+increases usability. To compensate for the much higher
+vulnerability of radio channels, in some solutions users are
+0018-9219/$20.00 © 2006 IEEE
+PROCEEDINGS OF THE IEEE, VOL. 94, NO. 2, FEBRUARY 2006 467
+
+--- Page 2 ---
+required to type a password in both devices [3]; in other
+solutions, they simply have to compare strings of words (the
+longer the string, the higher the security) [3]–[5].
+In this work, we build on our previous results (see [5]) and
+propose three approaches to the problem of user-friendly
+key agreement (and mutual authentication) in settings where
+the users do not share any authenticated information in ad-
+vance. The first approach belongs to the family of solutions
+requiring the users to compare strings of words, whereas
+the other two approaches are completely novel; they are
+based on radio-channel specific techniques, namely, dis-
+tance-bounding and integrity-codes (I-codes). In addition,
+we make the following contributions: 1) we design protocols
+that are provably secure in a realistic communication model;
+2) we apply a modular approach to designing and analyzing
+the protocols, thus paving the way to the design of reusable
+(provably secure) message transfer (MT) authenticators; and
+3) we significantly increase user-friendliness.
+The paper is organized as follows. In Section II we state
+the problem and formulate our assumptions. In Section III
+we present our protocols. In Section IV we provide a security
+analysis of our protocols. In Section V we survey the related
+work. Finally, we conclude the paper in Section VI.
+II. PROBLEM STATEMENT AND ASSUMPTIONS
+We consider the following problem. Two users, each
+equipped with a personal device capable of communicating
+over a radio link, get together and want to establish a shared
+key. Although they can visually recognize each other, we as-
+sume that they do not share any authenticated cryptographic
+information (e.g., public keys or a shared secret) prior to this
+meeting. In addition, the users can communicate only over a
+radio channel (no infrared or physical ports are available).
+The challenge is the following: How can the users establish
+a shared key in a secure way?
+A. Threats Against Radio-Based Systems
+The Diffie–Hellman (DH) key agreement protocol [6]
+seems to be appropriate for the problem (and the set of
+assumptions) at hand; the DH key agreement protocol is
+believed to be secure against a passive adversary1 (e.g.,
+eavesdropping on a wireless link). Let us briefly review
+how the DH key agreement protocol works. To agree on
+a shared key, two users, Alice and Bob proceed
+as follows. picks a random secret exponent and
+calculates the DH public parameter , where is a
+generator of a group of large order. does the same; that
+is, he calculates . Finally, and exchange the public
+parameters and and calculate the shared DH key
+as .
+It is well known that the basic version of the protocol is
+vulnerable to an active adversary who uses an MITM attack.
+At first glance, it may seem that mounting the MITM at-
+tack against wireless devices that communicate over a radio
+link and are located within the radio-communication range
+1This is true if the Computational DH problem [7] is intractable.
+of each other can be perpetrated only by a sophisticated at-
+tacker. But this is not the case, as we will now explain by a
+simple example in the framework of Internet protocols.
+The Address Resolution Protocol (ARP) [8] is used by the
+IP to map IP network addresses to the hardware addresses
+used by a data link protocol. An attacker can send spoofed
+ARP replies to the victim, who will consequently send all
+its packets to the attacking machine. In an experiment we
+conducted, we were able to redirect the traffic between two
+“legal” machines through an attacking machine, despite the
+fact that the two legal machines were in radio-communica-
+tion range of each other. In this way, the attacker could perpe-
+trate the MITM attack (by altering the DH parameters). For
+this attack we used a collection of publicly available tools for
+network auditing and penetration testing, called dsniff [9].
+Of course, ARP spoofing is not the only way to mount an
+MITM attack against wireless devices. Examples of more in-
+volved MITM attacks against Bluetooth [10] equipped de-
+vices can be found in [11] and [12].
+Hence, our goal is to devise mechanisms that prevent the
+attacker from modifying the DH parameters without being
+noticed.
+B. Assumptions
+We assume the users to be equipped with a computation-
+ally constrained personal device (e.g., a PDA). Each device
+is equipped with a radio transceiver (e.g., IEEE 802.11 [13]).
+We also assume that each device has a human-friendly inter-
+face (i.e., a screen and a keyboard).
+In this paper, we will present our solution over the mul-
+tiplicative group with the generator . Here, we take
+to be a subgroup of of the prime order , where is
+the multiplicative group of nonzero integers modulo a large
+prime . However, the whole treatment here applies to any
+group in which the Decisional DH (DDH) problem is hard.
+These are all groups in which it is infeasible to distinguish be-
+tween quadruples of the form and quadruples
+where are random exponents. Further-
+more, we assume that and a generator of ,
+are selected and published. All devices are preloaded
+with these values.2
+Concerning the adversarial model, we adopt the
+Dolev–Yao threat model [7]. Thus, we assume that the
+attacker Mallory controls the radio-communication
+channel; he can obtain any message transmitted over the
+radio channel. can initiate a conversation with any
+other user. However, we assume to be computationally
+bounded. We further assume that the two parties involved in
+the communication do trust each other; otherwise, little can
+be done (a corrupted party can always disclose any secret
+information received by another party). Whenever we speak
+of the security of a given protocol, we implicitly assume that
+the users involved in the protocol (e.g., their devices) are not
+compromised.
+2We stress here that we could let users select and communicate to each
+other their own parameters p and g. However, this would come at the expense
+of the number (and size) of messages to be exchanged between the users, and
+our goal is to keep key exchange protocols as simple as possible.
+468 PROCEEDINGS OF THE IEEE, VOL. 94, NO. 2, FEBRUARY 2006

@@ -1,0 +1,180 @@
+--- Page 1 ---
+Received 19 November 2025, accepted 7 December 2025, date of publication 16 December 2025,
+date of current version 22 December 2025.
+Digital Object Identifier 10.1109/ACCESS.2025.3644958
+CARBUROS: A Formally Verified Authentication
+Protocol for V2X Communications
+MARCO DE VINCENZI 1,2, CHIARA BODEI2, GABRIELE COSTA 3, AND ILARIA MATTEUCCI 1
+1Institute for Informatics and Telematics (IIT), CNR, 56124 Pisa, Italy
+2Department of Computer Science, Universitá di Pisa, 56127 Pisa, Italy
+3IMT School for Advanced Studies, 55100 Lucca, Italy
+Corresponding author: Marco De Vincenzi (marco.devincenzi@iit.cnr.it)
+This work has been partially supported by the Italian National Recovery and Resilience Plan (PNRR) project Securing sOftware Platform
+(SOP) and received funding from the Three-Year Plan for Research 2022–2024 (PTR 22–24), Action P2.01 (Cybersecurity). Additional
+support was provided by SEcurity and RIghts in CyberSpace (SERICS), Project PE00000014, under the National Recovery and Resilience
+Plan (NRRP) of the Italian Ministry of University and Research (MUR), funded by the European Union – NextGenerationEU (EU-NGEU).
+ABSTRACT The growing adoption of Vehicle-to-Everything (V2X) communications in Intelligent
+Transportation Systems (ITS) demands robust authentication protocols to ensure secure and reliable
+interaction among road actors. In this context, Multi-Factor Authentication (MFA) can serve as an important
+building block; however, integrating MFA into vehicular environments remains nontrivial. Traditional
+MFA verifies digital credentials but typically does not confirm physical presence. In ITS, authentication
+often requires binding digital identities to a vehicle’s actual position and timing. To address this gap,
+this work presents CARBUROS, an MFA protocol specifically designed for ITS scenarios. It introduces a
+dual-channel mechanism that combines a standard digital communication channel with a physical proximity-
+based channel, ensuring that authentication reflects real-world co-location in space and time. This approach
+strengthens security by linking digital credentials to physical context. CARBUROS was formally modeled
+and verified using ProVerif, an automatic cryptographic protocol verifier. The analysis shows that the
+protocol withstands threats such as unauthorized access, identity spoofing, and functional disruption.
+The results confirm that CARBUROS preserves authentication and confidentiality under the modeled
+adversarial conditions while maintaining lightweight communication and computational overhead suitable
+for deployment in ITS environments.
+INDEX TERMS Formal verification, multi-factor authentication, ProVerif, security protocols, vehicle-to-
+everything (V2X), vehicle-to-infrastructure (V2I).
+I. INTRODUCTION
+As new vehicular paradigms, such as Software-Defined
+Vehicles (SDVs), are gradually integrated into Intelligent
+Transportation Systems (ITSs), the need for secure and reli-
+able communication increases accordingly [1]. In particular,
+ITS environments require strong guarantees of security prop-
+erties such as vehicle authentication, message integrity and
+service availability. This is particularly evident in Vehicle-
+to-Everything (V2X) communications, where safety-critical
+operations rely on the trustworthy and timely exchange of
+data [2], supported by robust communication channels that
+span both in-vehicle and edge platforms [3].
+The associate editor coordinating the review of this manuscript and
+approving it for publication was Lorenzo Mucchi .
+As SDVs increasingly rely on these channels for
+autonomous decision-making, failing to enforce these
+security guarantees could lead to service disruption or
+manipulation of traffic behavior, ultimately compromising
+the reliability of future transportation systems [4].
+Authentication protocols are critical to ensure trust in
+V2X communication, particularly to prevent impersonation,
+spoofing, and unauthorized access. These threats can have
+safety implications. For example, an attacker who imperson-
+ates an emergency vehicle could abuse signal preemption
+systems, disrupting traffic, or creating hazardous conditions.
+Similarly, unauthorized access to restricted areas could pose
+physical security risks. Although authentication alone does
+not prevent all cyberattacks, it is a foundational component
+of ITS security architectures, as reflected in standards such
+212920
+2025 The Authors. This work is licensed under a Creative Commons Attribution 4.0 License.
+For more information, see https://creativecommons.org/licenses/by/4.0/ VOLUME 13, 2025
+
+--- Page 2 ---
+M. De Vincenzi et al.: CARBUROS: A Formally Verified Authentication Protocol
+as IEEE 1609.2.1 [5] and ISO 21177 [6]. Due to the strict
+correlation between security and safety in Cyber-Physical
+Systems (CPSs), even a single breach can have severe
+consequences [7], [8], [9]. For example, in vehicle ramming
+attacks, an adversary that gains control of a non-autonomous
+or autonomous vehicle can pose serious safety risks [10].
+Security standards in ITSs, such as Public Key Infras-
+tructure (PKI) [2], ensure the confidentiality and integrity
+of digital communications. As a consequence, PKI-based
+credential management is already a critical element in major
+V2X security standards (including those adopted by IEEE
+and ETSI), and is actively deployed in pilot systems such
+as Security Credential Management System (SCMS) in the
+USA [11] and C-ROADS in the EU [12]. However, many
+existing protocols do not adequately account for the physical
+environment in which vehicles operate [5]. In V2X the
+physical and digital layers interact closely, yet PKI-based
+solutions alone are often not integrated with mechanisms that
+leverage physical-layer information to enhance overall trust
+and resilience.
+Traditional authentication schemes are typically focused
+on digital-only identities and interactions, whereas vehicles
+are mobile, physical entities situated in space and time. This
+fundamental distinction calls for new forms of authentication
+evidence and corresponding formalization, capable of bind-
+ing digital credentials to physical presence. As demonstrated
+in recent research [13], [14], this gap leaves systems
+vulnerable to adversaries who can exploit the misalignment
+between logical credentials and physical reality. Interestingly,
+also the IEEE 1609.2.1 standard acknowledges this issue, but
+without providing a rigorous definition of a physically secure
+environment [5].
+In this context, a physically secure session is generally
+defined as a communication session in which security is
+guaranteed only if both endpoints, e.g., a vehicle and a
+Roadside Unit (RSU), are co-located within a local area.
+For example, the communication may rely on short-range
+visual, infrared, or mmWave signals that are inherently
+limited in spatial reach, ensuring that only entities in physical
+proximity can exchange messages. However, without a
+precise characterization of these elements, one cannot verify
+whether the security goals of a protocol are achieved.
+The present study builds on the approach proposed
+by Suo et al. [15], who introduced a two-factor authen-
+tication scheme employing a Line-of-Sight (LOS) side
+channel, to mitigate impersonation attacks by roadside
+adversaries with compromised credentials. Their subsequent
+real-world implementation [13], [14], progressively evolved
+into a multi-channel authentication mechanism and was
+successfully tested in a real vehicle. However, while these
+experimental results demonstrate feasibility, the underlying
+communication protocol had not been formally specified and
+analyzed, and aspects such as message structure, sequencing,
+and attacker models still required formal treatment.
+To address these issues, CARBUROS, a vehicular Multi-
+Factor Authentication (MFA) protocol, was designed and
+formally verified, providing a framework for physical authen-
+tication of vehicles within the ITS ecosystem. CARBUROS
+implements a dual-channel authentication mechanism that
+combines a conventional digital communication channel with
+a physical proximity-based channel. The proximity channel,
+requiring short-range interaction, is designed to confirm the
+physical presence of the communicating entity, thereby bind-
+ing digital credentials to spatial context. Overall, it provides a
+formally verified integration of physical-layer evidence into
+a multichannel vehicular authentication protocol.
+Beyond the original design, CARBUROS introduces
+explicit attacker modeling and symbolic verification, extend-
+ing the previous proof of concept [15] into a formally
+verified and implemented multichannel protocol that inte-
+grates physical-layer evidence.
+The main contributions are summarized as follows.
+• Protocol design: CARBUROS was conceived as a
+two-channel MFA protocol specifically tailored for
+Vehicle-to-Infrastructure (V2I) scenarios. In this con-
+figuration, the vehicle initiates authentication toward
+the infrastructure, while the final decision is made by
+a trusted authority, typically the Registration Authority
+(RA), based on information provided by the RSU, which
+operates as the local verifier.
+• Formal verification: CARBUROS was formally mod-
+eled and verified using ProVerif [16], demonstrating that
+the protocol ensures key security properties, including
+the secrecy of authentication tokens and the successful
+completion of the authentication process, verified as
+reachability properties.
+• Extended attacker model: Two categories of adver-
+saries are considered. ‘‘Remote attackers’’ are defined
+as adversaries that are not co-located with the vehicle
+or the RSU and operate exclusively over wireless
+communication channels. This category includes tra-
+ditional Dolev-Yao (DY) [17] adversaries with full
+control over the network infrastructure. In contrast,
+‘‘proximity-based adversaries’’ are capable of observing
+or interfering with communication channels that require
+physical nearness, such as LOS optical links used for
+visual authentication. To capture both threat types,
+the standard DY model supported by ProVerif was
+extended to incorporate a notion of proximity and
+attacker capabilities specific to vehicular environments.
+In particular, two additional attackers were introduced:
+(i) a novel proximity-based adversary and (ii) an
+Attacker-in-the-Device (AitD), operating through a fully
+compromised device, as detailed in Section IV-B.
+The remainder of this paper is structured as follows.
+Section II compares this work with related approaches
+in vehicular authentication. Section III provides the back-
+ground, introducing symbolic modeling of protocols and
+their properties, as well as the ProVerif tool. Section IV
+designs the threat model and the different types of attackers.
+Section V describes the CARBUROS protocol and its
+message sequence, with a focus on security goals and
+VOLUME 13, 2025 212921

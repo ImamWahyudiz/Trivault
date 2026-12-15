@@ -1,0 +1,129 @@
+--- Page 6 ---
+Network 2025, 5, 37 6 of 15
+Table 2. Comparison of hybrid VLC systems.
+Feature NFC-VLC (Proposed) VLC-RF [2,3] VLC-OCC [12,18] VLC-LiDAR [19]
+Authentication High (NFC proximity) Low (RF reliant) Moderate (camera-based) None
+Data Rate Up to 10 Gbps (VLC) High (RF + VLC) Low (camera limits) Medium
+Range NFC: ≤10 cm; VLC: ≤10 m RF: Long; VLC: Medium Short (LoS required) Medium (LoS)
+Security Encrypted handshaking RF eavesdropping risks Limited (open LoS) Minimal
+Interference Immunity High (VLC) RF interference Ambient light noise LiDAR cross-talk
+Applications Secure IoT and healthcare Broadband hybrid networks Indoor navigation Autonomous vehicles
+2.5. Technical Enablers
+2.5.1. Unified Protocols
+The coexistence of the ISO/ IEC 18092 (NFC) and IEEE 802.15.7 (VLC) standards
+is critical for interoperability between these technologies [27,28]. The ELIoT project [27]
+emphasizes the alignment of LiFi with 5G and Wi-Fi standards, while the improved NFC
+authentication protocol [28] ensures secure communication within hybrid NFC-VLC ecosys-
+tems. These unified protocols enable seamless integration across smart retail, healthcare,
+and industrial IoT applications.
+2.5.2. Energy Harvesting
+Energy efficiency is a cornerstone of NFC-VLC hybridization. NFC can power LiFi
+wake-up circuits, reducing energy consumption and extending device lifespans [27,29]. The
+energy-adaptive MAC protocol (EA-CSMA/CA) dynamically adjusts contention windows
+based on energy harvesting rates [29], ensuring a fair throughput distribution among VLC
+devices. This model can be extended to NFC-triggered systems, where energy harvested
+from NFC signals complements VLC-based power sources [29].
+2.6. High-Brightness Light-Emitting Diodes (LEDs)
+High-brightness LEDs form the core of VLC systems and serve both as a light source
+and as a data transmitter. These LEDs must possess high bandwidths for modulation in
+order to provide gigabit-order data rates with sufficient luminous flux to be useful as lights.
+Micro-LEDs and RCLEDs, for instance, offer bandwidths over 100 MHz and therefore
+support high-speed data transmission without flicker interference [11,15]. In hybrid NFC-
+VLC schemes, LEDs are typically paired with NFC-activated activation circuits, where NFC
+activates secure handshaking and then VLC LEDs for data transmission. This pairing is
+particularly useful in smart retail, where LEDs display dynamic targeted advertisements
+after NFC authentication [20–22]. Future work emphasizes improving LED efficiency and
+modulation depth to further boost data rates and coverage.
+2.7. Advanced Modulation Schemes
+For maximum spectral efficiency and noise reduction, hybrid systems employ ad-
+vanced modulation schemes. OFDM is increasingly favored in VLC due to its resistance
+to multipath distortion and its high data rate capability [13,14]. However, the high PAPR
+of OFDM necessitates maximum LED linearity control. Alternatively, Color Shift Key-
+ing (CSK) employs multi-wavelength LEDs to encode data in color variations for higher
+throughput in RGB LED-based systems [11,15]. Load modulation or backscattering adap-
+tive modulation techniques are used in NFC to provide optimal energy efficiency during
+authentication [8,10]. Hybrid systems use these approaches, using low-complexity NFC for
+secure pairing and VLC’s high-order modulation for data transfer.
+
+--- Page 7 ---
+Network 2025, 5, 37 7 of 15
+2.8. High-Speed Photodetectors
+Photodetectors (PDs) convert optical signals into electrical data, and their performance
+also dictates VLC system reliability. Avalanche photodiodes (APDs) and silicon photomul-
+tipliers (SiPMs) are preferred due to their high sensitivity and bandwidth for receiving data
+at a gigabit rate under any lighting conditions [15,17]. In hybrid systems, PDs also need
+to handle rapid switching between NFC-triggered authentication and VLC data streams.
+Some recent advances are multi-functional PDs with filters embedded in them to eliminate
+surrounding light noise for use in sunny conditions [14]. In handheld devices, miniaturized
+arrays of PDs offer one-way connectivity regardless of their orientation, a key requirement
+for use in applications like LiFi-enabled attendance systems [4].
+2.9. MIMO (Multiple-Input Multiple-Output) Technology
+MIMO technologies utilize multiple LEDs and photodetectors to enhance data rates
+as well as link robustness. Spatial multiplexing for VLC systems, such as with the use of
+ceiling-mounted LED arrays, enhances throughput by transmitting concurrent streams
+of data [13,15]. Hybrid NFC-VLC systems employ MIMO for services such as intelligent
+street lighting, where NFC is used to authenticate users and MIMO-VLC offers public
+high-bandwidth information [30]. Challenges like channel crosstalk and complexity in
+alignment are alleviated by angle diversity receivers and beamforming [13,15]. The inherent
+multi-antenna capabilities of NFC complement MIMO-VLC by enabling secure pairing of
+devices in densely populated IoT environments [6,9].
+2.10. Channel Estimation and Equalization Techniques
+Time-varying channel conditions, such as ambient light interference and fading due
+to mobility, require estimations and equalizations. For this purpose, robust ML-based
+channel predictors dynamically adjust the modulation parameters to optimize performance
+under obstructed conditions [13,20]. VLC estimation is provided using the RLS and LMS
+algorithms, which reduce multipath distortion [14,17]. In hybrid systems, NFC facilitates
+channel estimation by providing proximity and orientation information during handshak-
+ing, reducing VLC’s latency in link establishment [27,29]. New emerging Reconfigurable
+Intelligent Surfaces (RISs) further enhance hybrid systems by actively deflecting light paths
+to maintain LoS [15].
+3. Applications
+3.1. Smart Cities: Smart Street Lighting Networks
+Smart street lighting networks play an important role in modern urban infrastruc-
+ture, transforming passive illumination systems into intelligent, multifunctional platforms.
+These systems go beyond simple illumination and allow the integration of digital tech-
+nologies, such as NFC and LiFi, into municipal lighting infrastructure. The incorporation
+of sensors and communication modules into streetlight poles allows municipalities to
+transform the lighting infrastructure into a distribution network for access to public data
+and emergency support and to improve human interaction.
+NFC operates at a frequency of 13.56 MHz, and depending on the application require-
+ment, it can support data rates of 106 kbps, 212 kbps, and 424 kbps. Also, the commu-
+nication distance should be within 0 cm to 10 cm. Short-range communication ensures
+secure data exchange, minimizing eavesdropping, which is common in long-range RFID
+communication. Study [31] uses the NXP PN532 chipset as the NFC reader, which is
+embedded to the pole. The module supports multiple communication interfaces such as
+UART, SPI, and I2C, making them flexible to integrate with embedded systems.
+
+--- Page 8 ---
+Network 2025, 5, 37 8 of 15
+NFC-integrated streetlight poles act as a point of interaction, allowing citizens to
+authenticate themselves or access predefined services by tapping their smartphones or
+NFC tags. Citizens can tap their NFC-enabled device on smart street poles, and seamless
+interaction grants quick access to personal dashboards, utility bills, service usage histories,
+and city updates. Also, citizens can monitor the environmental status such as air quality,
+temperature, humidity, and noise levels through the streetlight poles.
+In addition, in emergency situations such as accidents, health issues, or threats, citi-
+zens can tap their NFC-enabled devices on street poles and send instant messages along
+with their location. Because the user’s location is transmitted, emergency services can
+be dispatched more quickly and accurately, improving response times and potentially
+saving lives.
+Additionally, NFC can serve as a secure gateway for users to access public Wi-Fi
+through LiFi-enabled streetlights. When a user taps their NFC-enabled smartphone or NFC
+card on the streetlight, the system verifies their identity and generates a secure session
+token. The token allows the device to connect to the LiFi of the street pole. Figure 1 shows
+the architecture of the smart streetlight pole.
+Figure 1. NFC- and LiFi-enabled smart streetlight pole.
+LiFi technology is standardized under IEEE 802.15.7, and it defines both the physical
+(PHY) layer and the medium access control layer to reach high data rates in communication.
+PHY scenarios are categorized into various situations. PHY I is ideal for outdoor applica-
+tions such as street lighting deployments. It allows data rates from 11.67 kbps to 266.6 kbps.
+PHY II allows higher capacity links with data rates of 1.25 Mbps to 96 Mbps [32].
+When it comes to the downlink of the smart street poles, it can be developed using
+LiFi. The downlink can be implemented using conventional wireless technologies such as
+Bluetooth, ZigBee, or Wi-Fi.
+LiFi LED street lighting networks combine both lighting and high-speed data trans-
+mission wirelessly via visible light. According to [30], LiFi-enabled street lighting configu-
+rations depend on factors such as the road type, location, and usage context. Study [30]
+suggests utilizing LED streetlamps with a default power of 80 W as LiFi access points
+capable of delivering data rates of up to 10 Gbps within a coverage radius of approximately
+10 m per pole in line-of-sight conditions.

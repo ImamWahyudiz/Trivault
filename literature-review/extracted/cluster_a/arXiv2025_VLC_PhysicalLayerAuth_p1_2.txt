@@ -1,0 +1,202 @@
+--- Page 1 ---
+Physical Layer Authentication With Colored RIS
+in Visible Light Communications
+Besra Çetindere Vela∗ and Serkan Vela∗
+Dept. of Electrical and Electronics Eng.
+Karadeniz Technical University, Trabzon, Turkey
+{besracetindere, serkanvela}@ktu.edu.tr
+Stefano Tomasin
+Dept. of Information Eng.
+University of Padova, Italy
+stefano.tomasin@unipd.it
+Abstract—We study a visible light communication (VLC)
+system that employs a colored reconfigurable intelligent surface
+(CRIS) based on dichroic mirrors that reflect light at tunable
+frequencies. A verifier can use the CRIS to authenticate trans-
+missions by comparing received multicolor power profiles with
+expected patterns. Four CRIS configuration strategies are eval-
+uated: a deterministic cyclic pattern, static random reflectance,
+dynamic random reflectance, and dynamic random permutation
+of fixed profiles. Randomized configurations, especially dynamic
+ones, achieve superior authentication, enabling a novel challenge-
+response physical-layer authentication scheme over CRIS.
+Index Terms—Authentication, Colored RIS, Dichroic Mirrors,
+Physical Layer Authentication, PLA, Reconfigurable Intelligent
+Surface, Visible Light Communication.
+I. Introduction
+Reconfigurable Intelligent Surfaces (RIS) have emerged as a
+promising technology to enhance visible light communication
+(VLC). RISs can manipulate optical signals through reflective
+or refractive elements, widening the angle of reception and
+mitigating signal loss [1] and extending coverage [2]. They also
+increase the achieved data rate by providing stronger signals
+at the receiver [3]. This capability helps address inherent
+VLC limitations such as range constraints and interference
+vulnerability [4]. They have been proven particularly useful
+in indoor scenarios [5].
+Security is another critical area where RIS provides bene-
+fits. By optimizing interference management and strategically
+reflecting signals, RIS can bolster confidentiality in VLC,
+minimizing eavesdropping opportunities and enhancing se-
+crecy capacity [6], [7]. RISs also enable novel physical-layer
+authentication (PLA) mechanisms [8]. The unique channel is
+obtained when light passes through an RIS.
+In this work, we investigate the application of colored RIS
+(CRIS) for Physical Layer Authentication (PLA) in VVLC
+systems. The integration of colored RIS allows for a more
+granular characterization of the propagation channel, as it
+leverages distinct optical wavelengths (colors). Moreover, the
+tunable nature of the CRIS empowers the verifier to actively
+manipulate the optical environment actively, facilitating the
+design of advanced authentication mechanisms. In particular,
+This work has been done when Besra Çetindere Vela and Serkan Vela
+were visiting the Dept. of Info. Eng. in Padova, within the Erasmus mobility
+Program.
+∗Besra Çetindere Vela and Serkan Vela contributed equally to this work.Bob
+2.5m
+2.5m
+x
+z y
+2.5m
+5m
+5m
+3m
+(0,0,0)
+TrudyAlice
+2.5m
+RIS
+20cm Trudy’s
+x-axis
+range
+(2.5, 2.5, 0.85)
+Fig. 1. Considered VLC security scenario.
+following the framework introduced in [9], the RIS enables
+the implementation of a challenge-response (CR) PLA scheme
+consisting of two phases. In the first phase, the verifier collects
+estimates of the end-to-end channel through the RIS across
+multiple configurations. In the second phase, a randomly se-
+lected RIS configuration is employed upon message reception,
+and the verifier authenticates the message by verifying that the
+observed channel matches the expected one associated with the
+chosen configuration.
+The remainder of this paper is organized as follows: Section
+II details the system model, Section III describes the CRIS
+implementation, Section IV explains the PLA approaches,
+and Section V presents the numerical results comparing the
+different PLA mechanisms. Finally, Section VI concludes the
+paper.
+II. System Model
+We consider the scenario described in Fig. 1, wherein agent
+Alice transmits messages through a VLC system to agent
+Bob. An attacker, Trudy, also transmits messages to Bob
+impersonating Alice, i.e., forging the messages so that they
+appear as sent by Alice. Bob aims at checking if received
+arXiv:2504.13666v1 [eess.SP] 18 Apr 2025
+
+--- Page 2 ---
+Wavelength (nm)
+400 450 500 550 600 650 700 750 800
+Normalized PSD / Filter Gain
+0
+0.2
+0.4
+0.6
+0.8
+1
+Red
+Amber
+Green
+Blue
+Filter 1
+Filter 2
+Filter 3
+Filter 4Fig. 2. Relative power spectra of the LUXEON C Color® QLED.
+messages have been truly transmitted by Alice, through an
+authentication mechanism.
+Authentication occurs at the physical layer by leveraging the
+unique properties of received optical signals. Both Alice and
+the adversary Trudy use identical four-color QLEDs emitting
+red, amber, green, and blue light. Bob, the verifier, employs
+four photodetectors (PDs), each paired with an ideal optical
+filter for one of the four wavelengths. As shown in Fig. 1, Alice
+and Trudy are mounted on the ceiling, directing their QLEDs
+downward, while Bob is positioned below, facing a wall-
+mounted colored RIS. There is no direct line-of-sight (LoS)
+path between the transmitters and Bob. The dichroic mirrors
+in the CRIS are precisely angled to reflect light toward Bob’s
+PDs, ensuring high signal quality and improved resistance to
+eavesdropping.
+A. LED Model
+Various models can represent the QLED’s power spectral
+density (PSD). The H model outlined in [10] closely resembles
+the findings of the experimental studies. The parameters of
+the H model, as presented in Table I, are chosen to accurately
+simulate the PSD of the commercially available LUXEON C
+Color LED® based on the data provided in its datasheet [11].
+These parameters are then utilized to calculate the shape of the
+PSD of the QLED. In particular, the left and right half spectral
+widths are denoted by Δ𝜆1 and Δ𝜆2, respectively. Denoting the
+peak wavelength of the PSD as 𝜆 𝑝 and defining the functions
+𝑔(𝜆, 𝜆 𝑝 , Δ𝜆) = exp
+"
+− (𝜆 − 𝜆 𝑝 )2
+Δ𝜆2
+#
+, (1)
+Δ𝜆 =
+(
+Δ𝜆1, 𝜆 < 𝜆 𝑝
+Δ𝜆2, 𝜆 ≥ 𝜆 𝑝
+, (2)
+The power spectral density (PSD) is given by
+Φ𝑐 (𝜆) = 𝑔(𝜆, 𝜆 𝑝 , Δ𝜆) + 𝑘1𝑔𝑘2 (𝜆, 𝜆 𝑝 , Δ𝜆)
+1 + 𝑘1
+. (3)
+TABLE I
+H Model Parameter Values of The Considered QLED [11].
+Parameter Red Green Blue Amber
+𝜆𝑝 632.5 600 517.7 453
+Δ𝜆1 23.84 19.66 29.38 18.99
+Δ𝜆2 14.74 14.97 45.21 25.5
+𝑘1 2 2 2 2
+𝑘2 6 5 3 5Dichroic
+mirrorRIS
+Tx
+Rx
+𝜙𝜙𝑐𝑐,𝑖𝑖
+𝜃𝜃𝑐𝑐,𝑖𝑖
+𝜑𝜑𝑐𝑐,𝑖𝑖
+𝜓𝜓𝑐𝑐,𝑖𝑖
+a) b)
+Fig. 3. a) Illustration of the CRIS of 5 × 3 elements, with a specific
+configuration (described by the color of each element), where each element
+is configured with different reflective parameters. b) Angle notation for the
+considered scenario.
+The relative energy emitted in spectral channel 𝑐 ∈
+{𝑅, 𝐴, 𝐺, 𝐵} is
+E𝑐 =
+∫ 𝜆𝑐,𝑢
+𝜆𝑐,ℓ
+Φ𝑐 (𝜆) 𝑑𝜆, (4)
+where E𝑐 denotes the integrated PSD over the channel-specific
+wavelength range.
+B. Power Model
+The total optical power received at Bob from the transmit-
+ters, denoted by 𝑥 ∈ {A, T} (Alice and Trudy, respectively),
+for each color channel 𝑐 ∈ {𝑅, 𝐴, 𝐺, 𝐵} (representing the
+red, amber, green, and blue channels, respectively) can be
+expressed as
+𝑃𝑐 = 𝐸𝑥,𝑐 + 𝑊𝑐, (5)
+where 𝐸𝑥,𝑐 is the noise-free received power at Bob for the
+color channel 𝑐 from transmitter 𝑥, and 𝑊𝑐 denotes the corre-
+sponding zero-mean additive white Gaussian noise (AWGN)
+power with variance 𝜎2
+𝑐 at Bob’s PD. The received signal
+component is given by:
+𝐸𝑥,𝑐 = ℎ2
+𝑥,𝑐 P𝑥,𝑐, (6)
+where ℎ𝑥,𝑐 represents the channel gain between transmitter 𝑥
+and Bob for the color channel 𝑐, and P𝑥,𝑐 denotes the transmit-
+ted LED power from transmitter 𝑥 for the corresponding color
+channel. We have assumed that these powers are the same for
+each color.

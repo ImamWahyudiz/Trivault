@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skema Rangkaian Interaktif — ESP32 TriVault (RFID + Wi-Fi + Li-Fi)</title>
+<style>
+:root {
+  --bg: #E8EEF5;
+  --card: #FFFFFF;
+  --ink: #0F172A;
+  --muted: #475569;
+  --line: #CBD5E1;
+  --cobalt: #1D4ED8;
+  --emerald: #059669;
+  --crimson: #DC2626;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+}
+.topbar {
+  background: #0B1120;
+  color: #FFF;
+  padding: 14px 22px;
+  border-bottom: 3px solid var(--cobalt);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.topbar .eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #93C5FD;
+  letter-spacing: 0.08em;
+}
+.topbar h1 { font-size: 17px; font-weight: 700; }
+.nav-links { display: flex; gap: 8px; }
+.nav-link {
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: #1E293B;
+  color: #E2E8F0;
+  border: 1px solid #334155;
+}
+.nav-link:hover { border-color: #60A5FA; color: #FFF; }
+
+.layout {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 18px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+}
+.stage-card, .side-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+}
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.f-btn {
+  border: 1px solid var(--line);
+  background: #F8FAFC;
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.f-btn.active {
+  background: var(--cobalt);
+  border-color: var(--cobalt);
+  color: #FFF;
+}
+.svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #F8FAFC;
+}
+.svg-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Interactive group dimming */
+.wire-grp, .mod-grp {
+  transition: opacity 0.18s ease;
+}
+svg.filtering .wire-grp,
+svg.filtering .mod-grp {
+  opacity: 0.14;
+}
+svg.filtering .wire-grp.hi,
+svg.filtering .mod-grp.hi {
+  opacity: 1 !important;
+}
+
+/* Checklist sidebar */
+.chk-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.chk-progress {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--emerald);
+}
+.chk-group-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 12px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--line);
+}
+.chk-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.chk-item:hover { background: #F1F5F9; }
+.chk-item input { width: 15px; height: 15px; cursor: pointer; }
+.chk-item.done span { text-decoration: line-through; color: #94A3B8; }
+.color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.reset-chk {
+  margin-top: 12px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  background: #F8FAFC;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <div class="eyebrow">INTERACTIVE WIRING EXPLORER &amp; CHECKLIST</div>
+    <h1>Skema Rakit Rangkaian ESP32 — TriVault (RFID + Wi-Fi + Li-Fi)</h1>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link" href="./skema_rangkaian.svg" target="_blank">Buka File SVG Murni</a>
+    <a class="nav-link" href="./simulator/index.html">Buka Simulator Alat</a>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage-card">
+    <div class="filter-bar">
+      <button class="f-btn active" onclick="filterGroup('ALL', this)">Tampilkan Semua Kabel</button>
+      <button class="f-btn" onclick="filterGroup('PWR', this)">1. Rel Daya (3V3 &amp; GND)</button>
+      <button class="f-btn" onclick="filterGroup('RFID', this)">2. RFID RC522 (Kanan)</button>
+      <button class="f-btn" onclick="filterGroup('LDR', this)">3. Sensor LDR (Kiri Atas)</button>
+      <button class="f-btn" onclick="filterGroup('BUZ', this)">4. Active Buzzer</button>
+      <button class="f-btn" onclick="filterGroup('LED', this)">5. Tiga LED + Resistor</button>
+    </div>
+
+    <div class="svg-wrap">
+      <svg id="boardSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 795" font-family="Segoe UI, system-ui, sans-serif">
+        <defs>
+          <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#E2E8F0" stroke-width="0.8"/>
+          </pattern>
+        </defs>
+        <rect width="1280" height="795" fill="#F8FAFC"/>
+        <rect width="1280" height="795" fill="url(#grid)"/>
+
+        <!-- Warning Box -->
+        <rect x="370" y="14" width="540" height="40" rx="8" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+        <text x="640" y="39" text-anchor="middle" fill="#991B1B" font-size="13" font-weight="700">PENTING: Semua VCC/3.3V wajib ke pin 3V3 (JANGAN ke VIN/5V!)</text>
+
+        <!-- Breadboard Power Rails -->
+        <g class="mod-grp grp-PWR grp-RFID grp-LDR grp-BUZ grp-LED">
+          <rect x="20" y="688" width="1240" height="92" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <text x="74" y="708" fill="#475569" font-family="Consolas, monospace" font-size="11" font-weight="700">REL DAYA BREADBOARD (JALUR PANJANG + DAN -)</text>
+          <line x1="32" y1="728" x2="1235" y2="728" stroke="#E11D48" stroke-width="5" stroke-linecap="round"/>
+          <rect x="1115" y="715" width="122" height="24" rx="5" fill="#FFE4E6" stroke="#E11D48"/>
+          <text x="1176" y="731" text-anchor="middle" fill="#9F1239" font-family="Consolas, monospace" font-size="12" font-weight="700">REL +3.3V</text>
+
+          <line x1="48" y1="758" x2="1235" y2="758" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+          <rect x="1115" y="745" width="122" height="24" rx="5" fill="#E2E8F0" stroke="#1E293B"/>
+          <text x="1176" y="761" text-anchor="middle" fill="#0F172A" font-family="Consolas, monospace" font-size="12" font-weight="700">REL GND (-)</text>
+        </g>
+
+        <!-- 1. POWER RAIL WIRES FROM ESP32 -->
+        <g class="wire-grp grp-PWR grp-RFID grp-LDR grp-BUZ grp-LED" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 506 567 L 468 567 L 468 758" stroke="#1E293B" stroke-width="3.5"/>
+          <path d="M 774 567 L 828 567 L 828 758" stroke="#1E293B" stroke-width="3.5"/>
+          <path d="M 774 591 L 806 591 L 806 728" stroke="#E11D48" stroke-width="4"/>
+          <circle cx="806" cy="728" r="5.5" fill="#E11D48"/>
+          <circle cx="468" cy="758" r="5.5" fill="#1E293B"/>
+          <circle cx="828" cy="758" r="5.5" fill="#1E293B"/>
+        </g>
+
+        <!-- 2. LDR WIRES -->
+        <g class="wire-grp grp-LDR" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 84 200 L 32 200 L 32 728" stroke="#E11D48" stroke-width="3.5"/>
+          <path d="M 84 232 L 48 232 L 48 758" stroke="#1E293B" stroke-width="3.5"/>
+          <path d="M 310 175 L 438 175 L 438 375 L 506 375" stroke="#D97706" stroke-width="4"/>
+          <circle cx="32" cy="728" r="5.5" fill="#E11D48"/>
+          <circle cx="48" cy="758" r="5.5" fill="#1E293B"/>
+        </g>
+
+        <!-- 3. BUZZER WIRES -->
+        <g class="wire-grp grp-BUZ" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 84 388 L 48 388 L 48 758" stroke="#1E293B" stroke-width="3.5"/>
+          <path d="M 310 356 L 418 356 L 418 423 L 506 423" stroke="#0284C7" stroke-width="4"/>
+          <circle cx="48" cy="388" r="4.5" fill="#1E293B"/>
+        </g>
+
+        <!-- 4. LED WIRES -->
+        <g class="wire-grp grp-LED" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 92 506 L 48 506 L 48 758" stroke="#1E293B" stroke-width="3.5"/>
+          <path d="M 92 566 L 48 566" stroke="#1E293B" stroke-width="3.5"/>
+          <path d="M 92 626 L 48 626" stroke="#1E293B" stroke-width="3.5"/>
+          <path d="M 368 506 L 406 506 L 406 447 L 506 447" stroke="#DC2626" stroke-width="4"/>
+          <path d="M 368 566 L 426 566 L 426 471 L 506 471" stroke="#CA8A04" stroke-width="4"/>
+          <path d="M 368 626 L 446 626 L 446 495 L 506 495" stroke="#059669" stroke-width="4"/>
+        </g>
+
+        <!-- 5. RFID RC522 WIRES -->
+        <g class="wire-grp grp-RFID" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 978 297 L 850 297 L 850 255 L 774 255" stroke="#7C3AED" stroke-width="4"/>
+          <path d="M 978 441 L 868 441 L 868 279 L 774 279" stroke="#DB2777" stroke-width="4"/>
+          <path d="M 978 333 L 886 333 L 886 375 L 774 375" stroke="#0D9488" stroke-width="4"/>
+          <path d="M 978 261 L 904 261 L 904 399 L 774 399" stroke="#2563EB" stroke-width="4"/>
+          <path d="M 978 225 L 922 225 L 922 423 L 774 423" stroke="#EA580C" stroke-width="4"/>
+          <path d="M 978 405 L 942 405 L 942 758" stroke="#1E293B" stroke-width="3.5"/>
+          <path d="M 978 477 L 924 477 L 924 728" stroke="#E11D48" stroke-width="3.5"/>
+          <circle cx="924" cy="728" r="5.5" fill="#E11D48"/>
+          <circle cx="942" cy="758" r="5.5" fill="#1E293B"/>
+        </g>
+
+        <!-- CENTER ESP32 BOARD (Always visible) -->
+        <g>
+          <rect x="490" y="102" width="300" height="534" rx="14" fill="#111827" stroke="#334155" stroke-width="2.5"/>
+          <rect x="546" y="122" width="188" height="104" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+          <text x="640" y="168" text-anchor="middle" fill="#1E293B" font-family="Consolas, monospace" font-size="14" font-weight="700">ESP-WROOM-32</text>
+          <text x="640" y="190" text-anchor="middle" fill="#1D4ED8" font-family="Consolas, monospace" font-size="11" font-weight="700">SoftAP: 192.168.4.1</text>
+          <rect x="606" y="614" width="68" height="28" rx="4" fill="#94A3B8" stroke="#475569" stroke-width="2"/>
+          <text x="640" y="632" text-anchor="middle" fill="#0F172A" font-family="Consolas, monospace" font-size="10" font-weight="700">USB</text>
+
+          <g font-family="Consolas, monospace" font-size="11" font-weight="700">
+            <circle cx="506" cy="255" r="4.5" fill="#475569"/><text x="520" y="259" fill="#64748B">EN</text>
+            <circle cx="506" cy="279" r="4.5" fill="#475569"/><text x="520" y="283" fill="#64748B">VP</text>
+            <circle cx="506" cy="303" r="4.5" fill="#475569"/><text x="520" y="307" fill="#64748B">VN</text>
+            <circle cx="506" cy="327" r="4.5" fill="#475569"/><text x="520" y="331" fill="#64748B">D34</text>
+            <circle cx="506" cy="351" r="4.5" fill="#475569"/><text x="520" y="355" fill="#64748B">D35</text>
+
+            <rect x="516" y="365" width="78" height="19" rx="4" fill="#D97706"/>
+            <circle cx="506" cy="375" r="6.5" fill="#FBBF24" stroke="#FFF" stroke-width="1.5"/>
+            <text x="522" y="379" fill="#FFF">D32 (LDR)</text>
+
+            <circle cx="506" cy="399" r="4.5" fill="#475569"/><text x="520" y="403" fill="#64748B">D33</text>
+
+            <rect x="516" y="413" width="78" height="19" rx="4" fill="#0284C7"/>
+            <circle cx="506" cy="423" r="6.5" fill="#38BDF8" stroke="#FFF" stroke-width="1.5"/>
+            <text x="522" y="427" fill="#FFF">D25 (BUZ)</text>
+
+            <rect x="516" y="437" width="78" height="19" rx="4" fill="#DC2626"/>
+            <circle cx="506" cy="447" r="6.5" fill="#F87171" stroke="#FFF" stroke-width="1.5"/>
+            <text x="522" y="451" fill="#FFF">D26 (RED)</text>
+
+            <rect x="516" y="461" width="78" height="19" rx="4" fill="#CA8A04"/>
+            <circle cx="506" cy="471" r="6.5" fill="#FACC15" stroke="#FFF" stroke-width="1.5"/>
+            <text x="522" y="475" fill="#FFF">D27 (YEL)</text>
+
+            <rect x="516" y="485" width="78" height="19" rx="4" fill="#059669"/>
+            <circle cx="506" cy="495" r="6.5" fill="#34D399" stroke="#FFF" stroke-width="1.5"/>
+            <text x="522" y="499" fill="#FFF">D14 (GRN)</text>
+
+            <circle cx="506" cy="519" r="4.5" fill="#475569"/><text x="520" y="523" fill="#64748B">D12</text>
+            <circle cx="506" cy="543" r="4.5" fill="#475569"/><text x="520" y="547" fill="#64748B">D13</text>
+
+            <rect x="516" y="557" width="54" height="19" rx="4" fill="#334155"/>
+            <circle cx="506" cy="567" r="6.5" fill="#94A3B8" stroke="#FFF" stroke-width="1.5"/>
+            <text x="522" y="571" fill="#FFF">GND</text>
+
+            <circle cx="506" cy="591" r="4.5" fill="#7F1D1D"/><text x="520" y="595" fill="#EF4444">VIN (X)</text>
+          </g>
+
+          <g font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="end">
+            <rect x="684" y="245" width="80" height="19" rx="4" fill="#7C3AED"/>
+            <circle cx="774" cy="255" r="6.5" fill="#C4B5FD" stroke="#FFF" stroke-width="1.5"/>
+            <text x="758" y="259" fill="#FFF">D23 (MOSI)</text>
+
+            <rect x="684" y="269" width="80" height="19" rx="4" fill="#DB2777"/>
+            <circle cx="774" cy="279" r="6.5" fill="#F9A8D4" stroke="#FFF" stroke-width="1.5"/>
+            <text x="758" y="283" fill="#FFF">D22 (RST)</text>
+
+            <circle cx="774" cy="303" r="4.5" fill="#475569"/><text x="760" y="307" fill="#64748B">TX0</text>
+            <circle cx="774" cy="327" r="4.5" fill="#475569"/><text x="760" y="331" fill="#64748B">RX0</text>
+            <circle cx="774" cy="351" r="4.5" fill="#475569"/><text x="760" y="355" fill="#64748B">D21</text>
+
+            <rect x="684" y="365" width="80" height="19" rx="4" fill="#0D9488"/>
+            <circle cx="774" cy="375" r="6.5" fill="#5EEAD4" stroke="#FFF" stroke-width="1.5"/>
+            <text x="758" y="379" fill="#FFF">D19 (MISO)</text>
+
+            <rect x="684" y="389" width="80" height="19" rx="4" fill="#2563EB"/>
+            <circle cx="774" cy="399" r="6.5" fill="#93C5FD" stroke="#FFF" stroke-width="1.5"/>
+            <text x="758" y="403" fill="#FFF">D18 (SCK)</text>
+
+            <rect x="684" y="413" width="80" height="19" rx="4" fill="#EA580C"/>
+            <circle cx="774" cy="423" r="6.5" fill="#FDBA74" stroke="#FFF" stroke-width="1.5"/>
+            <text x="758" y="427" fill="#FFF">D5 (SDA)</text>
+
+            <circle cx="774" cy="447" r="4.5" fill="#475569"/><text x="760" y="451" fill="#64748B">TX2</text>
+            <circle cx="774" cy="471" r="4.5" fill="#475569"/><text x="760" y="475" fill="#64748B">RX2</text>
+            <circle cx="774" cy="495" r="4.5" fill="#475569"/><text x="760" y="499" fill="#64748B">D4</text>
+            <circle cx="774" cy="519" r="4.5" fill="#475569"/><text x="760" y="523" fill="#64748B">D2</text>
+            <circle cx="774" cy="543" r="4.5" fill="#475569"/><text x="760" y="547" fill="#64748B">D15</text>
+
+            <rect x="710" y="557" width="54" height="19" rx="4" fill="#334155"/>
+            <circle cx="774" cy="567" r="6.5" fill="#94A3B8" stroke="#FFF" stroke-width="1.5"/>
+            <text x="758" y="571" fill="#FFF">GND</text>
+
+            <rect x="694" y="581" width="70" height="19" rx="4" fill="#E11D48"/>
+            <circle cx="774" cy="591" r="6.5" fill="#FDA4AF" stroke="#FFF" stroke-width="1.5"/>
+            <text x="758" y="595" fill="#FFF">3V3 (+)</text>
+          </g>
+        </g>
+
+        <!-- LDR MODULE -->
+        <g class="mod-grp grp-LDR">
+          <rect x="74" y="106" width="248" height="156" rx="12" fill="#1E3A8A" stroke="#3B82F6" stroke-width="2"/>
+          <text x="92" y="130" fill="#93C5FD" font-family="Consolas, monospace" font-size="11" font-weight="700">SENSOR CAHAYA LI-FI</text>
+          <text x="92" y="148" fill="#FFF" font-size="15" font-weight="700">Modul LDR 3-Pin (LM393)</text>
+          <ellipse cx="196" cy="216" rx="20" ry="14" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+          <rect x="236" y="198" width="32" height="32" rx="4" fill="#2563EB" stroke="#93C5FD" stroke-width="1.5"/>
+          <circle cx="252" cy="214" r="8" fill="#E2E8F0"/>
+          <circle cx="84" cy="200" r="6" fill="#E11D48" stroke="#FFF" stroke-width="1.5"/>
+          <text x="98" y="204" fill="#FFF" font-family="Consolas, monospace" font-size="11" font-weight="700">VCC (3.3V)</text>
+          <circle cx="84" cy="232" r="6" fill="#0F172A" stroke="#FFF" stroke-width="1.5"/>
+          <text x="98" y="236" fill="#FFF" font-family="Consolas, monospace" font-size="11" font-weight="700">GND</text>
+          <circle cx="310" cy="175" r="6.5" fill="#FBBF24" stroke="#FFF" stroke-width="1.5"/>
+          <text x="298" y="179" text-anchor="end" fill="#FDE047" font-family="Consolas, monospace" font-size="12" font-weight="700">DO -> D32</text>
+        </g>
+
+        <!-- BUZZER MODULE -->
+        <g class="mod-grp grp-BUZ">
+          <rect x="74" y="288" width="248" height="128" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <text x="92" y="310" fill="#0284C7" font-family="Consolas, monospace" font-size="11" font-weight="700">OUTPUT SUARA</text>
+          <text x="92" y="328" fill="#0F172A" font-size="15" font-weight="700">Active Buzzer</text>
+          <circle cx="164" cy="366" r="19" fill="#1E293B"/>
+          <circle cx="164" cy="366" r="5" fill="#64748B"/>
+          <circle cx="310" cy="356" r="6.5" fill="#0284C7" stroke="#FFF" stroke-width="1.5"/>
+          <text x="298" y="360" text-anchor="end" fill="#0369A1" font-family="Consolas, monospace" font-size="11" font-weight="700">(+ / S) -> D25</text>
+          <circle cx="84" cy="388" r="6" fill="#1E293B" stroke="#FFF" stroke-width="1.5"/>
+          <text x="98" y="392" fill="#334155" font-family="Consolas, monospace" font-size="11" font-weight="700">(-) GND</text>
+        </g>
+
+        <!-- 3 LED MODULE -->
+        <g class="mod-grp grp-LED">
+          <rect x="74" y="436" width="306" height="226" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+          <text x="92" y="458" fill="#475569" font-family="Consolas, monospace" font-size="10.5" font-weight="700">3 LAMPU LED + 3 RESISTOR 220-330Ω</text>
+          <text x="92" y="475" fill="#0F172A" font-size="11.5" font-weight="700">Pendek (-) ke GND | Panjang (+) ke Resistor</text>
+
+          <circle cx="92" cy="506" r="5.5" fill="#1E293B"/>
+          <circle cx="152" cy="506" r="13" fill="#EF4444"/>
+          <rect x="205" y="497" width="58" height="18" rx="4" fill="#FDE68A" stroke="#B45309"/>
+          <text x="234" y="510" text-anchor="middle" fill="#78350F" font-family="Consolas, monospace" font-size="10" font-weight="700">220Ω</text>
+          <circle cx="368" cy="506" r="6" fill="#DC2626"/>
+          <text x="356" y="499" text-anchor="end" fill="#B91C1C" font-family="Consolas, monospace" font-size="11" font-weight="700">MERAH -> D26</text>
+
+          <circle cx="92" cy="566" r="5.5" fill="#1E293B"/>
+          <circle cx="152" cy="566" r="13" fill="#F59E0B"/>
+          <rect x="205" y="557" width="58" height="18" rx="4" fill="#FDE68A" stroke="#B45309"/>
+          <text x="234" y="570" text-anchor="middle" fill="#78350F" font-family="Consolas, monospace" font-size="10" font-weight="700">220Ω</text>
+          <circle cx="368" cy="566" r="6" fill="#CA8A04"/>
+          <text x="356" y="559" text-anchor="end" fill="#A16207" font-family="Consolas, monospace" font-size="11" font-weight="700">KUNING -> D27</text>
+
+          <circle cx="92" cy="626" r="5.5" fill="#1E293B"/>
+          <circle cx="152" cy="626" r="13" fill="#10B981"/>
+          <rect x="205" y="617" width="58" height="18" rx="4" fill="#FDE68A" stroke="#B45309"/>
+          <text x="234" y="630" text-anchor="middle" fill="#78350F" font-family="Consolas, monospace" font-size="10" font-weight="700">220Ω</text>
+          <circle cx="368" cy="626" r="6" fill="#059669"/>
+          <text x="356" y="619" text-anchor="end" fill="#047857" font-family="Consolas, monospace" font-size="11" font-weight="700">HIJAU -> D14</text>
+        </g>
+
+        <!-- RFID RC522 MODULE -->
+        <g class="mod-grp grp-RFID">
+          <rect x="964" y="146" width="268" height="378" rx="14" fill="#1E40AF" stroke="#3B82F6" stroke-width="2.5"/>
+          <text x="984" y="172" fill="#93C5FD" font-family="Consolas, monospace" font-size="11" font-weight="700">PEMBACA KARTU FISIK</text>
+          <text x="984" y="193" fill="#FFF" font-size="17" font-weight="700">Modul RFID RC522</text>
+          <rect x="1118" y="222" width="92" height="258" rx="10" fill="none" stroke="#93C5FD" stroke-width="2" stroke-opacity="0.5"/>
+          <text x="1164" y="355" text-anchor="middle" fill="#DBEAFE" font-family="Consolas, monospace" font-size="11" font-weight="700">ANTENA</text>
+
+          <g font-family="Consolas, monospace" font-size="12" font-weight="700" fill="#FFF">
+            <circle cx="978" cy="225" r="6.5" fill="#EA580C" stroke="#FFF" stroke-width="1.5"/><text x="992" y="229">SDA -> D5</text>
+            <circle cx="978" cy="261" r="6.5" fill="#2563EB" stroke="#FFF" stroke-width="1.5"/><text x="992" y="265">SCK -> D18</text>
+            <circle cx="978" cy="297" r="6.5" fill="#7C3AED" stroke="#FFF" stroke-width="1.5"/><text x="992" y="301">MOSI -> D23</text>
+            <circle cx="978" cy="333" r="6.5" fill="#0D9488" stroke="#FFF" stroke-width="1.5"/><text x="992" y="337">MISO -> D19</text>
+            <circle cx="978" cy="369" r="5" fill="#475569"/><text x="992" y="373" fill="#93C5FD" font-size="11">IRQ (Kosong)</text>
+            <circle cx="978" cy="405" r="6.5" fill="#0F172A" stroke="#FFF" stroke-width="1.5"/><text x="992" y="409">GND -> GND</text>
+            <circle cx="978" cy="441" r="6.5" fill="#DB2777" stroke="#FFF" stroke-width="1.5"/><text x="992" y="445">RST -> D22</text>
+            <circle cx="978" cy="477" r="6.5" fill="#E11D48" stroke="#FFF" stroke-width="1.5"/><text x="992" y="481" fill="#FECDD3">3.3V -> 3V3</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <!-- CHECKLIST SIDEBAR -->
+  <aside class="side-card">
+    <div class="chk-header">
+      <h2 style="font-size:15px;font-weight:700;">Checklist Colok Kabel</h2>
+      <span id="chkCounter" class="chk-progress">0 / 17</span>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+      Centang satu per satu saat merakit di breadboard (tersimpan otomatis di browser):
+    </p>
+    <div id="chkContainer"></div>
+    <button class="reset-chk" onclick="resetChecklist()">Reset Semua Centang</button>
+  </aside>
+</main>
+
+<script>
+const WIRES = [
+  { grp: '1. Rel Daya Breadboard', items: [
+    { id: 'w1', color: '#E11D48', text: 'ESP32 3V3 -> Rel Positif (+3.3V)' },
+    { id: 'w2', color: '#1E293B', text: 'ESP32 GND -> Rel Negatif (GND)' }
+  ]},
+  { grp: '2. RFID RC522 (7 Kabel)', items: [
+    { id: 'w3', color: '#E11D48', text: 'RC522 3.3V -> Rel +3.3V (JANGAN 5V!)' },
+    { id: 'w4', color: '#1E293B', text: 'RC522 GND -> Rel GND' },
+    { id: 'w5', color: '#EA580C', text: 'RC522 SDA (SS) -> ESP32 D5' },
+    { id: 'w6', color: '#2563EB', text: 'RC522 SCK -> ESP32 D18' },
+    { id: 'w7', color: '#7C3AED', text: 'RC522 MOSI -> ESP32 D23' },
+    { id: 'w8', color: '#0D9488', text: 'RC522 MISO -> ESP32 D19' },
+    { id: 'w9', color: '#DB2777', text: 'RC522 RST -> ESP32 D22' }
+  ]},
+  { grp: '3. Sensor LDR 3-Pin', items: [
+    { id: 'w10', color: '#E11D48', text: 'LDR VCC -> Rel +3.3V' },
+    { id: 'w11', color: '#1E293B', text: 'LDR GND -> Rel GND' },
+    { id: 'w12', color: '#D97706', text: 'LDR DO -> ESP32 D32' }
+  ]},
+  { grp: '4. Active Buzzer', items: [
+    { id: 'w13', color: '#0284C7', text: 'Buzzer (+ / S) -> ESP32 D25' },
+    { id: 'w14', color: '#1E293B', text: 'Buzzer (-) -> Rel GND' }
+  ]},
+  { grp: '5. Tiga LED + Resistor', items: [
+    { id: 'w15', color: '#DC2626', text: 'LED Merah (+) via Resistor -> D26, (-) ke GND' },
+    { id: 'w16', color: '#CA8A04', text: 'LED Kuning (+) via Resistor -> D27, (-) ke GND' },
+    { id: 'w17', color: '#059669', text: 'LED Hijau (+) via Resistor -> D14, (-) ke GND' }
+  ]}
+];
+
+function filterGroup(grp, btn) {
+  document.querySelectorAll('.f-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const svg = document.getElementById('boardSvg');
+  svg.querySelectorAll('.hi').forEach(el => el.classList.remove('hi'));
+  if (grp === 'ALL') {
+    svg.classList.remove('filtering');
+  } else {
+    svg.classList.add('filtering');
+    svg.querySelectorAll('.grp-' + grp).forEach(el => el.classList.add('hi'));
+  }
+}
+
+function getCheckedMap() {
+  try { return JSON.parse(localStorage.getItem('esp32_wire_chk') || '{}'); }
+  catch (e) { return {}; }
+}
+
+function toggleCheck(id) {
+  const m = getCheckedMap();
+  m[id] = !m[id];
+  localStorage.setItem('esp32_wire_chk', JSON.stringify(m));
+  renderChecklist();
+}
+
+function resetChecklist() {
+  localStorage.removeItem('esp32_wire_chk');
+  renderChecklist();
+}
+
+function renderChecklist() {
+  const m = getCheckedMap();
+  const box = document.getElementById('chkContainer');
+  let done = 0, total = 0;
+  let html = '';
+  for (const g of WIRES) {
+    html += `<div class="chk-group-title">${g.grp}</div>`;
+    for (const it of g.items) {
+      total++;
+      const ck = !!m[it.id];
+      if (ck) done++;
+      html += `
+        <label class="chk-item ${ck ? 'done' : ''}">
+          <input type="checkbox" ${ck ? 'checked' : ''} onchange="toggleCheck('${it.id}')">
+          <span class="color-dot" style="background:${it.color}"></span>
+          <span>${it.text}</span>
+        </label>`;
+    }
+  }
+  box.innerHTML = html;
+  document.getElementById('chkCounter').textContent = done + ' / ' + total;
+}
+
+renderChecklist();
+</script>
+</body>
+</html>

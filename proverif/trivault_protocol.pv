@@ -1,0 +1,134 @@
+(* ============================================================================
+ * ProVerif Formal Verification Model — TriVault Jalur A (DeVincenzi 2025 pattern)
+ * Post-Compromise Contained Tri-Band Physical-Layer Zero-Trust Data Vault
+ * - Per-Card ECIES Sealed Box At-Rest: K_atrest = kdf_atrest(X25519(e_priv, PK_card), K_nvs_pepper, UID)
+ * - RFC 7748 X25519 + Pasini-Vaudenay 3-Move Commit-Before-Reveal
+ * - True Tri-Band Session Key: kdf_triband(K_x25519, cardBind, R_C, R_S)
+ * ============================================================================ *)
+
+free c_wifi : channel.
+free c_lifi : channel [private].
+free c_rfid : channel [private].
+
+type key.
+type nonce.
+type share.
+type pubkey.
+type privkey.
+
+const g : pubkey.
+fun dh_pub(privkey) : pubkey.
+fun dh_shared(privkey, pubkey) : key.
+equation forall x: privkey, y: privkey;
+  dh_shared(x, dh_pub(y)) = dh_shared(y, dh_pub(x)).
+
+fun h_commit(pubkey, nonce) : bitstring.
+fun h_sas(pubkey, pubkey, nonce, nonce, bitstring) : bitstring.
+fun h_card(key, privkey) : bitstring.
+fun kdf_atrest(key, share, bitstring) : key.
+fun kdf_triband(key, bitstring, nonce, nonce) : key.
+fun hmac(key, bitstring) : bitstring.
+fun enc(bitstring, key) : bitstring.
+reduc forall m: bitstring, k: key; dec(enc(m, k), k) = m.
+
+(* Per-Card Secrets & NVS Pepper *)
+free secret_doc_A : bitstring [private].
+free secret_doc_B : bitstring [private].
+free K_nvs_pepper : share [private].
+free uid_A        : bitstring.
+free uid_B        : bitstring.
+
+(* Security Events *)
+event CardTapped(bitstring, key).
+event ClientCommitted(pubkey, bitstring).
+event SasVerified(bitstring).
+event VaultUnlocked(bitstring, key).
+
+(* Queries: Post-Compromise Secrecy & Injective Authentication *)
+query attacker(secret_doc_A).
+query attacker(secret_doc_B).
+query uid: bitstring, ks: key, pkc: pubkey, cm: bitstring, kc: key;
+  event(VaultUnlocked(uid, ks)) ==> (inj-event(CardTapped(uid, kc)) && inj-event(ClientCommitted(pkc, cm))).
+
+let PhysicalCard(uid: bitstring, k_card: key, sk_card: privkey) =
+  out(c_rfid, (uid, k_card, sk_card)).
+
+let Esp32Node(uid: bitstring, k_card_expected: key, e_pub: pubkey, ct_atrest: bitstring, tag_atrest: bitstring) =
+  (* 1. Physical RFID Tap *)
+  in(c_rfid, (=uid, k_c: key, sk_c: privkey));
+  if k_c = k_card_expected then
+  event CardTapped(uid, k_c);
+
+  (* 2. Open Per-Card ECIES Sealed Box in volatile RAM + verify HMAC *)
+  let k_shared_rest = dh_shared(sk_c, e_pub) in
+  let k_atrest = kdf_atrest(k_shared_rest, K_nvs_pepper, uid) in
+  if hmac(k_atrest, ct_atrest) = tag_atrest then
+  let plain_doc = dec(ct_atrest, k_atrest) in
+  let card_bind = h_card(k_c, sk_c) in
+
+  (* 3. Move 1 & 2: Receive Client Commit, reply with Server X25519 PK + Rs *)
+  in(c_wifi, (pk_c: pubkey, commit_c: bitstring));
+  new sk_s: privkey;
+  let pk_s = dh_pub(sk_s) in
+  new r_s: nonce;
+  let k_x25519 = dh_shared(sk_s, pk_c) in
+  out(c_wifi, (pk_s, r_s));
+
+  (* 4. Move 3: Verify Commit-Before-Reveal *)
+  in(c_wifi, r_c: nonce);
+  if h_commit(pk_c, r_c) = commit_c then
+
+  (* 5. Verify Authentic 8-Bit Optical SAS over Li-Fi *)
+  let sas_expected = h_sas(pk_c, pk_s, r_c, r_s, uid) in
+  in(c_lifi, sas_rx: bitstring);
+  if sas_rx = sas_expected then
+  event SasVerified(uid);
+
+  (* 6. Derive True Tri-Band Session Key and transmit ciphertext *)
+  let k_session = kdf_triband(k_x25519, card_bind, r_c, r_s) in
+  event VaultUnlocked(uid, k_session);
+  out(c_wifi, (card_bind, enc(plain_doc, k_session))).
+
+let ClientPhone(uid: bitstring) =
+  new sk_c: privkey;
+  let pk_c = dh_pub(sk_c) in
+  new r_c: nonce;
+  let commit_c = h_commit(pk_c, r_c) in
+  event ClientCommitted(pk_c, commit_c);
+
+  out(c_wifi, (pk_c, commit_c));
+  in(c_wifi, (pk_s: pubkey, r_s: nonce));
+  out(c_wifi, r_c);
+
+  let sas_tx = h_sas(pk_c, pk_s, r_c, r_s, uid) in
+  out(c_wifi, sas_tx);
+  out(c_lifi, sas_tx);
+
+  in(c_wifi, (cb: bitstring, ct: bitstring));
+  let k_x25519 = dh_shared(sk_c, pk_s) in
+  let k_session = kdf_triband(k_x25519, cb, r_c, r_s) in
+  let doc = dec(ct, k_session) in
+  0.
+
+process
+  new k_card_A: key; new sk_card_A: privkey;
+  new k_card_B: key; new sk_card_B: privkey;
+  new e_priv_A: privkey; let e_pub_A = dh_pub(e_priv_A) in
+  new e_priv_B: privkey; let e_pub_B = dh_pub(e_priv_B) in
+
+  let k_rest_A = kdf_atrest(dh_shared(e_priv_A, dh_pub(sk_card_A)), K_nvs_pepper, uid_A) in
+  let ct_A = enc(secret_doc_A, k_rest_A) in let tag_A = hmac(k_rest_A, ct_A) in
+
+  let k_rest_B = kdf_atrest(dh_shared(e_priv_B, dh_pub(sk_card_B)), K_nvs_pepper, uid_B) in
+  let ct_B = enc(secret_doc_B, k_rest_B) in let tag_B = hmac(k_rest_B, ct_B) in
+
+  (* Post-Compromise Flash Dump Leak: attacker gets both Sealed Boxes from NVS *)
+  out(c_wifi, (e_pub_A, ct_A, tag_A, e_pub_B, ct_B, tag_B));
+  (
+    !PhysicalCard(uid_A, k_card_A, sk_card_A) |
+    !PhysicalCard(uid_B, k_card_B, sk_card_B) |
+    !Esp32Node(uid_A, k_card_A, e_pub_A, ct_A, tag_A) |
+    !Esp32Node(uid_B, k_card_B, e_pub_B, ct_B, tag_B) |
+    !ClientPhone(uid_A) |
+    !ClientPhone(uid_B)
+  )

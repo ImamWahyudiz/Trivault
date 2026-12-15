@@ -1,0 +1,457 @@
+{
+  "cluster": "A_Optical_OOB_and_MultiBand",
+  "project": "TriVault",
+  "generated_at": "2026-12-14",
+  "papers": [
+    {
+      "id": "Vaudenay2005_SAS",
+      "title": "Secure Communications over Insecure Channels Based on Short Authenticated Strings",
+      "authors": ["Serge Vaudenay"],
+      "year": 2005,
+      "venue": "Advances in Cryptology – CRYPTO 2005 (Lecture Notes in Computer Science, Vol. 3621)",
+      "doi": "10.1007/11535218_19",
+      "url": "https://doi.org/10.1007/11535218_19",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "Vaudenay2005_SAS_InsecureChannels.pdf",
+      "page_count": 18,
+      "abstract_or_summary": "Proposes establishing peer-to-peer authenticated communications over an insecure channel using an auxiliary out-of-band channel that authenticates very short strings (e.g., 15 bits). Models the OOB channel with a weak authentication notion where strings cannot be forged or modified, though delivery can be stalled, canceled, or replayed, and builds an optimal protocol using extractable or equivocable commitment schemes.",
+      "key_mechanisms": [
+        "Short Authenticated String (SAS) out-of-band authentication model",
+        "Extractable/equivocable commitment scheme to bind Diffie-Hellman/public keys to an L-bit SAS",
+        "Optimal 2^(-L) MitM attack success probability bound"
+      ],
+      "relevance_to_trivault": "Foundational theoretical framework for TriVault's 8-bit Visible Light / Li-Fi PWM SAS anti-MitM verification, explicitly quantifying the per-session MitM guessing bound (2^-8 = 1/256) and showing why pairing SAS with commitment or binding to the 768-bit DH transcript prevents online MitM substitution."
+    },
+    {
+      "id": "PasiniVaudenay2006_SAS_AKE",
+      "title": "SAS-Based Authenticated Key Agreement",
+      "authors": ["Sylvain Pasini", "Serge Vaudenay"],
+      "year": 2006,
+      "venue": "Public Key Cryptography – PKC 2006 (Lecture Notes in Computer Science, Vol. 3958)",
+      "doi": "10.1007/11745853_26",
+      "url": "https://doi.org/10.1007/11745853_26",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "PasiniVaudenay2006_SAS_AKE.pdf",
+      "page_count": 15,
+      "abstract_or_summary": "Surveys SAS-based cross-authentication protocols for Diffie-Hellman key agreement and proposes a three-move protocol requiring a single SAS authenticated in two ways. Proves security in the random oracle model and presents a four-move generic construction in the standard model.",
+      "key_mechanisms": [
+        "Three-move mutual SAS-based Diffie-Hellman authenticated key agreement",
+        "Cross-authentication of ephemeral DH public values using a single SAS",
+        "Security proofs in Random Oracle Model and Standard Model"
+      ],
+      "relevance_to_trivault": "Directly informs how TriVault can bind its 768-bit Diffie-Hellman exchange over Wi-Fi 2.4 GHz SoftAP to a single directional/mutual SAS over the optical channel, minimizing rounds and avoiding commitment-free DH MitM vulnerabilities."
+    },
+    {
+      "id": "Cagalj2006_KeyAgreementP2P",
+      "title": "Key Agreement in Peer-to-Peer Wireless Networks",
+      "authors": ["Mario Čagalj", "Srđjan Čapkun", "Jean-Pierre Hubaux"],
+      "year": 2006,
+      "venue": "Proceedings of the IEEE",
+      "doi": "10.1109/jproc.2005.862475",
+      "url": "https://doi.org/10.1109/jproc.2005.862475",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "Cagalj2006_KeyAgreementP2PWireless.pdf",
+      "page_count": 12,
+      "abstract_or_summary": "Presents simple techniques for Diffie-Hellman key establishment over radio links in peer-to-peer wireless networks without pre-shared keys or PKI, leveraging human visual/verbal authentication: visual comparison of short strings, distance bounding, and integrity codes, with modular security proofs against MitM attacks.",
+      "key_mechanisms": [
+        "Unauthenticated Diffie-Hellman over RF paired with short string comparison over visual/OOB channel",
+        "Commitment-before-reveal structure to bound MitM probability to SAS bit-length",
+        "Modularized robustness proofs for wireless ad-hoc pairing"
+      ],
+      "relevance_to_trivault": "Classic reference for combining in-band wireless Diffie-Hellman (like TriVault's Wi-Fi SoftAP 768-bit DH) with short visual OOB string verification to prevent active MitM without PKI."
+    },
+    {
+      "id": "Zhang2015_SBVLC",
+      "title": "SBVLC: Secure Barcode-Based Visible Light Communication for Smartphones",
+      "authors": ["Bingsheng Zhang", "Kui Ren", "Guoliang Xing", "Xinwen Fu", "Cong Wang"],
+      "year": 2015,
+      "venue": "IEEE Transactions on Mobile Computing",
+      "doi": "10.1109/tmc.2015.2413791",
+      "url": "https://doi.org/10.1109/tmc.2015.2413791",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "Zhang2015_SBVLC_TMC.pdf",
+      "page_count": 14,
+      "abstract_or_summary": "Proposes SBVLC, a secure barcode-based visible light communication system for smartphones. Formally analyzes optical eavesdropping threats using geometric view-angle models and introduces physical security enhancements (screen view-angle manipulation and user-induced motion) alongside three secure data-exchange schemes for pairing and private sharing.",
+      "key_mechanisms": [
+        "Smartphone screen-to-sensor/camera VLC data exchange and device pairing",
+        "Geometric eavesdropping and line-of-sight threat modeling",
+        "Physical-layer countermeasures against shoulder-surfing and optical eavesdropping"
+      ],
+      "relevance_to_trivault": "Provides a formal geometric threat model for smartphone screen optical transmission, directly applicable to analyzing off-axis optical eavesdropping/injection risks on TriVault's smartphone-screen-to-LDR SAS channel."
+    },
+    {
+      "id": "Liu2018_RetroVLC",
+      "title": "Enabling Low-power Duplex Visible Light Communication",
+      "authors": ["Angli Liu", "Jiangtao Li", "Guobin Shen", "Chao Sun", "Liqun Li", "Feng Zhao"],
+      "year": 2018,
+      "venue": "arXiv (cs.NI)",
+      "doi": null,
+      "url": "https://arxiv.org/abs/1801.09812",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "arXiv2018_LowPowerDuplexVLC.pdf",
+      "page_count": 15,
+      "abstract_or_summary": "Presents Retro-VLC, a low-power bidirectional visible light communication system enabling mobile devices and constrained tags to communicate over the same light carrier using retro-reflective fabric and an LCD shutter, achieving 10 kbps downlink and 0.5 kbps uplink over 2.4 m.",
+      "key_mechanisms": [
+        "Low-power optical modulation and photodiode/retro-reflective VLC receiver design",
+        "Asymmetric constrained-node optical link budgeting (0.5–10 kbps)",
+        "Embedded hardware synchronization over visible light carriers"
+      ],
+      "relevance_to_trivault": "Demonstrates practical low-rate optical framing and constrained embedded VLC receiver constraints relevant to TriVault's low-bandwidth ESP32+LDR optical link."
+    },
+    {
+      "id": "Fomichev2018_SDPSurvey",
+      "title": "Survey and Systematization of Secure Device Pairing",
+      "authors": ["Mikhail Fomichev", "Flor Álvarez", "Daniel Steinmetzer", "Paul Gardner-Stephen", "Matthias Hollick"],
+      "year": 2017,
+      "venue": "IEEE Communications Surveys & Tutorials (arXiv:1709.02690)",
+      "doi": "10.1109/comst.2017.2748278",
+      "url": "https://doi.org/10.1109/comst.2017.2748278",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "Fomichev2018_SurveySecureDevicePairing.pdf",
+      "page_count": 34,
+      "abstract_or_summary": "Surveys and systematizes Secure Device Pairing (SDP) schemes for mobile and IoT devices, defining a unified system model, threat model across physical (RF, Wi-Fi, BLE, RFID, optical) and HCI channels, and a comparative taxonomy revealing systemic security and privacy weaknesses.",
+      "key_mechanisms": [
+        "Unified taxonomy of physical OOB channels (Wi-Fi, RFID/NFC, Optical/VLC, Acoustic)",
+        "Cross-channel MitM, eavesdropping, and usability trade-off analysis",
+        "Systematization of commitment, SAS, and proximity-based IoT pairing protocols"
+      ],
+      "relevance_to_trivault": "Provides the primary academic taxonomy for evaluating TriVault's multi-band architecture (Wi-Fi 2.4 GHz + 13.56 MHz RFID + Visible Light OOB) against standardized threat models."
+    },
+    {
+      "id": "Latvala2019_EvalOOB",
+      "title": "Evaluation of Out-of-Band Channels for IoT Security",
+      "authors": ["Sampsa Latvala", "Mohit Sethi", "Tuomas Aura"],
+      "year": 2019,
+      "venue": "SN Computer Science",
+      "doi": "10.1007/s42979-019-0018-8",
+      "url": "https://doi.org/10.1007/s42979-019-0018-8",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "SNCS2019_EvalOOBChannelsIoT.pdf",
+      "page_count": 17,
+      "abstract_or_summary": "Surveys OOB IoT bootstrapping protocols and implements three OOB channels (NFC, QR codes/optical, and sound) for the EAP-NOOB protocol, evaluating their usability, security properties, benefits, and physical limitations.",
+      "key_mechanisms": [
+        "EAP-NOOB (Nimble Out-of-Band Authentication) multi-channel architecture",
+        "Empirical comparison of NFC vs. optical QR vs. acoustic OOB channels",
+        "Usability and physical-attack surface analysis of OOB bootstrapping"
+      ],
+      "relevance_to_trivault": "Directly compares NFC and optical OOB channels in a unified IoT authentication protocol (EAP-NOOB), providing empirical benchmarks for TriVault's combined RFID/NFC + optical OOB design."
+    },
+    {
+      "id": "Wang2022_CamShield",
+      "title": "CamShield: Securing Smart Cameras through Physical Replication and Isolation",
+      "authors": ["Zhiwei Wang", "Yihui Yan", "Yueli Yan", "Huangxun Chen", "Zhice Yang"],
+      "year": 2022,
+      "venue": "31st USENIX Security Symposium (USENIX Security '22)",
+      "doi": null,
+      "url": "https://www.usenix.org/conference/usenixsecurity22/presentation/wang-zhiwei",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "Wang2022_CamShield_USENIX.pdf",
+      "page_count": 19,
+      "abstract_or_summary": "Designs and implements CamShield, a physically isolated companion hardware module that blinds a smart camera and relays policy-protected, encrypted data across an air-gapped Visible Light Communication (VLC) channel from an embedded display to the host sensor.",
+      "key_mechanisms": [
+        "Air-gapped screen-to-optical-sensor unidirectional VLC data bridge",
+        "Physical isolation against compromised network/RF stacks",
+        "Cryptographic policy enforcement across optical boundaries"
+      ],
+      "relevance_to_trivault": "Strong USENIX Security precedent showing how an optical screen-to-sensor link enforces physical isolation and zero-trust boundaries even when the RF network stack is untrusted."
+    },
+    {
+      "id": "Hasan2024_IoTKASurvey",
+      "title": "A Survey on Key Agreement and Authentication Protocol for Internet of Things Application",
+      "authors": ["Mohammad Kamrul Hasan", "Zhou Weichen", "Nurhizam Safie", "Fatima Rayan Awad Ahmed", "Taher M. Ghazal"],
+      "year": 2024,
+      "venue": "IEEE Access",
+      "doi": "10.1109/access.2024.3393567",
+      "url": "https://doi.org/10.1109/access.2024.3393567",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "IEEEAccess2024_IoTKeyAgreementSurvey.pdf",
+      "page_count": 25,
+      "abstract_or_summary": "Reviews modern IoT key agreement and authentication protocols, analyzing computational and storage constraints of embedded endpoints alongside cryptographic primitives (DH, ECC, symmetric ciphers, hash functions) and formal threat models.",
+      "key_mechanisms": [
+        "Classification of lightweight IoT authentication and key agreement schemes",
+        "Analysis of MitM, replay, desynchronization, and spoofing defenses",
+        "Resource overhead trade-offs for constrained microcontroller IoT nodes"
+      ],
+      "relevance_to_trivault": "Provides recent (2024) IEEE Access context for evaluating TriVault's cryptographic primitives (768-bit DH, SHA-256-CTR, rolling RFID keys) against modern IoT key-agreement standards."
+    },
+    {
+      "id": "Vela2025_CRIS_VLC_PLA",
+      "title": "Physical Layer Authentication With Colored RIS in Visible Light Communications",
+      "authors": ["Besra Çetindere Vela", "Serkan Vela", "Stefano Tomasin"],
+      "year": 2025,
+      "venue": "IEEE PIMRC 2025 (arXiv:2504.13666)",
+      "doi": "10.1109/PIMRC62392.2025.11274802",
+      "url": "https://doi.org/10.1109/PIMRC62392.2025.11274802",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "arXiv2025_VLC_PhysicalLayerAuth.pdf",
+      "page_count": 6,
+      "abstract_or_summary": "Studies physical-layer authentication (PLA) in VLC using a colored reconfigurable intelligent surface (CRIS) with dichroic mirrors. Evaluates four configuration strategies (deterministic cyclic, static random, dynamic random, dynamic random permutation) to implement challenge-response optical PLA.",
+      "key_mechanisms": [
+        "Challenge-response physical-layer authentication over visible light channels",
+        "Dynamic randomization vs. deterministic cycling in optical authentication",
+        "Detection probability and spoofing resistance analysis in indoor VLC"
+      ],
+      "relevance_to_trivault": "Represents 2025 state-of-the-art VLC physical-layer authentication, illustrating why dynamic challenge-response (rather than static/predictable optical patterns) is essential to resist optical spoofing."
+    },
+    {
+      "id": "Jayaweera2025_HybridNFCVLC",
+      "title": "Hybrid NFC-VLC Systems: Integration Strategies, Applications, and Future Directions",
+      "authors": ["Vindula L. Jayaweera", "Chamodi Peiris", "Dhanushika Darshani", "Sampath Edirisinghe", "Nishan Dharmaweera", "Uditha Wijewardhana"],
+      "year": 2025,
+      "venue": "Network (MDPI)",
+      "doi": "10.3390/network5030037",
+      "url": "https://doi.org/10.3390/network5030037",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "HybridNFCVLC2025_Network.pdf",
+      "page_count": 15,
+      "abstract_or_summary": "Reviews hybrid systems combining 13.56 MHz Near-Field Communication (NFC) with Visible Light Communication (VLC). Compares NFC-VLC against VLC-RF, VLC-OCC, and VLC-LiDAR architectures, detailing how NFC provides <=10 cm proximity-based authentication while VLC offers high interference immunity and spatial confinement.",
+      "key_mechanisms": [
+        "Multi-band hybridization of 13.56 MHz NFC/RFID and optical VLC",
+        "Comparative security matrix across NFC-VLC, VLC-RF, and VLC-OCC",
+        "ISO/IEC 18092 (NFC) and IEEE 802.15.7 (VLC) integration patterns"
+      ],
+      "relevance_to_trivault": "Directly validates TriVault's core architectural premise of combining 13.56 MHz RFID/NFC proximity authentication with optical VLC and RF links in a unified multi-band system."
+    },
+    {
+      "id": "MarinGarcia2025_VLCvsOCC",
+      "title": "Visible Light Communication vs. Optical Camera Communication: A Security Comparison Using the Risk Matrix Methodology",
+      "authors": ["Ignacio Marin-Garcia", "Víctor Guerra", "Jose A. Rabadan", "Rafael Pérez-Jiménez"],
+      "year": 2025,
+      "venue": "Photonics (MDPI)",
+      "doi": "10.3390/photonics12121201",
+      "url": "https://doi.org/10.3390/photonics12121201",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "VLC_OCC_Security2025_Photonics.pdf",
+      "page_count": 21,
+      "abstract_or_summary": "Applies an extended Risk Matrix (RM) methodology with a normalized risk rank (NRR) to systematically compare LED-photodiode VLC and image-sensor Optical Camera Communication (OCC) across eavesdropping, jamming, spoofing, DoS, and Evil Twin attacks.",
+      "key_mechanisms": [
+        "Unified Risk Matrix and Normalized Risk Rank (NRR) for optical wireless links",
+        "Empirical threat comparison between photodiode-based VLC and camera-based OCC",
+        "Analysis of optical leakage confidentiality risks vs. availability/DoS vulnerabilities"
+      ],
+      "relevance_to_trivault": "Provides a 2025 quantitative security evaluation framework for optical OOB channels, highlighting optical leakage and optical injection/DoS risks directly applicable to TriVault's screen-to-LDR receiver."
+    },
+    {
+      "id": "Elamrawy2025_VLCPhotodetectors",
+      "title": "Performance analysis of an indoor visible light communication system using LED configurations and diverse photodetectors",
+      "authors": ["Fayza M. Elamrawy", "Ahmed Abd El Aziz", "Salah Khamis", "Hossam Mohamed Kasem"],
+      "year": 2025,
+      "venue": "Scientific Reports",
+      "doi": "10.1038/s41598-025-99643-z",
+      "url": "https://doi.org/10.1038/s41598-025-99643-z",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "Elamrawy2025_VLC_Photodetectors_LDR.pdf",
+      "page_count": 11,
+      "abstract_or_summary": "Experimentally benchmarks an Arduino-controlled indoor VLC system across single-LED and array transmitters and three photodetectors: BPW34 photodiode, solar cell, and CdS light-dependent resistor (LDR). Shows BPW34 achieves 1–4 kbps over 1.24–16.30 m, whereas LDR achieves the lowest error-free data rates due to slow photoconductive response time.",
+      "key_mechanisms": [
+        "Direct empirical benchmark of LDR vs. BPW34 photodiode vs. solar cell in microcontroller VLC",
+        "Threshold-based binary pulse decoding with start-bit synchronization on embedded MCU",
+        "Quantification of CdS LDR response-lag bottleneck vs. photodiode bandwidth"
+      ],
+      "relevance_to_trivault": "Crucial hardware validation reference for TriVault's choice of an LDR receiver: confirms LDRs are ultra-low-cost and viable for slow OOB signaling (such as an 8-bit SAS), while documenting their bandwidth/latency ceiling compared to BPW34 photodiodes."
+    },
+    {
+      "id": "DeVincenzi2025_CARBUROS",
+      "title": "CARBUROS: A Formally Verified Authentication Protocol for V2X Communications",
+      "authors": ["Marco De Vincenzi", "Chiara Bodei", "Gabriele Costa", "Ilaria Matteucci"],
+      "year": 2025,
+      "venue": "IEEE Access",
+      "doi": "10.1109/access.2025.3644958",
+      "url": "https://doi.org/10.1109/access.2025.3644958",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "DeVincenzi2025_CARBUROS_IEEEAccess.pdf",
+      "page_count": 22,
+      "abstract_or_summary": "Presents CARBUROS, a multi-factor authentication protocol combining a standard digital communication channel with a physical proximity-based line-of-sight channel to bind digital identities to physical co-location in space and time, formally verified using ProVerif.",
+      "key_mechanisms": [
+        "Dual-channel multi-factor authentication binding digital RF channel to physical LoS proximity",
+        "Formal symbolic security verification in ProVerif",
+        "Resistance to spoofing and unauthorized access under extended Dolev-Yao + proximity attacker"
+      ],
+      "relevance_to_trivault": "Demonstrates formal verification methodology (ProVerif) for multi-channel protocols that bind a digital RF channel to a physical line-of-sight proximity channel—an approach directly transferable to proving TriVault's multi-band handshake."
+    },
+    {
+      "id": "Javaid2026_NFCOOB_PQ",
+      "title": "Plug-and-Play Quantum-Resistant BLE Pairing for Medical Implants via NFC Out-of-Band",
+      "authors": ["Muhammad Asim Javaid", "Muhammad Shafay Tanveer Hassan", "Faaiz Umer", "Sotirios Panagiotou", "Christos Strydis", "Naveed Anwar Bhatti", "Muhammad Adeel Pasha", "Muhammad Ali Siddiqi"],
+      "year": 2026,
+      "venue": "IEEE International Conference on E-health Networking, Application & Services (IEEE HealthCom 2026 / arXiv:2610.07870)",
+      "doi": null,
+      "url": "https://arxiv.org/abs/2610.07870",
+      "access_status": "open_access_downloaded",
+      "pdf_filename": "arXiv2026_NFC_OOB_Pairing.pdf",
+      "page_count": 6,
+      "abstract_or_summary": "Proposes a plug-and-play NFC out-of-band pairing protocol for resource-constrained devices that executes a post-quantum key encapsulation mechanism (Kyber-1024 / FireSABER) over NFC while minimizing long-range RF exposure and avoiding BLE stack changes.",
+      "key_mechanisms": [
+        "13.56 MHz NFC OOB channel used to bootstrap and harden 2.4 GHz RF pairing",
+        "Elimination of plaintext shared secrets over NFC against eavesdropping/injection",
+        "Resource-constrained embedded implementation (<0.57% battery impact)"
+      ],
+      "relevance_to_trivault": "2026 state-of-the-art benchmark showing how 13.56 MHz NFC/RFID OOB hardening can protect 2.4 GHz wireless pairing against active injection/eavesdropping without modifying standard RF stacks, highlighting why TriVault's MIFARE Classic key exchange should avoid static/plaintext secrets."
+    },
+    {
+      "id": "McCune2005_SeeingIsBelieving",
+      "title": "Seeing-Is-Believing: Using Camera Phones for Human-Verifiable Authentication",
+      "authors": ["Jonathan M. McCune", "Adrian Perrig", "Michael K. Reiter"],
+      "year": 2005,
+      "venue": "IEEE Symposium on Security and Privacy (S&P)",
+      "doi": "10.1109/sp.2005.19",
+      "url": "https://doi.org/10.1109/sp.2005.19",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Seminal work introducing Seeing-Is-Believing (SiB), which uses a visual out-of-band channel (2D barcodes displayed on screens and read by camera phones) to establish human-verifiable authentication of cryptographic key hashes between wireless devices without prior trust.",
+      "key_mechanisms": [
+        "Directional visual OOB channel for public-key fingerprint verification",
+        "Human-in-the-loop spatial confirmation ('demonstrative identification')",
+        "MitM prevention over unauthenticated RF channels"
+      ],
+      "relevance_to_trivault": "Historical origin of visual/optical OOB device pairing; TriVault adapts this paradigm to a headless ESP32 by replacing the IoT camera with a single low-cost LDR receiving modulated light from the smartphone screen."
+    },
+    {
+      "id": "LaurNyberg2006_MA3",
+      "title": "Efficient Mutual Data Authentication Using Manually Authenticated Strings",
+      "authors": ["Sven Laur", "Kaisa Nyberg"],
+      "year": 2006,
+      "venue": "Information and Communications Security – ICICS 2006 (Lecture Notes in Computer Science, Vol. 4307)",
+      "doi": "10.1007/11935070_6",
+      "url": "https://doi.org/10.1007/11935070_6",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Analyzes Vaudenay's SAS model and introduces the three-round MA-3 mutual data authentication protocol using non-malleable commitment schemes and manually authenticated short strings, proving tight security bounds.",
+      "key_mechanisms": [
+        "MA-3 three-round mutual SAS authentication protocol",
+        "Non-malleable commitment requirements for tight SAS security bounds",
+        "Exact adversary advantage bounds as a function of SAS bit-length"
+      ],
+      "relevance_to_trivault": "Establishes the exact commitment non-malleability requirements needed if TriVault's 8-bit optical SAS is used to authenticate a Diffie-Hellman exchange securely."
+    },
+    {
+      "id": "JareckiSaxena2010_SASKeyReuse",
+      "title": "Authenticated Key Agreement with Key Re-use in the Short Authenticated Strings Model",
+      "authors": ["Stanisław Jarecki", "Nitesh Saxena"],
+      "year": 2010,
+      "venue": "Security and Cryptography for Networks – SCN 2010 (Lecture Notes in Computer Science, Vol. 6280)",
+      "doi": "10.1007/978-3-642-15317-4_17",
+      "url": "https://doi.org/10.1007/978-3-642-15317-4_17",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Investigates Diffie-Hellman key agreement in the SAS model when static or semi-static public keys are reused across sessions, formalizing security guarantees and showing how key reuse affects SAS-based authentication.",
+      "key_mechanisms": [
+        "SAS-based authenticated key agreement under key reuse",
+        "Security proofs linking static/ephemeral DH keys to short OOB strings"
+      ],
+      "relevance_to_trivault": "Relevant if TriVault reuses long-term device parameters across sessions alongside an 8-bit optical SAS and rolling RFID keys."
+    },
+    {
+      "id": "Hu2013_LightSync",
+      "title": "LightSync: unsynchronized visual communication over screen-camera links",
+      "authors": ["Wenjun Hu", "Hao Gu", "Qifan Pu"],
+      "year": 2013,
+      "venue": "ACM Annual International Conference on Mobile Computing and Networking (MobiCom)",
+      "doi": "10.1145/2500423.2500437",
+      "url": "https://doi.org/10.1145/2500423.2500437",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Addresses frame-rate mismatch and lack of clock synchronization in smartphone screen-based visual links using erasure coding and linear frame-transition tracking.",
+      "key_mechanisms": [
+        "Unsynchronized screen-to-sensor frame recovery",
+        "Handling display refresh jitter and clock drift in optical links"
+      ],
+      "relevance_to_trivault": "Explains why smartphone screen refresh rates (60/120 Hz) create timing jitter when modulating PWM/OOK signals to an unsynchronized ESP32 LDR receiver."
+    },
+    {
+      "id": "Kovacevic2015_FlashingDisplays",
+      "title": "Flashing displays: user-friendly solution for bootstrapping secure associations between multiple constrained wireless devices",
+      "authors": ["Tonko Kovačević", "Toni Perković", "Mario Čagalj"],
+      "year": 2015,
+      "venue": "Security and Communication Networks",
+      "doi": "10.1002/sec.1400",
+      "url": "https://doi.org/10.1002/sec.1400",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Proposes multi-channel key deployment using a unidirectional visible light channel from flashing smartphone/tablet screens to simple photodiodes on multiple constrained wireless IoT devices simultaneously.",
+      "key_mechanisms": [
+        "Screen-to-photodiode visible light key deployment (flashing displays)",
+        "Simultaneous bootstrapping of multiple headless IoT devices",
+        "Low-complexity optical receiver demodulation"
+      ],
+      "relevance_to_trivault": "Close architectural ancestor to TriVault's smartphone-screen-to-LDR optical channel, validating screen brightness modulation as a user-friendly IoT OOB transmitter."
+    },
+    {
+      "id": "Wang2015_InFramePlusPlus",
+      "title": "InFrame++: Achieve Simultaneous Screen-Human Viewing and Hidden Screen-Camera Communication",
+      "authors": ["Anran Wang", "Zhuoran Li", "Chunyi Peng", "Guobin Shen", "Gan Fang", "Bing Zeng"],
+      "year": 2015,
+      "venue": "ACM International Conference on Mobile Systems, Applications, and Services (MobiSys)",
+      "doi": "10.1145/2742647.2742652",
+      "url": "https://doi.org/10.1145/2742647.2742652",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Demonstrates imperceptible high-frequency screen modulation (complementary frame pairs) enabling simultaneous human viewing and optical data transmission from commodity smartphone/LCD screens.",
+      "key_mechanisms": [
+        "Flicker-free complementary screen-frame modulation",
+        "Dual-channel screen usability + optical data embedding"
+      ],
+      "relevance_to_trivault": "Relevant design reference for improving smartphone-screen VLC modulation usability and reducing visible flicker during TriVault's SAS transmission."
+    },
+    {
+      "id": "Nguyen2015_ScreenToCameraOCC",
+      "title": "Practical design of Screen-to-Camera based Optical Camera Communication",
+      "authors": ["Trang Nguyen", "Nam Tuan Le", "Yeong Min Jang"],
+      "year": 2015,
+      "venue": "International Conference on Information Networking (ICOIN)",
+      "doi": "10.1109/icoin.2015.7057916",
+      "url": "https://doi.org/10.1109/icoin.2015.7057916",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Investigates practical modulation, synchronization, and ambient-light noise handling in screen-based optical communication systems.",
+      "key_mechanisms": [
+        "Screen modulation encoding and synchronization overhead",
+        "Ambient light interference mitigation"
+      ],
+      "relevance_to_trivault": "Provides practical baseline considerations for screen-based optical transmission under varying ambient indoor lighting."
+    },
+    {
+      "id": "Sasi2024_Lumina",
+      "title": "Lumina-Secure Access Guard",
+      "authors": ["Smitha Sasi", "P Rajeshwari", "R. Ramkumar", "Satyaki Mondal"],
+      "year": 2024,
+      "venue": "International Conference on Data Intelligence and Cognitive Informatics (ICDICI)",
+      "doi": "10.1109/icdici62993.2024.10810936",
+      "url": "https://doi.org/10.1109/icdici62993.2024.10810936",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Proposes an optical/Li-Fi-based physical access-control guard combining light-based authentication signaling with embedded access hardware.",
+      "key_mechanisms": [
+        "Li-Fi / visible light physical-layer access authentication",
+        "Embedded microcontroller verification of optical tokens"
+      ],
+      "relevance_to_trivault": "Recent (2024) applied Li-Fi physical access-control prototype illustrating practical embedded optical access-guard design."
+    },
+    {
+      "id": "Arokiaraj2025_LiFiBlockchain",
+      "title": "Employing Li-Fi and Blockchain Technology to Improve Data Privacy and Reduce Interference in Wireless Networks for Secure Communication",
+      "authors": ["K. A. Arokiaraj", "S. Aiswarya", "S. Parthiban", "Ibrahim Mohammad Khrais", "Navdeep Singh", "T. C. Manjunath"],
+      "year": 2025,
+      "venue": "International Conference on Smart Structures and Systems (ICSSS)",
+      "doi": "10.1109/icsss66939.2025.11346151",
+      "url": "https://doi.org/10.1109/icsss66939.2025.11346151",
+      "access_status": "paywall",
+      "pdf_filename": null,
+      "page_count": null,
+      "abstract_or_summary": "Explores combining Li-Fi visible-light spatial confinement with cryptographic integrity mechanisms to reduce RF interference and improve privacy in wireless access networks.",
+      "key_mechanisms": [
+        "Li-Fi spatial confinement for RF-interference mitigation",
+        "Hybrid optical-wireless cryptographic integrity protection"
+      ],
+      "relevance_to_trivault": "Reflects 2025 research interest in pairing Li-Fi physical confinement with cryptographic verification, contrasting heavy blockchain layers with TriVault's lightweight single-ESP32 architecture."
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+--- Page 1 ---
+Performance analysis of an indoor
+visible light communication system
+using LED configurations and
+diverse photodetectors
+Fayza M. Elamrawy1, Ahmed Abd El Aziz2, Salah Khamis3 & Hossam Kasem3,4
+This study evaluates the implementation and performance of a Visible Light Communication (VLC)
+system designed to transmit text data between two personal computers (PCs). The proposed system
+utilizes three distinct light-emitting diode (LED) —Single LED, 2 × 2 LED Array, and 4 × 4 LED Array—as
+transmitters and three types of photodetectors—BPW34 photodiode, solar cell, and light-dependent
+resistor (LDR)—as receivers. Controlled by an Arduino, the system investigates the relationships
+between data rate, transmission distance, beam angle, LED configurations, and detector types.
+Experimental results confirmed that the BPW34 photodiode outperformed the solar cell and LDR in terms
+of maximum achievable data rate and transmission distance, consistent with its superior bandwidth
+and sensitivity characteristics. The findings also reveal that, at a zero-degree beam angle, the system
+employing the BPW34 photodiode achieved a maximum transmission distance of 9.15 m at 1 kilobit
+per second (kbps) with a single LED configuration, diminishing to 1.24 m at 4 kbps. The 2 × 2 LED
+array extended the distance 14.20 m at 1 kbps and 2.30 m at 4 kbps. Conversely, the 4 × 4 LED array
+exhibited the most extensive propagation distances, achieving 16.30 m at 1 kbps and maintaining
+3.25 m at 4 kbps. These findings underscore the efficacy of increasing LED array size in enhancing
+propagation distance, particularly at lower data rates. The study highlights the potential of VLC
+systems for efficient indoor optical communication, providing valuable insights for optimizing LED
+configurations and receiver technologies in future applications.
+Keywords VLC, Arduino, LED array, BPW34 photodiode, Solar cell, LDR
+Visible Light Communication (VLC) is an emerging optical wireless communication technology that uses visible
+light to transmit data. As an alternative to conventional radio frequency (RF) communication systems, VLC
+operates in the visible light spectrum (380–750 nm)1, offering significant advantages such as higher data rates,
+enhanced security, and reduced interference2. VLC systems can utilize existing lighting infrastructure, making
+them both energy-efficient and cost-effective, while their inherent line-of-sight propagation offers enhanced
+security by reducing the risk of eavesdropping3. VLC is distinct from other optical communication technologies,
+such as infrared (IR) communication, due to its ability to handle high-speed data transfer and dual functionality,
+where the same device can provide both illumination and communication4.
+The last decade has witnessed a significant progress in VLC applications5, including its integration with
+healthcare systems, the development of VLC-based Internet of Things (IoT) systems, and its exploration for
+autonomous vehicles and vehicle-to-infrastructure communication. VLC has become a mature technology that
+is expected to play a critical role in next-generation wireless communication systems,, particularly as part of
+5G6and upcoming 6G systems7.
+In healthcare, VLC has proven useful for secure communication due to its immunity to electromagnetic
+interference (EMI), making it particularly advantageous in hospitals where RF-based communication could
+interfere with medical devices such as pacemakers or MRI machines8. VLC is also being explored for use in body
+sensor networks (BSNs) to provide real-time patient monitoring and secure data transmission9. Additionally,
+VLC plays a crucial role in the development of smart home systems and the broader IoT ecosystem10. As smart
+1Department of Basic Science, Pharos University, Alexandria, Egypt. 2Electronics and Communication Engineering
+Department, College of Engineering and Technology, Arab Academy for Science, Technology and Maritime
+Transport, Alexandria, Egypt. 3Electronics and Electrical communications, Faculty of Engineering, Tanta University,
+Tanta, Egypt. 4Computer science and Engineering, Faculty of Engineering, Egypt-Japan University of science and
+Technology (E- JUST), New borg El-Arab, Alexandria, Egypt. email: fayza.elamrawy@pua.edu.egOPEN
+Scientific Reports | (2025) 15:16064 1| https://doi.org/10.1038/s41598-025-99643-z
+www.nature.com/scientificreports
+
+--- Page 2 ---
+devices proliferate, VLC offers an efficient and interference-free communication medium for IoT devices that
+require high-speed, low-latency connectivity. VLC can also be integrated into smart lighting systems to support
+communication between devices in home automation systems11.
+VLC has become a critical technology for vehicular communication systems, such as vehicle-to-vehicle (V2
+V)12and vehicle-to-infrastructure (V2I) networks13. These systems rely on VLC for real-time communication
+between vehicles and traffic infrastructure, enhancing road safety and supporting autonomous driving features.
+VLC offers a reliable, low-latency communication medium that is less susceptible to interference compared to
+RF systems.
+VLC is increasingly integrated into the broader 5G and 6G communication frameworks, where it is used
+to complement traditional RF-based systems. In 5G, VLC helps alleviate congestion in the RF spectrum and
+provides high-capacity backhaul solutions14. In 6G, VLC is expected to enable ultra-high-speed communication,
+with applications in wireless data centers, high-definition video transmission, and high-density IoT networks15.
+VLC’s line-of-sight requirement and high signal security make it an ideal solution for public safety applications,
+including secure communications in law enforcement, military, and government sectors. VLC networks can
+operate without interference from other RF systems, ensuring secure and reliable communication in critical
+situations16.
+The rapid growth of VLC systems is driven by advancements in LEDs and photodetectors, enabling high-
+speed optical communication. VLC utilizes LEDs as transmitters, rapidly switching between on and off states
+to encode data while maintaining their primary illumination function. Silicon PIN photodiodes, such as the
+BPW34, serve as efficient receivers, converting modulated light signals into electrical signals.
+White LEDs are preferred for VLC due to their availability, energy efficiency, and dual function in lighting and
+communication17. They typically consist of a blue LED chip with a yellow phosphor coating18, producing broad-
+spectrum visible light (380–750 nm) compatible with standard photodetectors. With high luminous efficacy
+(100–150 lm/W) and low power consumption, they are widely used in indoor VLC, vehicular communication,
+and smart lighting applications. Additionally, LED arrays enhance transmission power and range by increasing
+optical intensity19, improving signal reception, and mitigating environmental interference.
+The BPW34 silicon PIN photodiode is well-suited for VLCdue to its high sensitivity, fast response, low cost20,
+and broad spectral range (430–1100 nm)21. Despite its peak sensitivity at 950 nm, it effectively detects white
+LED signals. Its 7.5 mm² photosensitive area and ± 65° sensitivity angle support both line-of-sight and non-
+line-of-sight communication22. With low dark current (2 nA at 10 V) and microsecond-scale response time, it
+enables high-speed modulation schemes such as On-Off Keying (OOK), ensuring accurate optical-to-electrical
+conversion even under varying light intensities.
+Despite the growing interest in VLC as a cost-effective and energy-efficient solution for indoor optical
+communication, challenges remain in optimizing system performance across varying transmission distances,
+data rates, and receiver types. Existing studies often focus on single configurations or exhibit limitations in
+providing a comparative analysis of detector types and LED array designs. This work aims to bridge this gap by
+investigating the performance of a VLC system using different LED configurations (Single LED, 2 × 2 LED Array,
+and 4 × 4 LED Array) and receivers (BPW34 photodiode, solar cell, and LDR). By analyzing the relationships
+between data rate, transmission distance, and beam angle, this study seeks to provide practical insights for
+optimizing LED configurations and receiver technologies, ultimately enhancing the reliability and efficiency of
+VLC systems for indoor applications.
+Methodology
+The methodology section outlines the design, configurations, and program flow of the proposed VLC system
+under investigation.
+Experimental setup
+The experimental setup aims to achieve two primary objectives: coverage analysis and performance optimization.
+For coverage analysis, the study evaluates the field of view (FOV) by varying transmission distances and
+angles, identifying the system’s maximum boundary under different transmitter and receiver configurations.
+Performance optimization focuses on examining how factors such as LED array size and receiver type influence
+system performance, while exploring trade-offs between transmission distance, data rate, coverage angle, and
+signal reliability to identify the optimal configurations for specific applications.
+System design
+Figure 1 represents the block diagram of the proposed VLC system, which employs a modular architecture
+for data processing, transmission, and reception to facilitate the investigation of different design parameters.
+The process begins with raw input data, which is encoded and prepared for transmission using an Arduino
+Uno microcontroller. The encoded data is passed through a modulator employing On-Off Keying (OOK), a
+binary modulation technique where light presence (1) and absence (0) encode data. The modulated signal is
+then emitted by the LED-based transmitter, propagating through free space to the receiver. At the receiving end,
+the transmitted light signals are captured by a photodetector. The photodetector converts the light into electrical
+signals, which are subsequently processed to remove noise and decode the original data. This modular design
+allows for flexibility and iterative experimentation with various LED arrays and photodetector configurations to
+optimize system performance.
+Transmitter configurations
+The transmitter setup utilizes white LEDs as the primary light source. To ensure sufficient light intensity and
+extended coverage, the study employs three distinct configurations of LEDs: a single LED, a 2 × 2 LED array, and
+Scientific Reports | (2025) 15:16064 2| https://doi.org/10.1038/s41598-025-99643-z
+www.nature.com/scientificreports/

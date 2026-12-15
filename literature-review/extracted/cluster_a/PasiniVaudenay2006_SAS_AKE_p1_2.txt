@@ -1,0 +1,86 @@
+--- Page 1 ---
+SAS-Based Authenticated Key Agreement
+Sylvain Pasini and Serge Vaudenay
+EPFL, CH-1015 Lausanne, Switzerland
+http://lasecwww.epfl.ch
+Abstract. Key agreement protocols are frequently based on the Diffie-Hellman
+protocol but require authenticating the protocol messages in two ways. This can
+be made by a cross-authentication protocol. Such protocols, based on the assump-
+tion that a channel which can authenticate short strings is available (SAS-based),
+have been proposed by Vaudenay. In this paper, we survey existing protocols and
+we propose a new one. Our proposed protocol requires three moves and a single
+SAS to be authenticated in two ways. It is provably secure in the random oracle
+model. We can further achieve security with a generic construction (e.g. in the
+standard model) at the price of an extra move. We discuss applications such as
+secure peer-to-peer VoIP.
+1 The SAS-Based Authenticated Key Agreement Problem
+Secure communication channels are usually set up by authenticated key agreement pro-
+tocols. This can be performed by relying on a public-key infrastructure, e.g. based on
+RSA [RSA78] or the Diffie-Hellman protocol [DH76]. Clearly, this is not well suited to
+the advent of mobile ad-hoc communications where ephemeral or bootstrap connections
+are needed “at once”: we certainly would not like to register a certificate to connect a
+PDA to a cell phone or to print to the neighbor available printer device. Secure commu-
+nications can also be manually set up. For instance, peer-to-peer links using PGP can be
+set up by checking the digest of a public key over the telephone. Wireless devices can
+be securely connected by having the user to manually check a hashed value as well. To
+save the human user load, the string to be manually checked must be as short as possi-
+ble. Recently, protocols based on Short Authenticated Strings (SAS) have been studied
+by Vaudenay [Vau05]. It was shown how to design and analyze a protocol to authenti-
+cate an arbitrary string assuming that we can authenticate a short one over a dedicated
+secure channel. Those protocols are based on commitment schemes. It was also briefly
+proposed how to design message cross-authentication protocols, namely protocols to
+authenticate arbitrary strings in two ways.
+A SAS-based Authenticated Key Agreement (AKA) protocol can be easily designed
+by running the Diffie-Hellman protocol over an insecure channel, then by authenticating
+the digest of the protocol transcript using a SAS-based message cross-authentication
+protocol. This typically results in a 5-move protocol in addition to the bidirectional
+SAS transmission. In the present work, we show how to decrease the interaction cost.
+Namely, we design a generic construction which can use a 4-move protocol in addition
+to the bidirectional SAS exchange. This construction can rely on the standard model
+M. Yung et al. (Eds.): PKC 2006, LNCS 3958, pp. 395–409, 2006.
+c© International Association for Cryptologic Research 2006
+
+--- Page 2 ---
+396 S. Pasini and S. Vaudenay
+(without random oracles). We also design an optimal 3-move protocol which is provably
+secure (with tight reduction) in the random oracle model.1
+2 Preliminaries
+We adopt the security model from [Vau05, Vau06, PV06] based on the one from Bellare-
+Rogaway [BR93]. We consider a network of participants which are located at some
+nodes. A participant at node n is associated to a given identity IDn. He locally main-
+tains a database of (K j, ID j) pairs meaning that he can use the symmetric key K j to
+securely communicate with ID j in a private and authenticated way. Participants can
+run concurrent protocols. A protocol specifies a sequence of steps which consist of re-
+ceiving a message and sending a response. An internal short-term state keeps track on
+previously completed steps. Once the protocol is completed, the short-term state is re-
+moved. A protocol starts with some specified inputs and an initial state (in terms of
+database content). It ends with some specified outputs (or an error message) and a final
+state. The difference between an input (resp. output) and an initial (resp. final) state is
+that the adversary has control on the first one but not on the second one, except if the
+node was corrupted or some information leaked. Protocol instances on a node n are de-
+noted by a unique tag πi
+n. (Note that the state of a protocol related to a given tag changes
+with time as new steps are made.)
+Nodes can communicate through an insecure broadband channel. In addition, they
+have access to peer-to-peer narrowband channels which can be used to authenticate
+short messages. A node receiving a message from one of these channels is ensured
+that this message was sent at some time in the past by a node whose identity is spec-
+ified by the channel itself. In this paper, we concentrate on key agreement and cross-
+authentication protocols, so we assume that nodes share no prior exchanged keys.
+2.1 Adversarial Model
+By default, the adversary is assumed to have a full control on which node makes a new
+step of a given protocol instance, on the insecure channel, can influence the delivery
+of messages (without modifying them) over the authenticated channels, can choose the
+inputs of the protocols, and has access to the outputs. Occasionally, the adversary can
+violate the privacy of the internal state of a given node or even corrupt the node so that
+his behavior with respect to future runs of any protocol is no longer guaranteed. More
+formally, the adversary has access to the following oracles.
+Launch. launch(n, role, x) launches a new protocol instance on node n playing role
+(e.g. either Alice or Bob) with input x. It returns a new instance tag πi
+n. Note that
+the instance inherits of the current node state as its input state.
+Send. send(π, y) sends an incoming message y to the instance π. It returns an outgoing
+message z, or the final output of the protocol if it completed.
+1 After the present paper was submitted, a preprint was posted by Laur, Asokan, and Ny-
+berg [LAN05]. This paper includes another 3-move protocol which is provably secure based
+on a generic commitment (e.g. in the standard model) but not optimal.

@@ -1,0 +1,1663 @@
+--- Page 1 ---
+1
+Desynchronization-Resistant Anonymous Authentication Protocol
+for RFID Systems Utilizing Physically Unclonable Functions
+Fazal Muhammad , Akhtar Badshah , Xin Ai , Muhammad Waqas , Senior Member, IEEE, Jalal Khan ,
+Athanasios V. Vasilakos , Senior Member, IEEE, and Houbing Song , Fellow, IEEE
+Abstract—Radio frequency identification (RFID) systems are
+an indispensable part of many critical Internet of Things (IoT)
+applications, including supply chain management and access
+control. Ensuring strong security in these systems is critical to
+safeguarding sensitive information and protecting user privacy.
+In recent years, in order to meet the diversified security needs of
+RFID systems, authentication and key protocols based on physical
+unclonable functions (PUFs) have received wide attention. Nev-
+ertheless, existing protocols typically require RFID tags to pre-
+store an excessive number of secret credentials and impose con-
+siderable computational and communication overheads, which
+prove challenging for resource-constrained RFID tag. Addition-
+ally, certain lightweight protocols fall short of achieving their
+intended security and functional objectives, exhibiting insufficient
+anonymity and untraceability, and vulnerability to desynchro-
+nization attacks. To address these critical challenges, this paper
+first proposes a lightweight anonymous authentication and key
+agreement protocol designed for an ideal PUF environment. The
+proposed protocol integrates the arbiter PUF with cryptographic
+hash functions, providing robust resistance to potential attacks
+while minimizing system overhead. Subsequently, an enhanced
+protocol specifically tailored for noisy PUF scenarios is presented.
+This protocol employs a fuzzy extractor to reliably derive stable
+keys from noisy PUF responses, thereby mitigating the instability
+caused by inherent noise. Through comprehensive security anal-
+ysis and formal verification, as well as performance evaluations
+compared with existing state-of-the-art protocols, both protocols
+are demonstrated to overcome the limitations of prior protocols
+and provide efficient and practically feasible solutions well suited
+for resource-constrained RFID environments.
+Index Terms—RFID systems, Internet of Things (IoT), physi-
+cally unclonable functions (PUFs), authentication, key agreement.
+I. INTRODUCTION
+A. Motivation
+Radio Frequency Identification (RFID) technology has
+emerged as a cornerstone of the Internet of Things (IoT), en-
+Corresponding authors: (Akhtar Badshah and Muhammad Waqas).
+F. Muhammad is with the Department of Electrical Engineering, Uni-
+versity of Engineering and Technology, Mardan 23200, Pakistan (e-mail:
+fazal.muhammad@uetmardan.edu.pk).
+A. Badshah is with the Department of Software Engineering, University of
+Malakand, Dir Lower, Pakistan. (e-mail: akhtarbadshah@uom.edu.pk).
+X. Ai is with the College of Computer Science, Beijing University of
+Technology, Beijing 100124, China, (email: aixin1022@gmail.com).
+M. Waqas is with the School of Computing and Mathematical Sciences,
+Faculty of Engineering and Science, University of Greenwich, United King-
+dom, and also with the School of Engineering, Edith Cowan University, Perth,
+6027 WA, Australia (e-mail: engr.waqas2079@gmail.com).
+J. Khan is with the Department of Telecommunication Engineering, Uni-
+versity of Engineering and Technology, Mardan 23200, Pakistan (e-mail:
+jalal@uetmardan.edu.pk).
+Athanasios V. Vasilakos is with the Center for AI Research
+(CAIR), University of Agder (UiA), 4879 Grimstad, Norway (e-mail:
+thanos.vasilakos@uia.no).
+H. Song is with the Department of Information Systems, University
+of Maryland, Baltimore County (UMBC), Baltimore, MD, USA (e-mail:
+h.song@ieee.org; songh@umbc.edu).
+abling seamless automation and data exchange across diverse
+domains such as smart retail, access control, and electronic
+healthcare [1]–[3]. Its cost-effectiveness and energy efficiency
+have driven widespread adoption, making RFID systems inte-
+gral to modern IoT applications [4], [5]. However, the depen-
+dence on wireless communication makes the RFID system face
+serious security vulnerabilities. Malicious attackers can exploit
+these vulnerabilities through eavesdropping, tag forgery, replay
+attacks and desynchronization attacks, thus compromising user
+privacy and system integrity [6]–[8]. These security threats
+will not only endanger sensitive data, but also weaken the
+effectiveness of RFID technology in practical applications.
+The resource-constrained nature of RFID tags further ex-
+acerbates these challenges. The authentication and key agree-
+ment (AKA) protocol is considered one of the most promising
+candidates to mitigate these security threats. However, al-
+though many existing AKA protocols provide robust security,
+they bring a lot of storage, computing and communication
+overhead, making them unsuitable for deployment on low-
+cost and resource-limited RFID tags [6]–[8]. Moreover, some
+lightweight protocols that rely only on cryptographic hash
+functions lack comprehensive security features, making them
+vulnerable to physical capture and desynchronization attacks
+[9], [10]. In addition, in these protocols, basic privacy re-
+quirements such as anonymity and untraceability are often
+ignored. Addressing these issues is crucial to ensure the safe
+and efficient operation of RFID systems in IoT applications.
+B. Problem Statement
+Although some commendable protocols have been proposed
+to enhance the security of RFID systems, they are limited
+by excessive resource overhead, complex system architecture
+and imperfect security properties [11], [12]. These limita-
+tions make it difficult for them to deploy in RFID systems
+with limited resources [13], [14]. In addition, the lack of
+an effective mechanism to resist Desynchronization attacks
+remains a key concern. Desynchronization attacks will disrupt
+the synchronization between RFID tags and backend servers,
+causing the system to fail to run and endanger user privacy.
+Therefore, there is an urgent need for a lightweight, secure
+and efficient AKA protocol to address these challenges while
+maintaining low computing and storage overhead.
+C. Main Contributions
+This paper proposes two PUF-based authentication proto-
+cols specially designed for RFID systems. The main contribu-
+tions of this paper are as follows:
+1) Using the high efficiency of cryptographic hash function
+and the hardware security features of PUF, this paper first
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 2 ---
+2
+TABLE I: Existing authentication protocols: A comparative summary
+Protocol Year Employed techniques Descriptions Limitations
+Meher et al. [18] 2022 • ECC
+• Symmetric cryptography
+• Storage overhead optimization
+• Low computational overhead
+• Vulnerable to session key leakage attacks
+• Requires strict clock synchronization
+• No physical security guarantees
+Tanveer et al. [19] 2022
+• Authenticated encryption with associated data
+• Fuzzy extractor
+• Cryptographic hash function
+• PUF
+• Multi-factor authentication
+• Dynamic device enrollment support
+• Implementation of PUF-based physical security
+• Lacks robust untraceability
+• Requires strict clock synchronization
+Masud et al. [21] 2022 • Cryptographic hash function • Lightweight
+• No physical security guarantees
+• Lacks anonymity
+• Vulnerable to privileged insider attacks
+Zhang et al. [22] 2022 • Cryptographic hash function
+• PUF
+• Implementation of PUF-based physical security
+• Lightweight
+• Requires strict clock synchronization
+• Vulnerable to secret leakage attacks
+Kumar et al. [24] 2023
+• Blockchain
+• Cryptographic hash function
+• Hamming weight rotation operation
+• Lightweight • Vulnerable to server spoofing attacks
+• No physical security guarantees
+Wu et al. [9] 2023 • Cryptographic hash function • Lightweight
+• Requires strict clock synchronization
+• Vulnerable to stolen sensor attack
+• Vulnerable to physical capture attack
+• Vulnerable to insider threats from compromised users or sensors
+Chaudhary et al. [10] 2023 • Cryptographic hash function • Lightweight • No physical security guarantees
+• Fails to provide unlinkability and untraceability
+Egide and Li [25] 2023 • Cryptographic hash function
+• ECC • Supports revocation functionality
+• Fails to achieve forward security
+• Vulnerable to ephemeral key leakage attack
+• Vulnerable to key compromise impersonation attack
+Zhou et al. [27] 2024
+• Fuzzy extractor
+• Cryptographic hash function
+• PUF
+• Implementation of PUF-based physical security
+• Multi-factor authentication
+• Vulnerable to privileged insider attacks
+• Vulnerable to stolen verifier attacks
+• Vulnerable to ephemeral key leakage attacks
+Subramani et al. [29] 2024
+• Blockchain
+• Cryptographic hash function
+• Symmetric cryptography
+• Bilinear pairing
+• Robust security properties
+• User revocation support
+• Exorbitant resource consumption
+• No physical security guarantees
+Mahmood et al. [30] 2024
+• Chaotic map
+• Cryptographic hash function
+• Fuzzy extractor
+• Symmetric cryptography
+• Multi-factor authentication
+• No physical security guarantees
+• Exorbitant resource consumption
+• Vulnerable to man-in-the-middle attacks
+proposes a lightweight authentication protocol suitable
+for the ideal PUF environment. Subsequently, by inte-
+grating the fuzzy extractor, an enhanced protocol was
+proposed for noisy PUF scenarios. This dual strategy
+maintains low computational overhead while ensuring
+strong security, making it suitable for RFID devices with
+limited resources.
+2) We conducted formal security analysis of the pro-
+posed protocol under the Real-or-Random (ROR) model
+and performed automated security verification using the
+AVISPA tool set. In addition, informal security analysis
+also confirms the resistance of the proposed protocol to
+critical attack vectors such as replay attacks, physical
+tampering, and desynchronization attacks.
+3) The comparative evaluation with the existing protocols
+shows that the proposed protocols excel in security,
+functional characteristics and efficiency (including time,
+storage and communication costs), marking significant
+progress in this field.
+D. Novelty
+The proposed protocols introduce several key innovations
+that collectively address critical gaps in RFID system authen-
+tication. First, it adopts a hybrid security architecture that
+uniquely integrates cryptographic hash functions with PUF-
+based device authentication, thereby achieving algorithmic
+robustness and hardware-rooted trust while maintaining com-
+putational efficiency for resource-constrained devices. In addi-
+tion, unlike existing protocols that rely solely on lightweight
+cryptographic primitives or PUFs [15], [16], the enhanced
+protocol further incorporates a fuzzy extractor to derive stable
+secrets from arbiter-PUF responses, ensuring reliable protocol
+operation even in systems affected by environmental noise.
+Second, the proposed protocols establish an independent ses-
+sion key between the RFID tag and the reader during each
+authentication round while simultaneously safeguarding device
+privacy-an aspect frequently overlooked in prior work [17].
+Additionally, this paper employs a combined design method-
+ology that integrates ROR-model-based proofs with AVISPA
+verification, effectively bridging formal analysis and practical
+validation. This dual-layer verification ensures both theoretical
+soundness and real-world applicability. Finally, the proposed
+protocols employ dynamic pseudonyms together with a dual
+maintenance mechanism for new and old credentials to provide
+anonymity and untraceability while preventing desynchroniza-
+tion attacks-an integrated set of capabilities unmatched by
+existing protocols. These innovations position the proposed
+protocols as a comprehensive authentication framework tai-
+lored to the unique security and performance requirements of
+RFID systems.
+E. Paper Organization
+The rest of the paper is structured as follows. In Section II,
+we review existing AKA protocols designed for resource-
+constrained IoT devices. Section III introduces our proposed
+PUF-based protocols in detail. Section IV covers the security
+analysis to show how the protocols resists common attacks. In
+Section V, we evaluate its performance in terms of computa-
+tion, communication, and storage costs and compare it against
+recent state-of-the-art schemes. Finally, Section VI concludes
+the paper.
+II. RELATED WORK
+In recent years, several AKA protocols have been proposed
+to address security challenges in resource-constrained IoT
+environments. Table I summarizes the relevant protocols, high-
+lighting the cryptographic primitives used and their limitations.
+Meher et al. [18] utilized elliptic curve cryptography and
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 3 ---
+3
+TABLE II: List of notations
+Notation Description
+T BS Trusted backend server
+RTj j-th RFID tag
+RUi i-th RFID reader unit
+T IDj Temporary identity of entity RTj
+(Cj , RSj ) Challenge-response pair of RTj
+rk k-th random number
+AMt t-th authentication message
+SKij The session key established between RUi and RTj
+N o, N n Old and new status of notation N
+P U F (·) Physical unclonable function
+Gen(·) Generation function
+Rep(·) Reconstruction function
+h(·) Hash function
+⊕, ∥ XOR and concatenation operations
+A Adversary
+symmetric encryption to design a key-less RFID authentication
+framework. Although it effectively reduces storage overhead.
+For smart grid applications, Tanveer et al. [19] introduced an
+authentication protocol based on authenticated encryption with
+associated data (AEAD), incorporating multi-factor verifica-
+tion to enhance robustness. However, Wu et al. [20] identified
+significant shortcomings in its traceability guarantees. In the
+context of smart healthcare, Masud et al. [21] proposed a
+three-party lightweight authentication protocol, which lacks
+full protection of user anonymity and remains vulnerable
+to insider privilege escalation. To enhance physical device
+security, Zhang et al. [22] proposed a PUF-based protocol,
+which was later shown by Tian et al. [23] to be susceptible to
+secret leakage attacks. In 2023, Kumar et al. [24] developed
+an RFID authentication protocol that integrates blockchain,
+cryptographic hashing, and Hamming-weight rotation. While
+the protocol ensures anonymity, forward secrecy, and resis-
+tance to several known attacks, it remains prone to server
+impersonation and physical tampering. Wu et al. [9] proposed
+a hash-based lightweight authentication protocol for smart
+healthcare; however, it does not support mutual authentication
+and lacks protection against sensor theft, physical capture, and
+insider threats. Chaudhary et al. [10] presented a lightweight
+authentication protocol for UAV networks, but its applicability
+is limited due to the absence of traceability and unlinkability
+features. Egide and Li [25] introduced HAP-SG, a hetero-
+geneous device authentication framework for smart grids.
+Nonetheless, Cheng et al. [26] reported that it lacks forward
+security and is vulnerable to ephemeral secret leakage and
+key compromise impersonation. In 2024, Zhou et al. [27]
+proposed a PUF-enhanced lightweight protocol verified using
+BAN logic and ProVerif. However, Lee et al. [28] identified
+weaknesses including insufficient protection against privileged
+insider attacks, verifier compromise, and ephemeral secret
+leakage. Subramani et al. [29] designed an anonymous authen-
+tication protocol for fog-enabled smart grids, but its reliance on
+bilinear pairings introduces computational overhead unsuitable
+for constrained IoT devices. Lastly, Mahmood et al. [30]
+employed chaotic maps and hashing for mutual authentication
+between users and UAVs; however, Sharma and Mehra [31]
+showed that it is vulnerable to man-in-the-middle attacks and
+imposes high computational overhead.Intialization
+Intialization
+Authentication and key agreement
+RFID Reader
+RFID Tag equipped with PUF unit
+Server
+Unsecure channel
+Wireless connectivity
+Fig. 1: System model for the proposed protocol.
+III. PROPOSED PROTOCOL
+This section presents two anonymous AKA protocols for
+RFID systems. The first assumes ideal PUFs, suitable for
+settings where flawless PUF responses can be expected, while
+the second addresses real-world deployments, explicitly mit-
+igating the stochastic noise inherent in PUF measurements.
+Table II lists the symbols used along with their definitions.
+To provide a clear understanding of the protocols, we first
+describe the system and adversary models, followed by a
+detailed exposition of each protocol phase.
+A. Adversary Model
+In this study, we used two classic adversary models, the
+Dolev-Yao (DY) model [32] and the Canetti-Krawczyk (CK)
+model [33] to describe potential security threats and evaluate
+the robustness of the proposed protocols. According to the
+assumption of the DY model, the adversary A can fully con-
+trol the public communication channel and has the ability to
+intercept, change, delete and replay any transmitted message.
+On this basis, the CK model further enhances the ability of
+A, allowing it to obtain short-term or long-term secrets to
+compromise the confidentiality and integrity of the commu-
+nication process. In addition, A can also use the inherent
+physical exposure of RFID tags and readers to achieve physical
+capture or tampering. This comprehensive adversary model
+ensures that the proposed protocols are rigorously evaluated
+in a wide range of complex attack vectors, thus verifying its
+effectiveness in protecting the security of the RFID system.
+B. System Model
+Fig. 1 illustrates the RFID system model tailored to the
+proposed protocols, including three core components: RFID
+tag RTj , trusted backend server T BS and RFID reader RUi.
+In this framework, T BS registers RTj and RUi through the
+secure channel and provides the necessary secret credentials,
+while all data exchanges between RUi and RTj are carried out
+on an insecure public channel. In addition, each RFID tag is
+embedded with a PUF unit to produce the unique challenge-
+response pair. In particular, any invasive attempt to tamper
+with PUF will irreversibly destroy the function of the tag and
+disable it. Ultimately, the purpose of the proposed protocols is
+to authenticate each other between RTj and RUi and establish
+a secure session key, so as to ensure the security of subsequent
+communication.
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 4 ---
+4
+C. Proposed Anonymous Authentication Protocol for Ideal
+PUFs
+This subsection presents a detailed description of each phase
+of the proposed protocol.
+1) Setup Phase
+In this phase, the trusted backend server T BS registers
+the RFID Reader RUi and RFID Tag RTj within the system
+through a secure channel and disseminates the necessary secret
+credentials to facilitate the subsequent authentication process.
+Step 1. T BS initially generates a unique and unpredictable
+challenge value Cj for RTj , and safely distributes this
+challenge to RTj through a secure channel.
+Step 2. After receiving the registration message from T BS,
+RTj first calculates RSj = P U F (Cj ), and then
+forwards this response value back to T BS through the
+secure channel.
+Step 3. Furthermore, T BS assigns a unique temporary iden-
+tity T IDj to RTj as a dynamic identifier for the
+subsequent authentication process. Finally, T BS stores
+the credentials {(T IDo
+j , RSo
+j ), (T IDn
+j , RSn
+j )} in
+the memory of RUi, in which colorredT IDo
+j and T IDn
+j
+are both configured as T IDj , while RSo
+j and RSn
+j are
+set to RSj . Then, T BS safely transmits {T IDj , Cj }
+through the secure channel and stores it in the memory
+of RTj .
+2) Authentication Phase
+During this stage, RUi and RTj perform mutual authenti-
+cation over a public channel, resulting in a secure session key
+that ensures the confidentiality and integrity of subsequent data
+transmissions.
+Step 1. RUi generates a random number r1 and forwards
+M sg1 = {r1} to RTj over an insecure public channel.
+Step 2. Upon receiving M sg1 from RUi, RTj retrieves Cj
+from its memory and derives RSj = P U F (Cj ). It then
+computes AM1 = h((r1 + 1) ∥ RSj ), splits AM1 into
+two equal parts AM a
+1 and AM b
+1 , and calculates Cn
+j =
+AM a
+1 ⊕AM b
+1 , RSn
+j = P U F (Cn
+j ), AM2 = RSj ⊕RSn
+j ,
+and AM3 = h(AM2 ∥ RSj ∥ (r1 + 1)). Finally, RTj
+sends M sg2 = {T IDj , AM2, AM3} back to RUi.
+Step 3. Upon the reception of M sg2, RUi extracts T IDj for
+verification. If T IDj matches either T IDo
+j or T IDn
+j ,
+RUi proceeds to retrieve the corresponding RSj for
+further authentication. Otherwise, the connection is ter-
+minated.
+Step 4. Furthermore, RUi computes RSn′
+j = RSj ⊕ AM2
+and AM ′
+3 = h(AM2 ∥ RSj ∥ (r1 + 1)), and verifies
+whether AM ′
+3 = AM3. If the verification succeeds,
+RUi calculates AM4 = h((r1 + 2) ∥ RSj ), splits it
+into AM a
+4 and AM b
+4 , and updates its records such
+that (T IDo
+j = T IDj , RSo
+j = RSj ) and (T IDn
+j =
+AM a
+4 ⊕ AM b
+4 , RSn
+j = RSn′
+j ). The temporary credential
+update is triggered only upon successful verification of
+AM2, ensuring the authenticity of M sg2, while the
+previous credential is retained as a backup to main-
+tain synchronization with RTj and provide resilience
+against message loss. Next, RUi generates a new ran-
+dom number r2 and computes AM5 = r2 ⊕ RSn′
+j ,
+the session key SKij = h(RSj ∥ r2), and AM6 =
+h(RSn′
+j ∥ SKij ∥ T IDn
+j ). Finally, RUi stores SKij and
+sends M sg3 = {AM5, AM6} to RTj over an insecure
+public channel.
+Step 5. Upon receiving M sg3 = {AM5, AM6}, RTj com-
+putes r′
+2 = AM5 ⊕ RSn
+j , AM7 = h((r1 + 2)||RSj ),
+T IDn
+j = AM a
+7 ⊕ AM b
+7 , SK′
+ij = h(RSj ||r′
+2), and
+AM ′
+6 = h(RSn
+j ||SK′
+ij ||T IDn
+j ). Subsequently, RTj ver-
+ifies whether AM ′
+6 = AM6. Upon successful verifi-
+cation, RTj updates T IDj to T IDn
+j and Cj to Cn
+j .
+Ultimately, RTj stores the session key SK′
+ij in its
+memory to facilitate secure data transmission in the
+future.
+The authentication phase between RTj and RUi described
+above is outlined in Fig. 2.
+D. Proposed Enhanced Anonymous Authentication Protocol
+for Noisy PUFs
+While differential PUF architectures improve reliability
+through structural optimization, process variations and envi-
+ronmental noise still significantly affect raw PUF responses
+in practical deployments [17]. To meet this challenge, we
+have proposed a lightweight and noise-resistant authentication
+protocol, which uses a fuzzy extractor to export a stable
+cryptographic key from the PUF output. The protocol is based
+on the coordinated operation of two core algorithms:
+• (K, HD) = Gen(Data): The generation function
+Gen(·) accepts Data as input, and generates a unique
+cryptographic key K and its corresponding helper data
+HD.
+• (K) = Rep(Data′, HD): The reconstruction function
+Rep(·) receives the noise-affected biased input Data′
+and helper data HD; if the Hamming distance between
+Data′ and the original Data is kept below the prede-
+fined threshold, then Rep(·) can tolerate the deviation
+between the two and accurately reconstruct the original
+cryptographic key K.
+1) Setup Phase
+Step 1. Initially, T BS generates a unique random challenge
+Cj for RTj and transmits it to RTj over a secure
+channel.
+Step 2. Upon receiving the TBS-issued challenge Cj , RTj
+computes the response RSj = P U F (Cj ) and returns
+this value to T BS through the secure channel.
+Step 3. Subsequently, T BS assigns a unique temporary iden-
+tity T IDj to RTj and invokes a fuzzy extractor
+to compute (Kj , HDj ) = Gen(RSj ). It then stores
+{(T IDo
+j , Ko
+j ), (T IDn
+j , Kn
+j )} within RUi’s memory,
+where T IDo
+j = T IDn
+j = T IDj and Ko
+j = Kn
+j = Kj .
+Finally, T BS transmits < T IDj , HDj > to RTj over a
+secure channel and records the same in the RTj ’s local
+storage.
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 5 ---
+5
+RFID Reader Unit RUi RFID Tag RTj
+{T IDo
+j , RSo
+j > | < T IDn
+j , RSn
+j >} {T IDj , (Cj , P U F (·))}
+Generate random number r1;
+M sg1={r1}
+−−−−−−−−−−−−−−−−−−−−−−−−−−−−→
+Extract Cj ;
+Compute RSj = P U F (Cj );
+AM1 = h((r1 + 1)||RSj )
+Cn
+j = AM a
+1 ⊕ AM b
+1
+RSn
+j = P U F (Cn
+j );
+AM2 = RSj ⊕ RSn
+j ;
+AM3 = h(AM2||RSj ||(r1 + 1));
+M sg2={T IDj ,AM2,AM3}
+←−−−−−−−−−−−−−−−−−.
+Search T IDj in its memory.
+if no match is found, connection is terminated.
+Compute RSn′
+j = RSj ⊕ AM2,
+AM ′
+3 = h(AM2||RSj ||(r1 + 1));
+Check AM ′
+3
+?
+= AM3, if holds:
+Compute AM4 = h((r1 + 2)||RSj );
+Update (T IDo
+j = T IDj , RSo
+j = RSj )
+(T IDn
+j = AM a
+4 ⊕ AM b
+4 , RSn
+j = RSn′
+j );
+Generate r2;
+Compute AM5 = r2 ⊕ RSn′
+j ;
+SKij = h(RSj ||r2);
+AM6 = h(RSn′
+j ||SKij ||T IDn
+j );
+Store SKij .
+M sg3={AM5,AM6}
+−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−→
+Compute r′
+2 = AM5 ⊕ RSn
+j ;
+AM7 = h((r1 + 2)||RSj )
+T IDn
+j = AM a
+7 ⊕ AM b
+7
+SK′
+ij = h(RSj ||r′
+2);
+AM ′
+6 = h(RSn
+j ||SK′
+ij ||T IDn
+j );
+Check AM ′
+6
+?
+= AM6, if holds;
+Update T IDj = T IDn
+j
+Cj = Cn
+j
+Store: SK′
+ij .
+Both Tag and Reader-Server Unit store SKij = h(RSj ∥ r2).
+Fig. 2: Authentication and key agreement protocol for RFID systems.
+2) Authentication Phase
+Analogously to the ideal PUF-based anonymous authentica-
+tion protocol presented earlier, the enhanced protocol executes
+its AKA phase through the following steps:
+Step 1. RUi samples a nonce r1 and conveys M sg1 = {r1}
+to RTj over an unsecured public channel.
+Step 2. Upon receiving M sg1, RTj retrieves (Cj , HDj ) from
+its memory, computes RSj = P U F (Cj ) and Kj =
+Rep(RSj , HDj ). Subsequently, it derives AM1 =
+h((r1 + 1)||Kj ), Cn
+j = AM a
+1 ⊕ AM b
+1 , RSn
+j =
+P U F (Cn
+j ), and obtains (Kn
+j , HDn
+j ) = Gen(RSn
+j ).
+With these values, RTj constructs AM2 = Kj ⊕ Kn
+j
+and AM3 = h(AM2||Kj ||(r1 +1)). Finally, RTj returns
+M sg2 = {T IDj , AM2, AM3} over the public channel.
+Step 3. Upon receipt of M sg2, RUi isolates T IDj for vali-
+dation. If T IDj matches either T IDo
+j or T IDn
+j , RUi
+retrieves the corresponding Kj to advance the authen-
+tication process; otherwise, the session is immediately
+aborted.
+Step 4. Upon successful verification of the temporary iden-
+tity, RUi derives Kn′
+j = Kj ⊕ AM2 and AM ′
+3 =
+h(AM2∥Kj ∥(r1 + 1)), then checks whether AM ′
+3 =
+AM3. With the equality established, RUi computes
+AM4 = h((r1 + 2)||Kj ), updates its stored creden-
+tials to (T IDo
+j , Ko
+j ) = (T IDj , Kj ) and (T IDn
+j =
+AM a
+4 ⊕ AM b
+4 , Kn
+j = Kn′
+j ). Subsequently, it samples
+a fresh nonce r2 and computes AM5 = r2 ⊕ Kn′
+j ,
+SKij = h(Kj ||r2) and AM6 = h(Kn′
+j ||SKij ||T IDn
+j ).
+Finally, RUi archives SKij for secure communications
+with RTj and dispatches M sg3 = {AM5, AM6} to RTj
+over the public channel.
+Step 5. Upon successfully receiving M sg3, RTj evaluates
+r′
+2 = AM5 ⊕ Kn
+j , AM7 = h((r1 + 2)||Kj ) , T IDn
+j =
+AM a
+7 ⊕ AM b
+7 , SK′
+ij = h(Kj ||r′
+2) and subsequently
+derives AM ′
+6 = h(Kn
+j ||SK′
+ij ||T IDn
+j ). It then veri-
+fies whether AM ′
+6
+?
+= AM6. If the check succeeds,
+RTj updates T IDj = T IDn
+j and replaces (Cj =
+Cn
+j , HDj = HDn
+j ). Finally, RTj stores SK′
+ij for future
+secure communications.
+IV. SECURITY ANALYSIS
+This section presents a comprehensive security analysis of
+the proposed protocol, covering both formal and informal
+approaches.
+A. Formal Security Analysis
+We perform a rigorous formal security analysis of the
+proposed protocol using the ROR model [34], focusing on
+the following key security properties.
+1) Formal Security Model
+Participants. In the ROR model, participants represent
+the communicating entities in the protocol. In our proposed
+protocol, we define two principal entities: the RFID reader
+unit RUi and the RFID tag RTj , denoted by Pu and Pj ,
+respectively, corresponding to instance u of RUi and instance
+j of RTj . The notation Pe is used to generically refer to any
+participant instance.
+Accept State. An instance Pe is said to be in the accept
+state if it has successfully completed all protocol steps without
+termination and has established a valid session key with
+its intended peer. Furthermore, the session identifier SID
+uniquely distinguishes each established session involving Pe,
+thereby serving as a unique label for that session.
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 6 ---
+6
+RFID Reader Unit RUi RFID Tag RTj
+{T IDo
+j , Ko
+j > | < T IDn
+j , Kn
+j >} {T IDj , (Cj , HDj , P U F (·))}
+Generate random number r1;
+M sg1={r1}
+−−−−−−−−−−−−−−−−−−−−−−−−−−−−→
+Extract (Cj , HDj );
+Compute: RSj = P U F (Cj );
+Kj = Rep(RSj , HDj );
+AM1 = h((r1 + 1)||RSj )
+Cn
+j = AM a
+1 ⊕ AM b
+1
+RSn
+j = P U F (Cn
+j );
+(Kn
+j , HDn
+j ) = Gen(RSn
+j );
+AM2 = Kj ⊕ Kn
+j ;
+AM3 = h(AM2||Kj ||(r1 + 1));
+M sg2={T IDj ,AM2,AM3}
+←−−−−−−−−−−−−−−−−−.
+Search T IDj in its memory.
+if no match is found, connection is terminated.
+Compute Kn′
+j = Kj ⊕ AM2,
+AM ′
+3 = h(AM2||Kj ||(r1 + 1));
+Check AM ′
+3
+?
+= AM3, if holds;
+Compute AM4 = h((r1 + 2)||Kj );
+Update (T IDo
+j = T IDj , Ko
+j = Kj )
+(T IDn
+j = AM a
+4 ⊕ AM b
+4 , Kn
+j = Kn′
+j );
+Generate: r2;
+Compute: AM5 = r2 ⊕ Kn′
+j ;
+SKij = h(Kj ||r2);
+AM6 = h(Kn′
+j ||SKij ||T IDn
+j );
+Store SKij .
+M sg3={AM5,AM6}
+−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−−→
+Compute r′
+2 = AM5 ⊕ Kn
+j ;
+AM7 = h((r1 + 2)||Kj )
+T IDn
+j = AM a
+7 ⊕ AM b
+7
+SK′
+ij = h(Kj ||r′
+2);
+AM ′
+6 = h(Kn
+j ||SK′
+ij ||T IDn
+j );
+Check AM ′
+6
+?
+= AM6, if holds;
+Update T IDj = T IDn
+j
+(Cj = Cn
+j , HDj = HDn
+j )
+Store: SK′
+ij .
+Both Tag and Reader-Server Unit store SKij = h(Kj ∥ r2).
+Fig. 3: Enhanced authentication and key agreement protocol for RFID systems.
+Partnering. Two protocol instances Pe1 and Pe2 are con-
+sidered partners if both are in the accept state and share the
+same SID.
+Freshness. An instance Pe is fresh if its session key has not
+been revealed to the adversary A, and none of its partnered
+instances have exposed the session key.
+Adversary. Following the model in Section III-A, the
+adversary A is assumed to have full control over the commu-
+nication channels and can perform various attacks, including
+eavesdropping, message modification, replay, and injection of
+arbitrary messages, aiming to compromise protocol security.
+To formally capture these capabilities, we define the following
+oracle queries:
+• Execute(Pu, Pj ): Models a passive attack. The adver-
+sary A obtains all messages exchanged between Pu and
+Pj during a normal, honest protocol execution.
+• Send(Pe, msg): Models active attacks such as replay
+and message tampering. The adversary sends a crafted
+message msg to instance Pe and obtains its response.
+• T est(Pe): Used to evaluate the semantic security of the
+session key. This query can only be issued to a fresh
+instance in the accept state. A random bit b $
+←− {0, 1} is
+chosen:
+– If b = 1, the real session key is returned.
+– If b = 0, a random string of the same length as the
+session key is returned.
+The adversary’s task is to guess the value of b. If it
+can correctly guess b with non-negligible probability, the
+protocol fails to achieve semantic security.
+Definition 1. (Semantic Security of the Session Key): Within
+the ROR model, the session key established between the
+reader-server unit S and the RFID tag T agj is considered
+secure if no PPT adversary A can distinguish it from a
+random string with more than negligible advantage. Let Suc
+denote the event that A correctly guesses the hidden bit b
+in the Test query. The advantage of A against protocol P is
+defined as:
+Advaka
+P (A) = |2 · Pr[Suc] − 1|
+Protocol P achieves semantic security if Advaka
+P (A) ≤ ϵ(λ),
+where ϵ(λ) is negligible in the security parameter λ.
+2) Security Proof
+Theorem 1. Let P denote the proposed protocol, and let A
+be a PPT adversary against its semantic security. Suppose
+A makes at most qs Send queries, qh hash queries, and qp
+PUF queries. Let |Hash| and |P U F | be the range sizes of the
+one-way hash function h(·) and the PUF, respectively. Then:
+Advaka
+P (A) ≤ q2
+h
+|Hash| + q2
+p
+|P U F |
+Proof. We use a sequence of games Gi (i = 0, 1, 2, 3). Let
+Suci be the event that A correctly guesses b in game Gi.
+G0: This is the real ROR security game. The adversary
+interacts with the protocol under normal conditions:
+Advaka
+P (A) = |2 · Pr[Suc0] − 1| (1)
+G1: Here, A uses Execute(Ps, Pt) to eavesdrop on commu-
+nications between T agj and S. To determine SKij = h(RSj ∥
+r2), it would need both the fresh random value r2 and the PUF
+response RSj of T agj , neither of which are revealed. Thus:
+Pr[Suc1] = Pr[Suc0] (2)
+G2: This game adds the simulation of Send and hash queries.
+For A to succeed, it must forge a valid message that passes
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 7 ---
+7
+authentication, which requires finding a hash collision. Due
+to the inclusion of random nonces and secret credentials, the
+best it can do is exploit the birthday bound:
+| Pr[Suc2] − Pr[Suc1]| ≤ q2
+h
+2|Hash| (3)
+G3: We now include the simulation of PUF queries. Due to
+the unpredictability and uniqueness properties of the PUF,
+the probability of correctly guessing the required responses
+is bounded by:
+| Pr[Suc3] − Pr[Suc2]| ≤ q2
+p
+2|P U F | (4)
+In G3, the adversary’s view is independent of b, so:
+Pr[Suc3] = 1
+2 (5)
+Combining results: From (1)-(5):
+Advaka
+P (A) = |2 · Pr[Suc0] − 1|
+= 2 |Pr[Suc0] − Pr[Suc3]|
+≤ 2| Pr[Suc1] − Pr[Suc0]|
++ | Pr[Suc2] − Pr[Suc1]|
++ | Pr[Suc3] − Pr[Suc2]|
+≤ q2
+h
+|Hash| + q2
+p
+|P U F | (6)
+■
+B. Informal Security Analysis
+This section analyzes the security properties of the proposed
+protocols, assessing their resistance to common RFID threats
+through logical evaluation of the protocol mechanisms.
+1) Mutual authentication
+In the two proposed protocols, the mutual authentication
+between the RFID reader unit RUi and the RFID tag RTj
+is completed in steps 4 and 5 of the AKA stage. In step 4,
+RUi calculates AM ′
+3 = h(AM2 ∥ RSj ∥ (r1 + 1)), and verifies
+whether AM ′
+3 = AM3 to authenticate RTj and confirm the
+legality of M sg2. Then, in step 5, RTj calculates AM ′
+6 =
+h(RSn
+j ||SK′
+ij ||T IDn
+j ), and verifies whether AM ′
+6 = AM6
+to authenticate RUi and confirm the legitimacy of M sg3.
+This dual authentication mechanism ensures that both parties
+can confirm each other’s identity: the reader verifies the tag
+through the parameters derived from the PUF response, while
+the tag verifies the identity of the reader through the session
+key and updated credential verification. Successful completion
+of two verifications can establish trusted communication and
+establish a secure session key between RUi and RTj .
+2) Anonymity and untraceability
+In the architecture of the two proposed protocols, RUi
+and RTj exchange three different messages: M sg1 = {r1},
+M sg2 = {T IDj , AM2, AM3} and M sg3 = {AM5, AM6}.
+These communications contain session-specific random num-
+bers and confidential encryption parameters derived from the
+PUF response, effectively preventing A from trying to track a
+single session. The temporary identity T IDj for tag identifi-
+cation will be systematically refreshed through the dynamic
+update mechanism in each successful authentication cycle.
+Specifically, after successful verification, RTj will calculate a
+new T IDn
+j = AM a
+7 ⊕ AM b
+7 and replace its previous identifier
+to ensure the anonymity of the session and prevent session
+correlation by adversaries. This identity update only occurs
+after the successful authentication of both parties to main-
+tain synchronization between the communicating parties. The
+combination of temporary random values, dynamic identity
+updates and PUF-derived cryptographic parameters provides a
+strong guarantee for the anonymity and untraceability during
+protocol operation.
+3) Desynchronization attacks
+The proposed protocols demonstrate the strong resistance
+to desynchronized attacks through the dual-credential stor-
+age mechanism. In the protocol for the ideal PUF scenario,
+RUi maintains the current operating credentials (T IDo
+j , RSo
+j )
+and outstanding update credentials (T IDn
+j , RSn
+j ) of each
+registered RFID tag RTj . This redundant storage strategy
+ensures that the authentication capability is still sustainable
+even if A interferes with the message exchange in the AKA
+stage. Specifically, if M sg3 is intercepted by A, resulting
+in the failure of the credential synchronization between RUi
+and RTj , when RTj initiates a subsequent session, RUi
+can still use the old credential set to authenticate RTj . The
+same double-credential method is also implemented in the
+protocol proposed for noise PUF scenarios, in which RUi
+stores (T IDo
+j , Ko
+j ) and (T IDn
+j , Kn
+j ). More importantly, the
+credential update only occurs after mutual authentication is
+successful: RUi refreshes its stored credentials after verifying
+AM3, while RTj only updates its credentials after verifying
+AM6. This conditional update logic is combined with the
+credential redundancy storage mechanism to ensure that the
+proposed protocols can maintain continuity when affected by
+desynchronization attacks.
+4) Replay attacks
+The proposed protocol prevents replay attacks by embed-
+ding cryptographic freshness mechanisms in all exchanged
+message. At the beginning of each session, RUi will generate
+a new random nonce r1 in M sg1 = {r1}, which will dynam-
+ically initialize the subsequent authentication parameters. The
+tag’s response M sg2 = {T IDj , AM2, AM3} incorporates
+this nonce through the computation AM3 = h(AM2 ∥ RSj ∥
+(r1 + 1)) for ideal PUFs (or AM3 = h(AM2 ∥ Kj ∥ (r1 + 1))
+for noisy PUFs), binding the response to the current ses-
+sion. Similarly, M sg3 = {AM5, AM6} derives its validity
+from reader-generated r2 and real-time credential updates.
+Session-related operation chains, including random nonce
+transformations (r1 + 1, r1 + 2), irreversible PUF response
+and cryptographic hashing, to ensure that all authentication
+parameters are temporary and non-reusable. Therefore, A
+can not exploit replayed messages: the replayed M sg1 will
+cause RTj to generate fresh cryptographic values, but RUi
+will reject M sg2 due to the mismatch of the session context
+during the verification process; the replayed M sg2 will fail
+the verification of AM3 at RUi (step 4) due to random
+nonce binding errors; the replayed M sg3 will be rejected
+at RTj (step 5) due to outdated credentials and session key
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 8 ---
+8
+mismatch. This comprehensive freshness architecture ensures
+strong replay protection.
+5) Physical tampering or cloning attacks
+The proposed protocols fundamentally mitigate physical
+tampering and cloning attacks through the intrinsic proper-
+ties of PUFs. Each RFID tag RTj incorporates a PUF that
+generates a unique, unpredictable response RSj = PUF(Cj )
+based on its challenge Cj . The PUF’s unclonability stems from
+nanoscale manufacturing variations that cannot be reproduced
+or physically characterized, rendering extraction of the exact
+challenge-response behavior infeasible even with advanced
+probing techniques. In the ideal-PUF protocol, this guarantees
+the secrecy of the (Cj , RSj ) pair, while in the noisy-PUF vari-
+ant, the fuzzy extractor ensures the derived cryptographic key
+Kj remains secure despite helper data HDj storage. Crucially,
+successful cloning would require either: 1) Perfect duplication
+of the PUF’s physical microstructure (physically impossible),
+or 2) Mathematical reconstruction of the challenge-response
+map (computationally infeasible due to PUF nonlinearity and
+the large CRP space). Furthermore, any invasive physical
+tampering attempt would alter the PUF’s physical character-
+istics, thereby changing its challenge-response behavior and
+rendering the tag inoperative. Consequently, both protocols
+provide robust protection against physical tampering and
+cloning attempts.
+6) Man-in-the-middle and impersonation attacks
+The proposed protocols provide robust protection against
+man-in-the-middle and impersonation attacks through cryp-
+tographic binding of all messages to physically unclonable
+secrets. To successfully execute such attacks, adversary A
+must forge valid M sgA
+2 = {T IDA
+j , AM A
+2 , AM A
+3 } and
+M sgA
+3 = {AM A
+5 , AM A
+6 } that pass verification in Steps 4
+and 5. In the ideal-PUF protocol, generating authentic M sgA
+2
+requires computation of valid AM A
+2 = RSj ⊕ RSn
+j and
+AM A
+3 = h(AM A
+2 ∥ RSj ∥ (r1 + 1)), which necessitates
+knowledge of the tag’s secret PUF response RSj . Similarly,
+forging M sgA
+3 demands access to the updated response RSn
+j
+and valid session key material. These parameters are phys-
+ically irreproducible: RSj is inherently bound to the tag’s
+PUF microstructure and cannot be extracted through physical
+tampering, while RSn
+j is dynamically generated from the PUF
+during each session. In the noisy-PUF protocol, equivalent
+protection is achieved through the fuzzy-extracted key Kj ,
+which remains secure even if A obtains Cj and HDj from
+tag memory, as Kj can only be regenerated using the physical
+PUF. Consequently, without access to the actual PUF device,
+A cannot fabricate messages that satisfy the cryptographic
+verification checks, rendering both man-in-the-middle and
+impersonation attacks computationally infeasible.
+7) Perfect forward secrecy
+The proposed protocols ensure perfect forward secrecy by
+deriving session keys from ephemeral parameters that are
+never stored long-term. Even if adversary A compromises
+the long-term secrets stored in RTj ’s memory (such as Cj
+and HDj ) or the current session key SKij , the security of
+Fig. 4: Results of security verification using CL-AtSe and
+OFMC back-ends in AVISPA.
+past and future sessions remains unaffected. This protection
+arises because each session key is derived from fresh random
+nonces (r1, r2) and dynamically updated PUF responses that
+are discarded after each session. Specifically, the session key
+SKij is computed as h(RSj ∥ r2) (or h(Kj ∥ r2) for
+noisy PUFs), where both RSj (or Kj ) and r2 are ephemeral
+values that change with each authentication instance. The
+PUF responses themselves are never stored permanently and
+are regenerated from updated challenges in each session.
+Consequently, compromise of long-term stored credentials or
+current session keys does not enable A to compute past
+or future session keys, thereby guaranteeing perfect forward
+secrecy.
+C. Security Verification
+In this section, we conduct a formal security verification
+of the proposed protocol using the Automated Validation of
+Internet Security Protocols and Applications (AVISPA) tool
+[35]. AVISPA employs the High-Level Protocol Specification
+Language (HLPSL) [36] to formally model the protocol and
+its intended security properties, including the confidentiality of
+the established session key and mutual authentication between
+communicating entities.
+For this purpose, a complete AVISPA environment was de-
+ployed on SPAN-Ubuntu 10.10 using VirtualBox. Among the
+suite of integrated backends, the On-the-Fly Model Checker
+(OFMC) and the Constraint-Logic-based Attack Searcher (CL-
+ATSE) are widely recognized and employed for security
+assessments. As summarized in Fig. 4, the analysis results
+from both OFMC and CL-ATSE confirm that no attack trace
+was identified within the bounded model, which substantiates
+the robustness of the proposed protocol under the DY model,
+with no vulnerabilities or traces of exploitable attacks being
+reported.
+V. PERFORMANCE ANALYSIS AND COMPARISON
+This section provides a comprehensive evaluation of the
+proposed protocols and the state-of-the-art protocols. In view
+of the strict resource constraints of RFID tags, time costs, com-
+munication costs and storage costs must be strictly evaluated
+to determine their practical feasibility. In addition, the compar-
+ative analysis of security assurance remains a critical measure
+to evaluate the effectiveness of any AKA protocol. Therefore,
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 9 ---
+9
+TABLE III: Comparison of computational overheads
+Type Protocols Tag (ms) Reader/Server (ms) TCO (ms)
+Ideal PUF
+Lee et al. [15] 6Th + 2Tp ≈ 1.0274 5Th + 2Tp ≈ 1.0229 2.0503
+Gope et al. [17] (Normal) 4Th + 2Tp ≈ 1.0184 4Th ≈ 0.0180 1.0364
+Saleem et al. [16] 3Th + Tp ≈ 0.5137 3Th + 2Ts ≈ 0.4339 0.9476
+Proposed protocol 5Th + 2Tp ≈ 1.0229 4Th ≈ 0.0180 1.0409
+Noisy PUF
+Gope et al. [17] (Enhanced) 4Th + 2Tp + Tf ≈ 1.0286 5Th + Tf ≈ 0.0327 1.0613
+Aysu et al. [37] 3Th + 2Tp + Tf + Ts ≈ 1.2343 3Th + Tf + Ts ≈ 0.2339 1.4682
+Proposed protocol 5Th + 2Tp + 2Tf ≈ 1.0433 4Th ≈ 0.0180 1.0613
+Note: TCO: Total Computation Overhead; Th: Average execution time of cryptographic hash; Tp: Average execution time of PUF; Tf : Average execution
+time of fuzzy extractor; Ts: Average execution time of symmetric encryption/decryption.Proposed Lee et al. Gope et al. (Normal) Saleem et al.
+PROTOCOL
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+RUNNING TIME (ms)
+11.1027
+16.9197
+11.2507
+8.7337
+(a) Ideal PUF scenario.Proposed Aysu et al. Gope et al. (Enhanced)
+PROTOCOL
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+RUNNING TIME (ms)
+13.6533
+14.2141 13.7795 (b) Noisy PUF scenario.
+Fig. 5: Comparison of runting time.
+we first benchmark the proposed protocol with the protocol of
+Lee et al. [15], Gope et al. [17], and Saleem et al. [16] under
+the ideal PUF hypothesis. Then, we compare the enhanced
+protocol designed for the noise PUF environment with the
+protocols of Gope et al. [17] and Aysu et al. [37].
+A. Experimental Setup
+This section elaborates on the experimental settings used to
+evaluate the performance of the proposed protocols in com-
+parison with representative benchmark protocols. All the core
+cryptographic primitives used in the protocols are implemented
+and simulated in Python 3.9.13, and established cryptographic
+libraries such as hashlib, pypuf and cryptography are utilized.
+The primitives of the evaluation include: the cryptographic
+hash function (Th), physical unclonable function (Tp), fuzzy
+extractor (Tf ), and AES symmetric encryption/decryption
+function (Ts). It should be noted that operations with neg-
+ligible computational costs (e.g., XOR and concatenation) are
+not included in the performance evaluation. In order to ensure
+the fairness and consistency of the benchmarking process, all
+cryptographic primitives are encapsulated in functions with
+standardized input/output specifications. In order to maintain
+the consistency of parameter size, identities and random
+nonces are set to 128 bits, and the output of the hash function
+is 256 bits. The PUF primitive uses the ArbiterPUF from
+the pypuf library to accept a 128-bit challenge and generate
+a 128-bit response. Moreover, a fuzzy extractor is used to
+export a stable cryptographic key from the PUF response.
+Specifically, the generation function Gen(·) accepts a 128-bit
+PUF response RS and outputs a 256-bit cryptographic key K
+and a 144-bit helper data HD. In addition, the reconstruction
+function Gen(·) can successfully recover the original key
+under the condition of a given disturbance response RS′ and
+helper data HD, provided that the Hanming distance meets
+HamD(RS, RS′) ≤ 8.
+In order to realistically reflect the performance in the limited
+environment, all cryptographic primitives are benchmarked on
+Raspberry Pi 5, which is equipped with 4GB of memory
+and runs Linux kernel version 6.12.2.25+rpt-rpi-2712. Each
+primitive is executed 100 times to get the average running
+time. The measurement results are summarized as follows:
+Th ≈ 0.0045ms, Tp ≈ 0.5002 ms, Tf = 0.0102 ms,
+Ts = 0.2102 ms.
+B. Comparison of Time Overhead
+Based on the experimental configuration detailed in section
+V-A, this subsection comprehensively evaluates the time over-
+head of the proposed protocols compared with the representa-
+tive baseline protocols. The evaluation mainly focuses on the
+computational burden caused by the cryptographic primitives
+on RFID tags and reader/server components during the authen-
+tication process. Table III summarizes the omputational cost
+of each protocol determined by the cryptographic primitives
+under the ideal and noise PUF settings. Under the ideal PUF
+scenario, the proposed protocol introduces a computational
+cost of 5Th +2Tp ≈ 1.0229 ms at the RFID tag side, which is
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 10 ---
+10Proposed Lee et al. Gope et al. (Normal) Saleem et al.
+PROTOCOL
+0
+1000
+2000
+3000
+4000
+COMMUNICATION OVERHEAD (BITS)
+512
+1024
+768
+1408
+896
+1408
+1024
+4096
+Tag Communication Overhead (bits) Total Communication Overhead (bits)
+(a) Ideal PUF scenario.Proposed Gope et al. (Enhanced) Aysu et al.
+PROTOCOL
+0
+1000
+2000
+3000
+4000
+COMMUNICATION OVERHEAD (BITS)
+640
+1280
+896
+2048
+800
+1184
+Tag Communication Overhead (bits) Total Communication Overhead (bits) (b) Noisy PUF scenario.
+Fig. 6: Comparison of communication overheads.
+marginally lower than the 1.0274 ms required by the protocol
+of Lee et al. [15] In addition, on the reader/server side,
+the proposed protocol demonstrates a significantly reduced
+computational overhead of approximately 4Th ≈ 0.0180 ms,
+outperforming the respective costs of 1.0229 ms and 0.4339
+ms reported in the works of Lee et al. [15] and Saleem
+et al. [16], respectively. In terms of overall system overhead,
+the proposed protocol yields a total computational cost of
+1.0409 ms, which is substantially lower than the 2.0503
+ms reported for Lee et al.’s protocol [15], representing a
+reduction of approximately 49.89%. Although the proposed
+protocol introduces slightly higher overall computational over-
+head compared to the protocols of Gope et al. [17] and
+Saleem et al. [16], this marginal increase is justified by
+its enhanced security functionality (as detailed in Table V).
+Furthermore, under the noise PUF scenario, the computational
+overhead of the proposed enhanced protocol for RFID tags
+is 5Th + 2Tp + 2Tf ≈ 1.0433 ms, and the total system
+overhead is 1.0613 ms The result is comparable to the overall
+time cost reported by Gope et al. [17], and is significantly
+better than the protocol proposed by Aysu et al. [37]. Given
+that the proposed protocol has comprehensive security feature
+coverage (as shown in Table V), it shows excellent practicality
+and competitiveness in resource-limited RFID systems.
+In order to further evaluate the practical performance of each
+protocol, we realized the complete protocol process and tested
+it under the experimental conditions described in Section V-A.
+Each protocol is executed 100 times to get its average running
+time, and the corresponding result is shown in Fig. 5. The
+results show that in the ideal PUF environment, the average
+running time of the proposed protocol is 11.1027 ms, which
+is significantly better than the 16.9197 ms of Lee et al. [15]
+and the 11.2507 ms of Gope et al. [17]. Although it is slightly
+higher than the 8.7337 ms reported by Saleem et al. [16], this
+small increase is a reasonable trade-off compared with the
+additional security and functional enhancements provided by
+the proposed protocol (see Table V). In addition, in the noisy
+PUF environment, the average running time of the proposed
+protocol is 13.6533 ms, which is better than the 14.2141 ms
+of Aysu et al. [37] and 13.7795 ms of Gope et al. [17].
+These results confirm the suitability of the proposed protocol
+in resource-constrained RFID systems.
+C. Communication Overhead
+Based on the experimental settings outlined in section V-A,
+Fig. 6 comprehensively evaluates the communication overhead
+of the proposed protocol compared with several representative
+baseline protocols in different scenarios. As shown in Fig. 6
+(a), under the ideal PUF setting, the proposed protocol requires
+RFID tags to send messages M sg2 = {T IDj , AM1, AM2}
+at the AKA stage, resulting in a communication cost of
+128+128+256 = 512 bits. Compared with the 768 bits of Lee
+et al. [15], the 896 bits of Gope et al. [17] and the 1024 bits
+of Saleem et al. [16], the proposed protocol has significantly
+improved in terms of communication efficiency, particularly
+suited for resource-constrained RFID tags. Moreover, the
+total communication overhead of the proposed protocol is
+only 1024 bits, far lower than the 1408 bits and 4096 bits
+reported by Lee et al. [15] and Saleem et al. [16] respectively,
+and the communication cost can be reduced by up to 75%.
+In addition, as shown in Fig. 6 (b), under the noise PUF
+setting, the proposed enhanced protocol only applies a 640-bit
+communication load to the RFID tag, which is significantly
+less than the 896 bits required in Gope et al.’s protocol and
+the 800 bits in Aysu et al. [37]’s protocol. Furthermore, the
+total communication overhead of the proposed protocol is 1280
+bits, which is better than the 2048 bits of the Gope et al. [17]’s
+protocol. Although it is slightly higher than the 1200 bits in
+the protocol of Aysu et al. [37], this increase is considered
+acceptable considering the enhanced security feature coverage
+of the proposed protocol (see Table V)).
+D. Storage Overhead
+Under the parameter normalization described in Sec-
+tion V-C, Table V-A presents a detailed comparison of storage
+overheads for each protocol. This evaluation considers the se-
+cret credentials that an RFID tag must store after initialization
+and registration, as well as the growth of the total system
+storage overhead with respect to the number of deployed tags
+n. In the ideal PUF setting, the proposed protocol requires
+only 256 bits of storage per tag-representing savings of 50%
+compared to the 512 bits of Lee et al. [15], a 33% reduction
+compared to the 384 bits of Gope et al. [17] (Normal), and a
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 11 ---
+11
+TABLE IV: Comparison of Storage Overheads
+Type Protocols Tag S. Overhead Total S. Overhead
+Ideal PUF
+Lee et al. [15] 512 bits 768n bits
+Gope et al. [17] (Normal) 384 bits 1024n bits
+Saleem et al. [16] 640 bits (640n+128) bits
+Proposed protocol 256 bits 768n bits
+Noisy PUF
+Gope et al. [17] (Enhanced) 656 bits 1424n bits
+Aysu et al. [37] 256 bits 768n bits
+Proposed protocol 400 bits 1168n bits
+Note: S. Overhead: Storage Overhead; n: Number of deployed RFID tags
+TABLE V: Comparison of Security Properties
+Types Protocols SP1 SP2 SP3 SP4 SP5 SP6 SP7 SP8
+Ideal PUF
+Lee et al. [15] × ✓ ✓ ✓ ✓ ✓ ✓ ✓
+Gope et al. [17] (Normal) ✓ × × × ✓ ✓ ✓ ✓
+Saleem et al. [16] × ✓ ✓ ✓ × ✓ ✓ ✓
+Proposed Protocol ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓
+Noisy PUF
+Gope et al. [17] (Enhanced) ✓ × × × ✓ ✓ ✓ ✓
+Aysu et al. [37] ✓ ✓ × ✓ ✓ ✓ ✓ ✓
+Proposed Protocol ✓ ✓ ✓ ✓ ✓ ✓ ✓ ✓
+Note: SP1: Mutual authentication; SP2: Session key security; SP3: Anonymity and untraceability; SP4: Mitigate desynchronization attacks; SP5: Mitigate
+replay attacks; SP6: Mitigate physical tampering or cloning attacks; SP7: Mitigate impersonation attacks; SP8: Mitigate man-in-the-middle attacks; ✓:
+Achieved; ×: Not Achieved.
+60% reduction compared to the 640 bits of Saleem et al. [16].
+As the deployment scale increases, the total storage overhead
+of the proposed protocol grows at 768n bits, which is lower
+than the 1024n bits of Gope et al. [17] (Normal) and equal
+to that of Lee et al. [15]. Although slightly higher than the
+(640n+128) bits of Saleem et al. [16], this marginal difference
+is offset by the proposed protocol’s enhanced security features
+(see Table V). In the noisy PUF setting, the proposed protocol
+requires 400 bits of storage per tag-39.02% less than the 656
+bits of Gope et al. [17] (Enhanced), and its total system
+overhead of 1168n bits is also lower than the 1424n bits
+required by Gope et al. [17] (Enhanced). While its per-tag
+storage slightly exceeds the 256 bits of Aysu et al. [37],
+the proposed protocol offers a broader range of security
+capabilities (see Table V), which justifies this additional cost.
+E. Security and Functionality Features Comparison
+Table V compares the proposed protocol with existing
+protocols across eight security and functionality attributes:
+SP1: Mutual authentication; SP2: Session key security; SP3:
+Anonymity and untraceability; SP4: Mitigation of desynchro-
+nization attacks; SP5: Mitigation of replay attacks; SP6:
+Mitigation of physical tampering or cloning attacks; SP7:
+Mitigation of impersonation attacks; and SP8: Mitigation of
+man-in-the-middle attacks. In Table V, a check mark (✓)
+indicates that the feature is achieved, whereas a cross mark
+(×) denotes that it is not achieved.
+In the ideal PUF setting, Lee et al. [15] fail to achieve
+mutual authentication (SP1) due to the improper utilization of
+the PUF primitive. Gope et al. [17] (Normal) do not provide
+session key security (SP2) or anonymity and untraceability
+(SP3), and the absence of robust state and synchronization
+mechanisms leaves them vulnerable to desynchronization at-
+tacks (SP4). In addition, the protocol proposed by Saleem
+et al. [16] lacks both mutual authentication (SP1) and the
+ability to resist replay attacks (SP5), which makes the protocol
+vulnerable to message replay attacks. In the scenario of noise
+PUF, the enhanced protocol of the integrated fuzzy feature
+extractor proposed by Gope et al. [17] has the same defects as
+the ordinary version proposed by them, failing to achieve ses-
+sion key security (SP2), provide anonymity and untraceability
+(SP3), and resistance to desynchronization attacks (SP4).
+Moreover, although the protocol of Aysu et al. [37] implements
+most of the security properties, it can not guarantee anonymity
+and untraceability (SP3), as pointed out by Gope et al. [17].
+In contrast, only the proposed protocols achieve eight key
+security and functional properties in ideal and noisy PUF
+scenarios, thus providing comprehensive protection against the
+listed threats and ensuring strong practicality.
+F. Critical Discussion
+The proposed protocol achieves robust mutual authentica-
+tion between RFID tags and readers by integrating arbiter-
+PUF-based hardware security mechanisms with lightweight
+cryptographic primitives, thereby maintaining efficiency while
+exhibiting strong resilience to common attack vectors. Fur-
+thermore, an enhanced protocol is introduced through the
+incorporation of a fuzzy extractor to mitigate the influence of
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 12 ---
+12
+environmental noise on PUF outputs. It should be noted that
+unlike the work of Aysu et al. [37], the proposed protocols
+rely on libraries such as pypuf to simulate the arbiter PUF
+and fuzzy extraction process, and their performance evaluation
+is carried out on the Raspberry Pi platform with limited
+resources. In contrast, Aysu et al. implemented SRAM PUF
+and an interleaved BCH-based fuzzy extractor at the hardware
+level, addressing the key engineering challenges that the
+proposed protocols have not yet targeted. As part of the future
+work, we plan to implement arbitrator PUF and fuzzy extractor
+on actual low-cost RFID chips to further verify the feasibility
+of the protocols in the RFID system. At the same time, we
+will also work to improve the scalability of the protocols
+in large-scale IoT deployment, including the development of
+group authentication mechanisms that support multiple tag
+concurrent authentication.
+VI. CONCLUSION
+This paper proposes two lightweight anonymous AKA pro-
+tocols for RFID systems with limited resources: one is based
+on the ideal PUF hypothesis, and the other is an enhanced pro-
+tocol designed for the noise PUF environment. Both of these
+protocols take advantage of the uniqueness and unclonability
+of PUF to effectively mitigate a variety of security threats
+while protecting user privacy. Comprehensive security and
+functional analysis confirms that the proposed protocols meet
+the essential authentication and privacy protection require-
+ments, and can effectively resist known attacks. Performance
+evaluation covers time, communication and storage overhead.
+The results show that both variants are superior to the state-of-
+the-art protocols of their kind, significantly reducing resource
+consumption while maintaining strong security. The inclusion
+of noise PUF variants further ensures its practicality in prac-
+tical application scenarios, and can cope with factors such
+as noise, environmental changes and aging, so as to achieve
+secure deployment in various IoT and RFID applications.
+REFERENCES
+[1] S. R. Khan, A. L. Bernassau, and M. P. Y. Desmulliez, “Passive and
+battery-free RFID-based wireless healthcare and medical devices: A
+review,” IEEE J. Radio Freq. Identif., vol. 8, pp. 724–742, Aug. 2024.
+[2] Z. Ye, M. Yang, Y. Ren, C.-H. J. Hung, C.-T. M. Wu, and P.-Y. Chen,
+“Review on recent advances and applications of passive harmonic RFID
+systems,” IEEE J. Radio Freq. Identif., vol. 7, pp. 118–133, May 2023.
+[3] X. Ai, A. Badshah, S. Tu, M. Waqas and I. Ahmad, “An improved
+ultra-lightweight anonymous authenticated key agreement protocol for
+wearable devices,” IEEE Trans. Mob. Comput., vol. 24, no. 5, pp. 4543–
+4557, May 2025.
+[4] W. Chen, J. Childs, S. Ray, B. S. Lee, and T. Xia, “RFID technology
+study for traffic signage inventory management application,” IEEE
+Trans. Intell. Transp. Syst., vol. 23, no. 10, pp. 17809–17818, Oct. 2022.
+[5] K. Lin, H. Chen, Z. Li, N. Yan, H. Xue, and F. Xia, “Efficiently
+identifying unknown COTS RFID tags for intelligent transportation
+systems,” IEEE Trans. Intell. Transp. Syst., vol. 25, no. 1, pp. 987–997,
+Jan. 2024.
+[6] H. A. Abdulghani, N. A. Nijdam, and D. Konstantas, “Analysis on
+security and privacy guidelines: RFID-based IoT applications,” IEEE
+Access, vol. 10, pp. 131528–131554, Dec. 2022.
+[7] D.-Z. Sun and Y. Mu, “Security of grouping-proof authentication proto-
+col for distributed RFID systems,” IEEE Wireless Commun. Lett., vol. 7,
+no. 2, pp. 254–257, Apr. 2018.
+[8] B.-Q. Zhao, H.-M. Wang, and P. Liu, “Safeguarding RFID wireless
+communication against proactive eavesdropping,” IEEE Internet Things
+J., vol. 7, no. 12, pp. 11587–11600, Dec. 2020.
+[9] T.-Y. Wu, L. Wang, and C.-M. Chen, “Enhancing the security: A
+lightweight authentication and key agreement protocol for smart medical
+services in the IoHT,” Mathematics, vol. 11, no. 17, Art. no. 3701,
+Aug. 2023.
+[10] D. Chaudhary, T. Soni, K. L. Vasudev, and K. Saleem, “A modi-
+fied lightweight authenticated key agreement protocol for Internet of
+Drones,” Internet Things, vol. 21, Art. no. 100669, Apr. 2023.
+[11] Z. Chen, H. Jiang, J. You, X. Wang, and P. Z. H. Sun, “RFID lightweight
+authentication mechanism for smart factories based on blockchain,”
+IEEE J. Radio Freq. Identif., vol. 8, pp. 19–30, Jan. 2024.
+[12] A. Q. A. Alhasan, M. F. Rohani, and M. S. Abu-Ali, “Ultra-lightweight
+mutual authentication protocol to prevent replay attacks for low-cost
+RFID tags,” IEEE Access, vol. 12, pp. 50925–50934, Apr. 2024.
+[13] M. Shariq, K. Singh, C. Lal, M. Conti, and T. Khan, “ESRAS: An
+efficient and secure ultra-lightweight RFID authentication scheme for
+low-cost tags,” Comput. Netw., vol. 217, Art. no. 109360, Nov. 2022.
+[14] X. Wang, K. Fan, K. Yang, X. Cheng, Q. Dong, H. Li, and Y. Yang, “A
+new RFID ultra-lightweight authentication protocol for medical privacy
+protection in smart living,” Comput. Commun., vol. 186, pp. 121–132,
+Mar. 2022.
+[15] T.-F. Lee, K.-W. Lin, Y.-P. Hsieh, and K.-C. Lee, “Lightweight cloud
+computing-based RFID authentication protocols using PUF for e-
+healthcare systems,” IEEE Sens. J., vol. 23, no. 6, pp. 6338–6349,
+Mar. 2023.
+[16] M. A. Saleem, X. Li, K. Mahmood, T. Tariq, M. J. F. Alenazi,
+A. K. Das, ‘Secure RFID-assisted authentication protocol for vehicular
+cloud computing environment,” IEEE Trans. Intell. Transp. Syst., vol. 25,
+no. 9, pp. 12528–12537, Sep. 2024.
+[17] P. Gope, J. Lee, T. Q. S. Quek, ‘Lightweight and Practical Anonymous
+Authentication Protocol for RFID Systems Using Physically Unclon-
+able Functions,” IEEE Trans. Inf. Forensics Security, vol. 13, no. 11,
+pp. 2831–2843, Nov. 2018.
+[18] B. K. Meher, R. Amin, A. K. Das, and M. K. Khan, “KL-RAP: An
+efficient key-less RFID authentication protocol based on ECDLP for
+consumer warehouse management system,” IEEE Trans. Netw. Sci. Eng.,
+vol. 9, no. 5, pp. 3411–3420, Sep.-Oct. 2022.
+[19] M. Tanveer, A. U. Khan, N. Kumar, A. Naushad, and S. A. Chaudhry,
+“A robust access control protocol for the smart grid systems,” IEEE
+Internet Things J., vol. 9, no. 9, pp. 6855–6865, May 2022.
+[20] Y. Wu, H. Guo, Y. Han, S. Li, and J. Liu, “A security-enhanced
+authentication and key agreement protocol in smart grid,” IEEE Trans.
+Ind. Informat., vol. 20, no. 9, pp. 11449–11457, Sep. 2024.
+[21] M. Masud, G. S. Gaba, K. Choudhary, M. S. Hossain, M. F. Alhamid,
+and G. Muhammad, “Lightweight and anonymity-preserving user au-
+thentication scheme for IoT-based healthcare,” IEEE Internet Things J.,
+vol. 9, no. 4, pp. 2649–2656, Feb. 2022.
+[22] L. Zhang, J. Xu, M. S. Obaidat, X. Li, and P. Vijayakumar, “A PUF-
+based lightweight authentication and key agreement protocol for smart
+UAV networks,” IET Commun., vol. 16, no. 10, pp. 1142–1159, 2022.
+[23] C. Tian, J. Ma, T. Li, J. Zhang, C. Ma, and N. Xi, “Provably and
+physically secure UAV-assisted authentication protocol for IoT devices
+in unattended settings,” IEEE Trans. Inf. Forensics Security, vol. 19,
+pp. 4448–4463, Mar. 2024.
+[24] S. Kumar, H. Banka, and B. Kaushik, “Ultra-lightweight blockchain-
+enabled RFID authentication protocol for supply chain in the domain of
+5G mobile edge computing,” Wireless Netw., vol. 29, no. 5, pp. 2105–
+2126, Feb. 2023.
+[25] N. Egide and F. Li, “HAP-SG: Heterogeneous authentication protocol
+for smart grid,” Peer-to-Peer Netw. Appl., vol. 16, no. 3, pp. 1365–1379,
+May 2023.
+[26] Q. Cheng, Y. Ma, F. Wei, and X. Li, “An efficient anonymous certificate-
+less authentication and key agreement scheme for smart grids,” Comput.
+Electr. Eng., vol. 124, Art. no. 110369, May 2025.
+[27] X. Zhou, S. Wang, K. Wen, B. Hu, X. Tan, and Q. Xie, “Security-
+enhanced lightweight and anonymity-preserving user authentication
+scheme for IoT-based healthcare,” IEEE Internet Things J., vol. 11, no. 6,
+pp. 9599–9609, Mar. 2024.
+[28] C. Lee, M. Oh, D. Kwon, Y. Park, and Y. Park, “PLAKA-MD: PUF-
+based lightweight authentication and key agreement scheme for medical
+devices in IoHT,” IEEE Internet Things J., vol. 12, no. 12, pp. 19338–
+19353, Jun. 2025.
+[29] J. Subramani, A. Maria, A. Sivaraman, P. Vijayakumar, F. Alqahtani,
+and A. Tolba, “An efficient anonymous authentication scheme for
+blockchain-assisted and fog-enabled smart grid,” Comput. Electr. Eng.,
+vol. 119, Art. no. 109508, Oct. 2024.
+[30] K. Mahmood, Z. Ghaffar, M. Farooq, K. Yahya, A. K. Das, and
+S. A. Chaudhry, “A security enhanced chaotic-map-based authentication
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.
+
+--- Page 13 ---
+13
+protocol for Internet of Drones,” IEEE Internet Things J., vol. 11, no. 12,
+pp. 22301–22309, Jun. 2024.
+[31] J. Sharma and P. S. Mehra, “HCFAIUN: A novel hyperelliptic curve
+and fuzzy extractor-based authentication for secure data transmission in
+IoT-based UAV networks,” Veh. Commun., vol. 49, p. 100834, Oct. 2024.
+[32] D. Dolev and A. Yao, “On the security of public key protocols,” IEEE
+Trans. Inf. Theory, vol. 29, no. 2, pp. 198–208, Mar. 1983.
+[33] R. Canetti and H. Krawczyk, “Universally composable notions of
+key exchange and secure channels,” in Proc. Advances in Cryptology
+(EUROCRYPT), Berlin, Germany, Apr. 2002, pp. 337–351.
+[34] M. Abdalla, P.-A. Fouque, and D. Pointcheval, “Password-based au-
+thenticated key exchange in the three-party setting,” in Proc. Public Key
+Cryptography (PKC), Berlin, Germany, 2005, pp. 65–84.
+[35] A. Armando, et. al., “The AVISPA tool for the automated validation of
+internet security protocols and applications,” in Proc. Computer Aided
+Verification, Berlin, Germany, 2005, pp. 281–285.
+[36] D. von Oheimb, “The high-level protocol specification language HLPSL
+developed in the EU project AVISPA,” in Proc. APPSEM Workshop,
+Tallinn, Estonia, 2005, pp. 1–17.
+[37] A. Aysu, E. Gulcan, D. Moriyama, P. Schaumont, and M. Yung, “End-to-
+end design of a PUF-based privacy preserving authentication protocol,”
+in Proc. Cryptographic Hardware and Embedded Systems (CHES),
+Berlin, Germany, Sep. 2015, pp. 556–576.
+This article has been accepted for publication in IEEE Internet of Things Journal. This is the author's version which has not been fully edited and
+content may change prior to final publication. Citation information: DOI 10.1109/JIOT.2025.3645565
+© 2025 IEEE. All rights reserved, including rights for text and data mining and training of artificial intelligence and similar technologies. Personal use is permitted,
+but republication/redistribution requires IEEE permission. See https://www.ieee.org/publications/rights/index.html for more information.
+Authorized licensed use limited to: University of Greenwich. Downloaded on December 19,2025 at 02:19:01 UTC from IEEE Xplore. Restrictions apply.

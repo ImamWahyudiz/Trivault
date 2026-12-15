@@ -1,0 +1,117 @@
+--- Page 1 ---
+Received: 30 September 2025
+Revised: 27 November 2025
+Accepted: 1 December 2025
+Published: 5 December 2025
+Citation: Marin-Garcia, I.; Guerra, V.;
+Rabadan, J.; Perez-Jimenez, R. Visible
+Light Communication vs. Optical
+Camera Communication: A Security
+Comparison Using the Risk Matrix
+Methodology. Photonics 2025, 12, 1201.
+https://doi.org/10.3390/
+photonics12121201
+Copyright: © 2025 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license
+(https://creativecommons.org/
+licenses/by/4.0/).
+Article
+Visible Light Communication vs. Optical Camera Communication:
+A Security Comparison Using the Risk Matrix Methodology
+Ignacio Marin-Garcia 1,2,† , Victor Guerra 3,*,† , Jose Rabadan 2,† and Rafael Perez-Jimenez 2,†
+1 Department of Telematics, Escuela Superior Politecnica del Litoral, Guayaquil 090112, Ecuador;
+imaringa@espol.edu.ec
+2 IDeTIC, Universidad de las Palmas de Gran Canaria, 35001 Las Palmas de Gran Canaria, Spain;
+jose.rabadan@ulpgc.es (J.R.); rafael.perez@ulpgc.es (R.P.-J.)
+3 Wooptix S.L., 38204 La Laguna, Spain
+* Correspondence: victor.guerra@wooptix.com
+† These authors contributed equally to this work.
+Abstract
+Optical Wireless Communication (OWC) technologies are emerging as promising com-
+plements to radio-frequency systems, offering high bandwidth, spatial confinement, and
+license-free operation. Within this domain, Visible Light Communication (VLC) and Op-
+tical Camera Communication (OCC) represent two distinct paradigms with divergent
+performance and security profiles. While VLC leverages LED-photodiode links for high-
+speed data transfer, OCC exploits ubiquitous image sensors to decode modulated light
+patterns, enabling flexible but lower-rate communication. Despite their potential, both
+remain vulnerable to various attacks, including eavesdropping, jamming, spoofing, and
+privacy breaches. This work applies—and extends—the Risk Matrix (RM) methodology
+to systematically evaluate the security of VLC and OCC across reconnaissance, denial,
+and exploitation phases. Unlike prior literature, which treats VLC and OCC separately
+and under incompatible threat definitions, we introduce a unified, domain-specific risk
+framework that maps empirical channel behavior and attack feasibility into a common set
+of impact and likelihood indices. A normalized risk rank (NRR) is proposed to enable a
+direct, quantitative comparison of heterogeneous attacks and technologies under a shared
+reference scale. By quantifying risks for representative threats—including war driving, De-
+nial of Service (DoS) attacks, preshared key cracking, and Evil Twin attacks—our analysis
+shows that neither VLC nor OCC is intrinsically more secure; rather, their vulnerabilities are
+context-dependent, shaped by physical constraints, receiver architectures, and deployment
+environments. VLC tends to concentrate confidentiality-driven exposure due to optical
+leakage paths, whereas OCC is more sensitive to availability-related degradation under
+adversarial load. Overall, the main contribution of this work is the first unified, standards-
+aligned, and empirically grounded risk-assessment framework capable of comparing VLC
+and OCC on a common security scale. The findings highlight the need for technology-
+aware security strategies in future OWC deployments and demonstrate how an adapted
+RM methodology can identify priority areas for mitigation, design, and resource allocation.
+Keywords: VLC; OCC; OWC; risk matrix; security assessment
+1. Introduction
+Wireless communication systems have revolutionized the exchange of information,
+enabling applications across virtually every sector; this pervasive connectivity comes at
+Photonics 2025, 12, 1201 https://doi.org/10.3390/photonics12121201
+
+--- Page 2 ---
+Photonics 2025, 12, 1201 2 of 21
+the cost of increased vulnerability. Attacks such as eavesdropping, Denial of Service (DoS),
+spoofing, and key cracking are recurrent threats in Radio Frequency (RF) and Wireless
+Local Area Networks (WLANs), raising serious concerns about the confidentiality, integrity,
+and availability of transmitted data [1,2].
+Optical Wireless Communication (OWC) technologies have emerged as promising
+alternatives or complements to RF-based systems. By using light as the communication
+medium, they offer benefits such as license-free operation, inherent spatial confinement,
+and high bandwidth [3]. However, the security of OWC systems is far from guaranteed.
+Several works have demonstrated that, despite their physical confinement, OWC systems
+remain susceptible to attacks, including side-channel eavesdropping through reflective
+surfaces, light jamming, and impersonation [4,5].
+Within the OWC paradigm, Optical Camera Communication (OCC) is gaining atten-
+tion as a support technology for 6G networks. OCC leverages ubiquitous camera sensors to
+receive data transmitted via modulated light, typically from Light Emitting Diodes (LEDs)
+or screens [6]. Compared to other OWC technologies such as Visible Light Communication
+(VLC) or Li-Fi, OCC presents several potential a priori security advantages:
+• It enables asymmetric communication. Emitters can be simple LEDs while receivers
+(cameras) process complex signals.
+• It benefits from spatial filtering, which may reduce exposure to side-channel attacks.
+• It allows source localization and frame-by-frame validation using visual context,
+potentially improving spoofing detection.
+Despite these advantages, OCC is not inherently secure. The camera-based reception
+model introduces unique vulnerabilities that adversaries can exploit. For instance, malicious
+actors may employ visual jamming techniques to deliberately saturate or blind the image
+sensor, thereby disrupting communication. Similarly, spoofed pattern injections can deceive
+the receiver by projecting crafted optical signals that mimic legitimate data, compromising both
+integrity and authenticity [7]. In addition, the inherently wide Field-of-View (FoV) of cameras
+makes OCC highly sensitive to environmental interference (e.g., ambient light fluctuations,
+reflections) and unintended capture of extraneous sources, which can degrade performance a
+and reflections) and to ncerns [5]. As deployment scenarios grow more complex—ranging
+from vehicle-to-infrastructure to dense Internet of Things (IoT) environments—the need for
+systematic, technology-aware security assessment becomes increasingly pressing.
+The Risk Matrix (RM) methodology provides a structured, practical approach to
+evaluating the security of emerging communication technologies. Though its roots lie in
+military and industrial safety contexts, where risk to lives, infrastructure, and mission-
+critical systems must be quantitatively and qualitatively assessed, the RM framework
+has since been adopted across many sectors for evaluating cybersecurity and emerging
+technological threats [8]. Within RM, threats are assessed along two essential axes: the
+impact of a successful attack (how severe its consequences would be) and the likelihood of
+its occurrence (how probable the attack is under realistic conditions). This two-dimensional
+view enables decision-makers to prioritize mitigation measures, even when comprehensive
+empirical data on attacks are scarce. Light-based wireless systems, such as OCC or VLC,
+are excellent candidates for this kind of analysis, as they are still relatively early in their
+deployment, with limited commercial exposure, but face a diversity of possible vulnera-
+bilities. In such settings, RM offers a realistic and scalable framework for assessing and
+comparing risks based on expert judgment and scenario-based modeling, thereby guiding
+resource allocation and design trade-offs [3,9].
+The motivation for this study is the need for a unified, reproducible framework to
+assess the security posture of heterogeneous optical wireless systems. Traditional metrics,
+such as bit-error rate or channel capacity, are insufficient to capture the human- and system-

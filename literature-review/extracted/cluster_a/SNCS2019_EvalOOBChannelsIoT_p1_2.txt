@@ -1,0 +1,172 @@
+--- Page 1 ---
+Vol.:(0123456789)SN Computer Science (2020) 1:18
+https://doi.org/10.1007/s42979-019-0018-8SN Computer Science
+ORIGINAL RESEARCH
+Evaluation of Out‑of‑Band Channels for IoT Security
+Sampsa Latvala1 · Mohit Sethi1,2 · Tuomas Aura1
+Received: 9 August 2019 / Accepted: 21 August 2019 / Published online: 3 September 2019
+© The Author(s) 2019
+Abstract
+Secure bootstrapping is the process by which a device gets the necessary configuration information and security credentials
+to become operational. In many pervasive computing and Internet-of-Things scenarios, it is often not possible to rely on the
+existence of a trusted third party or other network infrastructure for bootstrapping. Therefore, several device bootstrapping
+protocols rely on an out-of-band (OOB) channel for initial device authentication and configuration. We begin this paper by
+understanding the need for OOB channels and performing a literature survey of existing standards and devices that rely on
+OOB channels. We then look at one candidate bootstrapping protocol: Nimble out-of-band authentication for EAP (EAP-
+NOOB). We provide a brief overview of the EAP-NOOB protocol and describe its unique OOB channel requirements.
+Thereafter, we implement three OOB channels for EAP-NOOB using near-field communication, quick response codes, and
+sound. Using our implementation, we evaluate the usability, security, benefits, and limitations of each of the OOB channels.
+Keywords IoT security · Out-of-band · Authentication · EAP-NOOB · QR code · NFC
+Introduction
+The number of internet-of-things (IoT) devices is growing
+rapidly. According to a forecast [12], by 2022, the amount
+of Internet connected devices will reach about 29 billion,
+of which 18 billion will be IoT-related devices. IoT devices
+include connected cards, machines, instruments, wearables,
+and other consumer electronics. Internet connectivity for
+these devices aims to improve user experience by automat-
+ing various processes and exchanging information without
+user involvement. While IoT provides great benefits and
+opportunities, there exist severe security risks [28]. Insecure
+IoT devices may act as gateways for attacks against the entire
+Internet infrastructure. According to Oracevic et al. [28], the
+biggest challenges in IoT are presently related to security
+and privacy protection. Therefore, it is important that IoT
+devices have robust security mechanisms.
+Secure bootstrapping is the process by which an IoT
+device gets the necessary configuration information and
+security credentials to become an operational part of the
+network and an IoT ecosystem. IoT device manufacturers
+currently employ a variety of often proprietary secure boot-
+strapping techniques for their IoT devices [44]. This con-
+tradicts the idea of seamless interoperability of the devices
+in the IoT while also adding costs and complexity to the
+manufacturing process. Furthermore, users are often con-
+fused when different devices require different processes for
+initial bootstrapping and device configuration.
+Extensible authentication protocol (EAP) is an authen-
+tication framework that supports numerous methods for
+authentication [42]. Nimble out-of-band authentication for
+EAP (EAP-NOOB) is a new EAP method which provides a
+nimble approach for IoT device bootstrapping. EAP-NOOB
+is intended specifically for bootstrapping various IoT devices
+with limited input and output capabilities [6]. Compared to
+all other EAP methods, EAP-NOOB does not require any
+pre-configured credentials on the device. Instead, the device
+registration in a server database, ownership of the device,
+and the authentication credentials for both network access
+This article is part of the topical collection “Advances in Internet
+Research and Engineering” guest edited by Mohit Sethi, Debabrata
+Das, P. V. Ananda Mohan and Balaji Rajendran.
+* Sampsa Latvala
+sampsa.latvala@aalto.fi
+Mohit Sethi
+mohit.sethi@aalto.fi
+Tuomas Aura
+tuomas.aura@aalto.fi
+1 Aalto University, Espoo, Finland
+2 NomadicLab, Ericsson Research, Kirkkonummi, Finland
+
+--- Page 2 ---
+SN Computer Science (2020) 1:1818 Page 2 of 17SN Computer Science
+and application-level security are all be established at the
+time of the device deployment. EAP-NOOB relies on a user-
+assisted out-of-band (OOB) channel for ensuring security of
+the bootstrapping and configuration process.
+We begin this paper by discussing the reasons for which
+many secure IoT bootstrapping protocols such as EAP-
+NOOB rely on an OOB channel. We then perform a litera-
+ture survey of existing security protocols and devices that
+use OOB channels (“Background”). Thereafter, we briefly
+summarize the EAP-NOOB protocol and its unique OOB
+channel requirements (“EAP-NOOB”). We implement Near-
+Field Communication (NFC), Quick Response (QR) codes,
+and audio as OOB channels for the EAP-NOOB protocol
+(“OOB channel implementation”). We also develop a custom
+Android application for better understanding the security
+and user experience of the three OOB channels. Using our
+implementation, we evaluate the benefits and limitations of
+each of the OOB channel against the unique requirements
+of the EAP-NOOB protocol (“Evaluation”). Finally, we pro-
+vide some concluding remarks and discuss potential future
+research work (“Discussion and future work”).
+To summarize, the contributions of this paper are as
+follows:
+1. A thorough literature survey of the use of OOB channels
+in security protocols.
+2. Summarize the EAP-NOOB protocol and its unique
+OOB requirements.
+3. Implement three different OOB channels for the EAP-
+NOOB protocol.
+4. Using EAP-NOOB as a candidate bootstrapping pro-
+tocol, analyze the benefits and limitations of the three
+OOB channels implemented.
+Background
+Many network protocols rely on an authenticated key
+exchange (AKE) for setting up secure communication and
+thwarting any network attackers. Indeed, AKE has become
+one of the cornerstones for many widely deployed Internet
+protocols such as Transport Layer Security (TLS). Typi-
+cal AKE schemes require a trusted third party (TTP). This
+TTP may need to be always online, as is the case for Ker-
+beros. Alternatively, a somewhat offline TTP with certificate
+authorities (CAs) and the public key infrastructure (PKI) is
+used by protocols such as TLS.
+Relying on a trusted third party is, however, not always
+possible or desirable. For example, a protocol that uses
+AKE for network access authentication and security can-
+not rely on a scheme that requires connectivity to a remote
+TTP. Similarly, the operational costs and network overhead
+of deploying certificates maybe prohibitive. The certificate
+issuance process itself can also have shortcomings leading
+to vulnerabilities in an AKE scheme. Mayrhofer et al. [24]
+also note that many pervasive computing and IoT scenarios
+cannot rely on the existence of a globally trusted third
+party.
+Therefore, several network protocols have taken the
+approach of involving the user to act as the trusted third
+party for achieving AKE. These protocols often involve
+human interaction through an out-of-band (OOB) commu-
+nication channel. Out-of-band (OOB) refers to a separate
+communication channel severed from the primary in-band
+channel over which the actual network communication
+occurs [11, 19]. OOB channel provides robustness against
+attacks by introducing a second, independent communica-
+tion channel. To eavesdrop or perform a man-in-the-middle
+attack (MITM) on the primary channel, the attacker is also
+required to gain access to the OOB channel during the pro-
+tocol execution. This secondary channel is often either used
+to transmit an authenticated shared secret or to verify infor-
+mation exchanged over the primary communication channel.
+Protocols that rely on OOB channels can be roughly divided
+into four different classes based on the characteristics of the
+OOB channel and the information communicated over it:
+1. Direct key-provisioning In this method, the crypto-
+graphic keys are provisioned directly over the OOB
+channel. Currently, a security strength of 128 bits is
+necessary for acceptable cryptographic protection.
+Therefore, this approach requires a relatively long OOB
+message for satisfying the key length requirements.
+For stronger keys, such as 256 or 368 bits, the message
+becomes even longer. Thus, the OOB channel bandwidth
+plays an important role. In addition, each key update
+requires repeated communication over the OOB channel.
+Furthermore, when the cryptographic keys are provi-
+sioned directly over the OOB channel, the confidential-
+ity of the channel becomes extremely important.
+2. Confirming key exchange In this method, the OOB chan-
+nel is utilized for only verifying the Diffie–Hellman
+(DH) key exchange performed over the in-band chan-
+nel. Therefore, the OOB messages are often short.
+3. Fuzzy OOB channels In this method, the nodes authen-
+ticating each other use a lossy analogue OOB channel.
+The OOB channel may be used directly for transferring a
+secret to both the nodes. For example, keys sent directly
+over a human-perceptible audio channel. Alternatively,
+the fuzzy OOB channel may be used to confirm the key
+exchange performed over the primary in-band channel.
+For example, Sethi et al. [33] use synchronized user
+drawn patterns as the OOB channel.
+4. OOB channel for login services This approach provides
+the user with additional secret information over the OOB
+channel. For example, the user may receive a PIN code
