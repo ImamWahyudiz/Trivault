@@ -33,9 +33,9 @@ TriVault is an air-gapped local data vault running on a single ESP32 microcontro
 
 > **Voltage Caution:** Connect RFID RC522 (3.3V) and the LDR sensor (VCC) strictly to the ESP32 3V3 rail. Never connect either module to 5V or VIN.
 
-![TriVault ESP32 Hardware Wiring Schematic](./skema_rangkaian.svg)
+![TriVault ESP32 Hardware Wiring Schematic](./wiring_schematic.svg)
 
-Open [skema_rangkaian.html](./skema_rangkaian.html) in a browser for the interactive 17-wire assembly checklist.
+Open [wiring_explorer.html](./wiring_explorer.html) in a browser for the interactive 17-wire assembly checklist.
 
 ## Status LED & Acoustic Indicators
 
@@ -52,9 +52,9 @@ Open [skema_rangkaian.html](./skema_rangkaian.html) in a browser for the interac
 | Path | Description |
 | :--- | :--- |
 | [architecture_diagram.svg](./architecture_diagram.svg) | Publication-grade vector diagram of the 4-factor tri-band architecture |
-| [skema_rangkaian.svg](./skema_rangkaian.svg) | Vector hardware wiring schematic for ESP32 DevKit V1 (17 connections) |
-| [skema_rangkaian.html](./skema_rangkaian.html) | Interactive wiring explorer and 17-wire assembly checklist |
-| [PANDUAN_RAKIT_DAN_DEMO.md](./PANDUAN_RAKIT_DAN_DEMO.md) | Pin-to-pin wiring table, LDR calibration, build instructions, and demo script |
+| [wiring_schematic.svg](./wiring_schematic.svg) | Vector hardware wiring schematic for ESP32 DevKit V1 (17 connections) |
+| [wiring_explorer.html](./wiring_explorer.html) | Interactive wiring explorer and 17-wire assembly checklist |
+| [ASSEMBLY_AND_DEMO_GUIDE.md](./ASSEMBLY_AND_DEMO_GUIDE.md) | Pin-to-pin wiring table, LDR calibration, build instructions, and demo script |
 | [trivault_esp32/trivault_esp32.ino](./trivault_esp32/trivault_esp32.ino) | Main ESP32 firmware (MIFARE Sector 1, per-card ECIES, PIN proof, X25519 CBR, HTTP portals) |
 | [trivault_esp32/crypto_triband.h](./trivault_esp32/crypto_triband.h) | Constant-time X25519, SHA-256, HMAC-SHA256, SHA-256-CTR, ECIES, and PIN/CBR primitives |
 | [trivault_esp32/lifi_protocol.h](./trivault_esp32/lifi_protocol.h) | 8-bit optical SAS PWM decoder state machine with 170 ms guard band |

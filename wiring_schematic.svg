@@ -1,0 +1,379 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 92 1280 788" width="1280" height="788" font-family="Segoe UI, system-ui, -apple-system, Roboto, sans-serif">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#E2E8F0" stroke-width="0.8"/>
+    </pattern>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="112%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Background Sheet -->
+  <rect x="0" y="92" width="1280" height="788" fill="#F8FAFC"/>
+  <rect x="0" y="92" width="1280" height="788" fill="url(#grid)"/>
+
+  <!-- ======================================================================= -->
+  <!-- BREADBOARD POWER RAILS (BOTTOM)                                         -->
+  <!-- ======================================================================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="20" y="698" width="1240" height="92" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  </g>
+  <text x="74" y="718" fill="#475569" font-family="Consolas, monospace" font-size="11" font-weight="700">BREADBOARD POWER RAILS (+ AND -)</text>
+
+  <!-- +3.3V Rail -->
+  <line x1="32" y1="738" x2="1235" y2="738" stroke="#E11D48" stroke-width="5" stroke-linecap="round"/>
+  <rect x="1115" y="725" width="122" height="24" rx="5" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.2"/>
+  <text x="1176" y="741" text-anchor="middle" fill="#9F1239" font-family="Consolas, monospace" font-size="12" font-weight="700">+3.3V RAIL</text>
+
+  <!-- GND Rail -->
+  <line x1="48" y1="768" x2="1235" y2="768" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+  <rect x="1115" y="755" width="122" height="24" rx="5" fill="#E2E8F0" stroke="#1E293B" stroke-width="1.2"/>
+  <text x="1176" y="771" text-anchor="middle" fill="#0F172A" font-family="Consolas, monospace" font-size="12" font-weight="700">GND RAIL (-)</text>
+
+  <!-- ======================================================================= -->
+  <!-- WIRES (WITH WHITE HALO FOR CLEAN SCHEMATIC CROSSINGS)                   -->
+  <!-- ======================================================================= -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Far-Left +3.3V Trunk from LDR VCC (84,210) -> (32,210) -> (32,738) -->
+    <path d="M 84 210 L 32 210 L 32 738" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 84 210 L 32 210 L 32 738" stroke="#E11D48" stroke-width="3.5"/>
+
+    <!-- Far-Left GND Trunk from LDR GND (84,242), Buzzer - (84,398), LEDs - (92,516 / 576 / 636) -> (48,768) -->
+    <path d="M 84 242 L 48 242 L 48 768" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 84 242 L 48 242 L 48 768" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M 84 398 L 48 398" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M 92 516 L 48 516" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M 92 576 L 48 576" stroke="#1E293B" stroke-width="3.5"/>
+    <path d="M 92 636 L 48 636" stroke="#1E293B" stroke-width="3.5"/>
+
+    <!-- ESP32 Left GND (506,577) -> (468,577) -> (468,768) -->
+    <path d="M 506 577 L 468 577 L 468 768" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 506 577 L 468 577 L 468 768" stroke="#1E293B" stroke-width="3.5"/>
+
+    <!-- ESP32 Right GND (774,577) -> (828,577) -> (828,768) -->
+    <path d="M 774 577 L 828 577 L 828 768" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 774 577 L 828 577 L 828 768" stroke="#1E293B" stroke-width="3.5"/>
+
+    <!-- ESP32 Right 3V3 (774,601) -> (806,601) -> (806,738) -->
+    <path d="M 774 601 L 806 601 L 806 738" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 774 601 L 806 601 L 806 738" stroke="#E11D48" stroke-width="4"/>
+
+    <!-- LDR DO (310,185) -> (438,185) -> (438,385) -> ESP32 D32 (506,385) -->
+    <path d="M 310 185 L 438 185 L 438 385 L 506 385" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 310 185 L 438 185 L 438 385 L 506 385" stroke="#D97706" stroke-width="3.5"/>
+
+    <!-- Active Buzzer + (310,366) -> (418,366) -> (418,433) -> ESP32 D25 (506,433) -->
+    <path d="M 310 366 L 418 366 L 418 433 L 506 433" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 310 366 L 418 366 L 418 433 L 506 433" stroke="#0284C7" stroke-width="3.5"/>
+
+    <!-- Red LED + via Resistor (368,516) -> (406,516) -> (406,457) -> ESP32 D26 (506,457) -->
+    <path d="M 368 516 L 406 516 L 406 457 L 506 457" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 368 516 L 406 516 L 406 457 L 506 457" stroke="#DC2626" stroke-width="3.5"/>
+
+    <!-- Yellow LED + via Resistor (368,576) -> (426,576) -> (426,481) -> ESP32 D27 (506,481) -->
+    <path d="M 368 576 L 426 576 L 426 481 L 506 481" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 368 576 L 426 576 L 426 481 L 506 481" stroke="#CA8A04" stroke-width="3.5"/>
+
+    <!-- Green LED + via Resistor (368,636) -> (446,636) -> (446,505) -> ESP32 D14 (506,505) -->
+    <path d="M 368 636 L 446 636 L 446 505 L 506 505" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 368 636 L 446 636 L 446 505 L 506 505" stroke="#059669" stroke-width="3.5"/>
+
+    <!-- RFID MOSI (978,307) -> (850,307) -> (850,265) -> ESP32 D23 (774,265) -->
+    <path d="M 978 307 L 850 307 L 850 265 L 774 265" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 978 307 L 850 307 L 850 265 L 774 265" stroke="#7C3AED" stroke-width="3.5"/>
+
+    <!-- RFID RST (978,451) -> (868,451) -> (868,289) -> ESP32 D22 (774,289) -->
+    <path d="M 978 451 L 868 451 L 868 289 L 774 289" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 978 451 L 868 451 L 868 289 L 774 289" stroke="#DB2777" stroke-width="3.5"/>
+
+    <!-- RFID MISO (978,343) -> (886,343) -> (886,385) -> ESP32 D19 (774,385) -->
+    <path d="M 978 343 L 886 343 L 886 385 L 774 385" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 978 343 L 886 343 L 886 385 L 774 385" stroke="#0D9488" stroke-width="3.5"/>
+
+    <!-- RFID SCK (978,271) -> (904,271) -> (904,409) -> ESP32 D18 (774,409) -->
+    <path d="M 978 271 L 904 271 L 904 409 L 774 409" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 978 271 L 904 271 L 904 409 L 774 409" stroke="#2563EB" stroke-width="3.5"/>
+
+    <!-- RFID SDA/SS (978,235) -> (922,235) -> (922,433) -> ESP32 D5 (774,433) -->
+    <path d="M 978 235 L 922 235 L 922 433 L 774 433" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 978 235 L 922 235 L 922 433 L 774 433" stroke="#EA580C" stroke-width="3.5"/>
+
+    <!-- RFID GND (978,415) -> (942,415) -> (942,768) -->
+    <path d="M 978 415 L 942 415 L 942 768" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 978 415 L 942 415 L 942 768" stroke="#1E293B" stroke-width="3.5"/>
+
+    <!-- RFID 3.3V (978,487) -> (924,487) -> (924,738) -->
+    <path d="M 978 487 L 924 487 L 924 738" stroke="#F8FAFC" stroke-width="7"/>
+    <path d="M 978 487 L 924 487 L 924 738" stroke="#E11D48" stroke-width="3.5"/>
+  </g>
+
+  <!-- Rail Junction Dots -->
+  <g>
+    <circle cx="32" cy="738" r="5.5" fill="#E11D48"/>
+    <circle cx="806" cy="738" r="5.5" fill="#E11D48"/>
+    <circle cx="924" cy="738" r="5.5" fill="#E11D48"/>
+
+    <circle cx="48" cy="768" r="5.5" fill="#1E293B"/>
+    <circle cx="48" cy="398" r="4.5" fill="#1E293B"/>
+    <circle cx="48" cy="516" r="4.5" fill="#1E293B"/>
+    <circle cx="48" cy="576" r="4.5" fill="#1E293B"/>
+    <circle cx="48" cy="636" r="4.5" fill="#1E293B"/>
+    <circle cx="468" cy="768" r="5.5" fill="#1E293B"/>
+    <circle cx="828" cy="768" r="5.5" fill="#1E293B"/>
+    <circle cx="942" cy="768" r="5.5" fill="#1E293B"/>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- CENTER MODULE: ESP32 DEVKIT V1 (30-PIN)                                 -->
+  <!-- ======================================================================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="490" y="112" width="300" height="534" rx="14" fill="#111827" stroke="#334155" stroke-width="2.5"/>
+  </g>
+  <!-- Metal Shield ESP-WROOM-32 -->
+  <rect x="546" y="132" width="188" height="104" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+  <rect x="556" y="116" width="168" height="18" rx="3" fill="#1E293B" stroke="#475569" stroke-width="1"/>
+  <path d="M 572 125 L 584 125 L 584 120 L 598 120 L 598 129 L 612 129 L 612 120 L 628 120 L 628 128 L 700 128" fill="none" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="640" y="178" text-anchor="middle" fill="#1E293B" font-family="Consolas, monospace" font-size="14" font-weight="700">ESP-WROOM-32</text>
+  <text x="640" y="198" text-anchor="middle" fill="#334155" font-size="11" font-weight="600">Wi-Fi SoftAP + Web Vault</text>
+  <text x="640" y="216" text-anchor="middle" fill="#1D4ED8" font-family="Consolas, monospace" font-size="11" font-weight="700">192.168.4.1</text>
+
+  <!-- USB Port & Buttons at Bottom of ESP32 -->
+  <rect x="606" y="624" width="68" height="28" rx="4" fill="#94A3B8" stroke="#475569" stroke-width="2"/>
+  <text x="640" y="642" text-anchor="middle" fill="#0F172A" font-family="Consolas, monospace" font-size="10" font-weight="700">USB</text>
+  <rect x="545" y="620" width="32" height="18" rx="3" fill="#334155"/>
+  <text x="561" y="632" text-anchor="middle" fill="#CBD5E1" font-family="Consolas, monospace" font-size="8">EN</text>
+  <rect x="703" y="620" width="32" height="18" rx="3" fill="#334155"/>
+  <text x="719" y="632" text-anchor="middle" fill="#CBD5E1" font-family="Consolas, monospace" font-size="8">BOOT</text>
+
+  <!-- Center Board Label (placed in open area y=535..552) -->
+  <text x="640" y="536" text-anchor="middle" fill="#94A3B8" font-family="Consolas, monospace" font-size="11" font-weight="700">ESP32 DEVKIT V1</text>
+  <text x="640" y="551" text-anchor="middle" fill="#64748B" font-size="9.5">(Follow GPIO numbers)</text>
+
+  <!-- ESP32 Left Pins (x=506, y=265 + i*24) -->
+  <g font-family="Consolas, monospace" font-size="11" font-weight="700">
+    <!-- Inactive pins -->
+    <circle cx="506" cy="265" r="5" fill="#475569"/><text x="520" y="269" fill="#64748B">EN</text>
+    <circle cx="506" cy="289" r="5" fill="#475569"/><text x="520" y="293" fill="#64748B">VP (36)</text>
+    <circle cx="506" cy="313" r="5" fill="#475569"/><text x="520" y="317" fill="#64748B">VN (39)</text>
+    <circle cx="506" cy="337" r="5" fill="#475569"/><text x="520" y="341" fill="#64748B">D34</text>
+    <circle cx="506" cy="361" r="5" fill="#475569"/><text x="520" y="365" fill="#64748B">D35</text>
+    <!-- Active D32 -->
+    <rect x="516" y="375" width="76" height="19" rx="4" fill="#D97706"/>
+    <circle cx="506" cy="385" r="6.5" fill="#FBBF24" stroke="#FFF" stroke-width="1.5"/>
+    <text x="522" y="389" fill="#FFFFFF">D32 (LDR)</text>
+    <!-- Inactive D33 -->
+    <circle cx="506" cy="409" r="5" fill="#475569"/><text x="520" y="413" fill="#64748B">D33</text>
+    <!-- Active D25 -->
+    <rect x="516" y="423" width="76" height="19" rx="4" fill="#0284C7"/>
+    <circle cx="506" cy="433" r="6.5" fill="#38BDF8" stroke="#FFF" stroke-width="1.5"/>
+    <text x="522" y="437" fill="#FFFFFF">D25 (BUZ)</text>
+    <!-- Active D26 -->
+    <rect x="516" y="447" width="76" height="19" rx="4" fill="#DC2626"/>
+    <circle cx="506" cy="457" r="6.5" fill="#F87171" stroke="#FFF" stroke-width="1.5"/>
+    <text x="522" y="461" fill="#FFFFFF">D26 (RED)</text>
+    <!-- Active D27 -->
+    <rect x="516" y="471" width="76" height="19" rx="4" fill="#CA8A04"/>
+    <circle cx="506" cy="481" r="6.5" fill="#FACC15" stroke="#FFF" stroke-width="1.5"/>
+    <text x="522" y="485" fill="#FFFFFF">D27 (YEL)</text>
+    <!-- Active D14 -->
+    <rect x="516" y="495" width="76" height="19" rx="4" fill="#059669"/>
+    <circle cx="506" cy="505" r="6.5" fill="#34D399" stroke="#FFF" stroke-width="1.5"/>
+    <text x="522" y="509" fill="#FFFFFF">D14 (GRN)</text>
+    <!-- Inactive D12, D13 -->
+    <circle cx="506" cy="529" r="5" fill="#475569"/><text x="520" y="533" fill="#64748B">D12</text>
+    <circle cx="506" cy="553" r="5" fill="#475569"/><text x="520" y="557" fill="#64748B">D13</text>
+    <!-- Active GND -->
+    <rect x="516" y="567" width="54" height="19" rx="4" fill="#334155"/>
+    <circle cx="506" cy="577" r="6.5" fill="#94A3B8" stroke="#FFF" stroke-width="1.5"/>
+    <text x="522" y="581" fill="#FFFFFF">GND</text>
+    <!-- VIN Warning -->
+    <circle cx="506" cy="601" r="5" fill="#7F1D1D"/><text x="520" y="605" fill="#EF4444">VIN (5V X)</text>
+  </g>
+
+  <!-- ESP32 Right Pins (x=774, y=265 + i*24) -->
+  <g font-family="Consolas, monospace" font-size="11" font-weight="700" text-anchor="end">
+    <!-- Active D23 -->
+    <rect x="684" y="255" width="80" height="19" rx="4" fill="#7C3AED"/>
+    <circle cx="774" cy="265" r="6.5" fill="#C4B5FD" stroke="#FFF" stroke-width="1.5"/>
+    <text x="758" y="269" fill="#FFFFFF">D23 (MOSI)</text>
+    <!-- Active D22 -->
+    <rect x="684" y="279" width="80" height="19" rx="4" fill="#DB2777"/>
+    <circle cx="774" cy="289" r="6.5" fill="#F9A8D4" stroke="#FFF" stroke-width="1.5"/>
+    <text x="758" y="293" fill="#FFFFFF">D22 (RST)</text>
+    <!-- Inactive TX0, RX0, D21 -->
+    <circle cx="774" cy="313" r="5" fill="#475569"/><text x="760" y="317" fill="#64748B">TX0</text>
+    <circle cx="774" cy="337" r="5" fill="#475569"/><text x="760" y="341" fill="#64748B">RX0</text>
+    <circle cx="774" cy="361" r="5" fill="#475569"/><text x="760" y="365" fill="#64748B">D21</text>
+    <!-- Active D19 -->
+    <rect x="684" y="375" width="80" height="19" rx="4" fill="#0D9488"/>
+    <circle cx="774" cy="385" r="6.5" fill="#5EEAD4" stroke="#FFF" stroke-width="1.5"/>
+    <text x="758" y="389" fill="#FFFFFF">D19 (MISO)</text>
+    <!-- Active D18 -->
+    <rect x="684" y="399" width="80" height="19" rx="4" fill="#2563EB"/>
+    <circle cx="774" cy="409" r="6.5" fill="#93C5FD" stroke="#FFF" stroke-width="1.5"/>
+    <text x="758" y="413" fill="#FFFFFF">D18 (SCK)</text>
+    <!-- Active D5 -->
+    <rect x="684" y="423" width="80" height="19" rx="4" fill="#EA580C"/>
+    <circle cx="774" cy="433" r="6.5" fill="#FDBA74" stroke="#FFF" stroke-width="1.5"/>
+    <text x="758" y="437" fill="#FFFFFF">D5 (SDA)</text>
+    <!-- Inactive TX2..D15 -->
+    <circle cx="774" cy="457" r="5" fill="#475569"/><text x="760" y="461" fill="#64748B">TX2</text>
+    <circle cx="774" cy="481" r="5" fill="#475569"/><text x="760" y="485" fill="#64748B">RX2</text>
+    <circle cx="774" cy="505" r="5" fill="#475569"/><text x="760" y="509" fill="#64748B">D4</text>
+    <circle cx="774" cy="529" r="5" fill="#475569"/><text x="760" y="533" fill="#64748B">D2</text>
+    <circle cx="774" cy="553" r="5" fill="#475569"/><text x="760" y="557" fill="#64748B">D15</text>
+    <!-- Active GND -->
+    <rect x="710" y="567" width="54" height="19" rx="4" fill="#334155"/>
+    <circle cx="774" cy="577" r="6.5" fill="#94A3B8" stroke="#FFF" stroke-width="1.5"/>
+    <text x="758" y="581" fill="#FFFFFF">GND</text>
+    <!-- Active 3V3 -->
+    <rect x="694" y="591" width="70" height="19" rx="4" fill="#E11D48"/>
+    <circle cx="774" cy="601" r="6.5" fill="#FDA4AF" stroke="#FFF" stroke-width="1.5"/>
+    <text x="758" y="605" fill="#FFFFFF">3V3 (+)</text>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- TOP-LEFT MODULE: 3-PIN LDR SENSOR (LM393)                               -->
+  <!-- ======================================================================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="74" y="116" width="248" height="156" rx="12" fill="#1E3A8A" stroke="#3B82F6" stroke-width="2"/>
+  </g>
+  <text x="92" y="140" fill="#93C5FD" font-family="Consolas, monospace" font-size="11" font-weight="700">LI-FI OPTICAL SENSOR</text>
+  <text x="92" y="158" fill="#FFFFFF" font-size="15" font-weight="700">3-Pin LDR Module (LM393)</text>
+
+  <!-- Photoresistor Capsule & Blue Trimmer Potentiometer -->
+  <ellipse cx="184" cy="224" rx="19" ry="13" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/>
+  <path d="M 173 224 Q 179 217, 184 224 T 195 224" fill="none" stroke="#B45309" stroke-width="2"/>
+  <text x="184" y="253" text-anchor="middle" fill="#DBEAFE" font-size="10">LDR Sensor</text>
+
+  <rect x="242" y="207" width="32" height="32" rx="4" fill="#2563EB" stroke="#93C5FD" stroke-width="1.5"/>
+  <circle cx="258" cy="223" r="8" fill="#E2E8F0"/>
+  <path d="M 253 223 L 263 223 M 258 218 L 258 228" stroke="#475569" stroke-width="2"/>
+  <text x="258" y="253" text-anchor="middle" fill="#FDE047" font-size="10" font-weight="700">Calibrate</text>
+
+  <!-- LDR Pins -->
+  <circle cx="84" cy="210" r="6" fill="#E11D48" stroke="#FFF" stroke-width="1.5"/>
+  <text x="98" y="214" fill="#FFFFFF" font-family="Consolas, monospace" font-size="11" font-weight="700">VCC (3.3V)</text>
+
+  <circle cx="84" cy="242" r="6" fill="#0F172A" stroke="#FFF" stroke-width="1.5"/>
+  <text x="98" y="246" fill="#FFFFFF" font-family="Consolas, monospace" font-size="11" font-weight="700">GND</text>
+
+  <circle cx="310" cy="185" r="6.5" fill="#FBBF24" stroke="#FFF" stroke-width="1.5"/>
+  <text x="298" y="189" text-anchor="end" fill="#FDE047" font-family="Consolas, monospace" font-size="12" font-weight="700">DO -&gt; D32</text>
+
+  <!-- ======================================================================= -->
+  <!-- MIDDLE-LEFT MODULE: ACTIVE BUZZER                                       -->
+  <!-- ======================================================================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="74" y="298" width="248" height="128" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  </g>
+  <text x="92" y="320" fill="#0284C7" font-family="Consolas, monospace" font-size="11" font-weight="700">AUDIO &amp; ALARM OUTPUT</text>
+  <text x="92" y="338" fill="#0F172A" font-size="15" font-weight="700">Active Buzzer</text>
+
+  <!-- Buzzer Cylinder Icon -->
+  <circle cx="164" cy="376" r="20" fill="#1E293B" stroke="#475569" stroke-width="2"/>
+  <circle cx="164" cy="376" r="5.5" fill="#64748B"/>
+  <text x="176" y="366" fill="#38BDF8" font-family="Consolas, monospace" font-size="11" font-weight="700">+</text>
+
+  <circle cx="310" cy="366" r="6.5" fill="#0284C7" stroke="#FFF" stroke-width="1.5"/>
+  <text x="298" y="370" text-anchor="end" fill="#0369A1" font-family="Consolas, monospace" font-size="11" font-weight="700">(+ / S) -&gt; D25</text>
+
+  <circle cx="84" cy="398" r="6" fill="#1E293B" stroke="#FFF" stroke-width="1.5"/>
+  <text x="98" y="402" fill="#334155" font-family="Consolas, monospace" font-size="11" font-weight="700">(-) GND</text>
+  <text x="92" y="418" fill="#64748B" font-size="10">*For 3-pin module: middle pin to +3.3V</text>
+
+  <!-- ======================================================================= -->
+  <!-- BOTTOM-LEFT MODULE: 3 STATUS LEDS + 3 RESISTORS (220-330 OHM)           -->
+  <!-- ======================================================================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="74" y="446" width="306" height="226" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  </g>
+  <text x="92" y="468" fill="#475569" font-family="Consolas, monospace" font-size="10.5" font-weight="700">STATUS INDICATORS (RESISTORS REQUIRED)</text>
+  <text x="92" y="485" fill="#0F172A" font-size="11.5" font-weight="700">Short (-) to GND | Long (+) to Resistor</text>
+
+  <!-- Row 1: Red LED -->
+  <circle cx="92" cy="516" r="5.5" fill="#1E293B"/>
+  <text x="104" y="520" fill="#475569" font-family="Consolas, monospace" font-size="10">(-)</text>
+  <circle cx="152" cy="516" r="14" fill="#EF4444" stroke="#B91C1C" stroke-width="2"/>
+  <text x="152" y="520" text-anchor="middle" fill="#FFF" font-size="9" font-weight="700">RED</text>
+  <line x1="166" y1="516" x2="205" y2="516" stroke="#DC2626" stroke-width="2.5"/>
+  <rect x="205" y="507" width="58" height="18" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+  <text x="234" y="520" text-anchor="middle" fill="#78350F" font-family="Consolas, monospace" font-size="10" font-weight="700">220Ω</text>
+  <line x1="263" y1="516" x2="368" y2="516" stroke="#DC2626" stroke-width="2.5"/>
+  <circle cx="368" cy="516" r="6" fill="#DC2626" stroke="#FFF" stroke-width="1.5"/>
+  <text x="356" y="509" text-anchor="end" fill="#B91C1C" font-family="Consolas, monospace" font-size="11" font-weight="700">(+) -&gt; D26</text>
+
+  <!-- Row 2: Yellow LED -->
+  <circle cx="92" cy="576" r="5.5" fill="#1E293B"/>
+  <text x="104" y="580" fill="#475569" font-family="Consolas, monospace" font-size="10">(-)</text>
+  <circle cx="152" cy="576" r="14" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+  <text x="152" y="580" text-anchor="middle" fill="#FFF" font-size="9" font-weight="700">YEL</text>
+  <line x1="166" y1="576" x2="205" y2="576" stroke="#CA8A04" stroke-width="2.5"/>
+  <rect x="205" y="567" width="58" height="18" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+  <text x="234" y="580" text-anchor="middle" fill="#78350F" font-family="Consolas, monospace" font-size="10" font-weight="700">220Ω</text>
+  <line x1="263" y1="576" x2="368" y2="576" stroke="#CA8A04" stroke-width="2.5"/>
+  <circle cx="368" cy="576" r="6" fill="#CA8A04" stroke="#FFF" stroke-width="1.5"/>
+  <text x="356" y="569" text-anchor="end" fill="#A16207" font-family="Consolas, monospace" font-size="11" font-weight="700">(+) -&gt; D27</text>
+
+  <!-- Row 3: Green LED -->
+  <circle cx="92" cy="636" r="5.5" fill="#1E293B"/>
+  <text x="104" y="640" fill="#475569" font-family="Consolas, monospace" font-size="10">(-)</text>
+  <circle cx="152" cy="636" r="14" fill="#10B981" stroke="#047857" stroke-width="2"/>
+  <text x="152" y="640" text-anchor="middle" fill="#FFF" font-size="9" font-weight="700">GRN</text>
+  <line x1="166" y1="636" x2="205" y2="636" stroke="#059669" stroke-width="2.5"/>
+  <rect x="205" y="627" width="58" height="18" rx="4" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+  <text x="234" y="640" text-anchor="middle" fill="#78350F" font-family="Consolas, monospace" font-size="10" font-weight="700">220Ω</text>
+  <line x1="263" y1="636" x2="368" y2="636" stroke="#059669" stroke-width="2.5"/>
+  <circle cx="368" cy="636" r="6" fill="#059669" stroke="#FFF" stroke-width="1.5"/>
+  <text x="356" y="629" text-anchor="end" fill="#047857" font-family="Consolas, monospace" font-size="11" font-weight="700">(+) -&gt; D14</text>
+
+  <!-- ======================================================================= -->
+  <!-- RIGHT MODULE: RFID RC522 (8-PIN SPI)                                    -->
+  <!-- ======================================================================= -->
+  <g filter="url(#cardShadow)">
+    <rect x="964" y="156" width="268" height="378" rx="14" fill="#1E40AF" stroke="#3B82F6" stroke-width="2.5"/>
+  </g>
+  <text x="984" y="182" fill="#93C5FD" font-family="Consolas, monospace" font-size="11" font-weight="700">PHYSICAL CARD READER</text>
+  <text x="984" y="203" fill="#FFFFFF" font-size="17" font-weight="700">RFID RC522 Module</text>
+
+  <!-- Antenna Coil Graphic on Right Half of RC522 -->
+  <rect x="1114" y="232" width="98" height="258" rx="10" fill="none" stroke="#93C5FD" stroke-width="2" stroke-opacity="0.55"/>
+  <rect x="1124" y="242" width="78" height="238" rx="8" fill="none" stroke="#93C5FD" stroke-width="1.6" stroke-opacity="0.45"/>
+  <rect x="1134" y="252" width="58" height="218" rx="6" fill="none" stroke="#93C5FD" stroke-width="1.2" stroke-opacity="0.35"/>
+  <text x="1163" y="360" text-anchor="middle" fill="#DBEAFE" font-family="Consolas, monospace" font-size="11" font-weight="700">TAP</text>
+  <text x="1163" y="376" text-anchor="middle" fill="#DBEAFE" font-family="Consolas, monospace" font-size="11" font-weight="700">CARD</text>
+
+  <!-- 8 Header Pins on Left Edge of RC522 (x=978) -->
+  <g font-family="Consolas, monospace" font-size="12" font-weight="700">
+    <circle cx="978" cy="235" r="6.5" fill="#EA580C" stroke="#FFF" stroke-width="1.5"/>
+    <text x="992" y="239" fill="#FFFFFF">SDA -&gt; D5</text>
+
+    <circle cx="978" cy="271" r="6.5" fill="#2563EB" stroke="#FFF" stroke-width="1.5"/>
+    <text x="992" y="275" fill="#FFFFFF">SCK -&gt; D18</text>
+
+    <circle cx="978" cy="307" r="6.5" fill="#7C3AED" stroke="#FFF" stroke-width="1.5"/>
+    <text x="992" y="311" fill="#FFFFFF">MOSI -&gt; D23</text>
+
+    <circle cx="978" cy="343" r="6.5" fill="#0D9488" stroke="#FFF" stroke-width="1.5"/>
+    <text x="992" y="347" fill="#FFFFFF">MISO -&gt; D19</text>
+
+    <circle cx="978" cy="379" r="5" fill="#475569" stroke="#94A3B8" stroke-width="1"/>
+    <text x="992" y="383" fill="#93C5FD" font-size="11">IRQ (Unused)</text>
+
+    <circle cx="978" cy="415" r="6.5" fill="#0F172A" stroke="#FFF" stroke-width="1.5"/>
+    <text x="992" y="419" fill="#FFFFFF">GND -&gt; GND</text>
+
+    <circle cx="978" cy="451" r="6.5" fill="#DB2777" stroke="#FFF" stroke-width="1.5"/>
+    <text x="992" y="455" fill="#FFFFFF">RST -&gt; D22</text>
+
+    <circle cx="978" cy="487" r="6.5" fill="#E11D48" stroke="#FFF" stroke-width="1.5"/>
+    <text x="992" y="491" fill="#FECDD3">3.3V -&gt; 3V3</text>
+  </g>
+
+  <!-- ======================================================================= -->
+  <!-- BOTTOM LEGEND BAR                                                       -->
+  <!-- ======================================================================= -->
+  <rect x="20" y="806" width="1240" height="54" rx="8" fill="#0F172A"/>
+  <text x="42" y="838" fill="#E2E8F0" font-size="12" font-weight="700">Safe Assembly Order:</text>
+  <text x="188" y="838" fill="#93C5FD" font-family="Consolas, monospace" font-size="12">(1) Wire +3.3V &amp; GND Rails from ESP32  -&gt;  (2) Wire RFID RC522 (Right)  -&gt;  (3) Wire LDR, Buzzer &amp; 3 LEDs (Left)  -&gt;  (4) Plug in USB</text>
+</svg>

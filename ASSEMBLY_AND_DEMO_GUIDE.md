@@ -13,7 +13,7 @@
 
 ## 2. Wiring Schematic & Pinout Table
 
-![TriVault ESP32 Hardware Wiring Schematic](./skema_rangkaian.svg)
+![TriVault ESP32 Hardware Wiring Schematic](./wiring_schematic.svg)
 
 > **Voltage Caution:** Connect RFID RC522 (3.3V) and LDR (VCC) strictly to the ESP32 3V3 rail. Never connect either module to 5V or VIN.
 

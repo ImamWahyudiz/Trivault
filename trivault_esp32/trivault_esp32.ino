@@ -12,7 +12,7 @@
  * At-Rest : Per-Card ECIES Sealed Box (X25519(e_priv, PK_card) + K_nvs_pepper
  *           + HMAC-SHA256 Tag) -> Zero Plaintext & Zero Cross-Card Access!
  * ----------------------------------------------------------------------------
- * Pinout ESP32 DevKit V1 (TETAP SAMA dengan skema_rangkaian.svg):
+ * ESP32 DevKit V1 Pinout (matches wiring_schematic.svg):
  *   RFID RC522   : 3.3V->3V3 (JANGAN 5V!), GND->GND, SDA->5, SCK->18,
  *                  MOSI->23, MISO->19, RST->22
  *   LDR 3-Pin    : VCC->3V3, GND->GND, DO->32
