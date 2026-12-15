@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TriVault — Post-Compromise Contained Tri-Band Zero-Trust Data Vault</title>
+<style>
+:root {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --subtle: #F1F5F9;
+  --ink: #0F172A;
+  --muted: #475569;
+  --line: #CBD5E1;
+  --line-soft: #E2E8F0;
+  --navy: #0F2744;
+  --accent: #1E3A5F;
+  --teal: #0F766E;
+  --danger-bg: #FEF2F2;
+  --danger-line: #FECACA;
+  --danger-ink: #7F1D1D;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --sans: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--ink); line-height: 1.6; }
+
+/* Unified Sticky Top Navigation */
+.site-nav {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line-soft);
+}
+.nav-inner {
+  max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 7px; background: var(--navy); color: #FFF;
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.brand-name { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.brand-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); display: block; line-height: 1.2; }
+
+.nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nav-link {
+  text-decoration: none; font-size: 12.5px; font-weight: 600;
+  padding: 6px 11px; border-radius: 6px; border: 1px solid transparent;
+  color: var(--muted); transition: all 0.15s;
+}
+.nav-link:hover { color: var(--ink); background: var(--subtle); }
+.nav-link.active { color: #FFFFFF; background: var(--navy); border-color: var(--navy); }
+
+.container { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+
+/* Hero */
+.hero {
+  background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px;
+  padding: 32px 30px; margin-bottom: 24px;
+}
+.eyebrow {
+  font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+  color: var(--teal); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 8px;
+}
+.hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; margin-bottom: 12px; max-width: 820px; }
+.hero p { font-size: 14.5px; color: var(--muted); max-width: 820px; margin-bottom: 22px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  text-decoration: none; font-size: 13px; font-weight: 600;
+  padding: 9px 15px; border-radius: 7px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); transition: all 0.15s;
+}
+.btn:hover { border-color: var(--navy); color: var(--navy); }
+.btn-primary { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+.btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+
+/* Interactive Modules Grid */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 28px; }
+@media (max-width: 960px) { .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line-soft); border-radius: 10px;
+  padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.card-tag {
+  font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--accent);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px;
+}
+.card h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 6px; }
+.card p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+.card-link {
+  font-size: 12.5px; font-weight: 600; color: var(--navy); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.card-link:hover { text-decoration: underline; }
+
+/* Section Blocks */
+.section {
+  background: var(--surface); border: 1px solid var(--line-soft); border-radius: 12px;
+  padding: 24px 26px; margin-bottom: 24px;
+}
+.section-head {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line-soft);
+}
+.section-head h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.015em; }
+.section-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.figure-box {
+  border: 1px solid var(--line-soft); border-radius: 8px; overflow: hidden;
+  background: #FFFFFF; padding: 8px;
+}
+.figure-box img { width: 100%; height: auto; display: block; }
+.caution {
+  background: var(--danger-bg); border: 1px solid var(--danger-line); color: var(--danger-ink);
+  border-radius: 7px; padding: 10px 14px; font-size: 12.5px; margin-bottom: 14px;
+}
+
+/* Tables & Code */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+th { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; background: var(--bg); }
+tr:last-child td { border-bottom: none; }
+pre {
+  background: #0F172A; color: #E2E8F0; border-radius: 8px; padding: 14px 16px;
+  font-family: var(--mono); font-size: 12.5px; overflow-x: auto; line-height: 1.6;
+}
+.meta-list { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--muted); }
+.meta-list code { font-family: var(--mono); font-size: 12px; background: var(--subtle); padding: 2px 6px; border-radius: 4px; color: var(--ink); }
+
+footer {
+  text-align: center; font-size: 12px; color: var(--muted); padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+</style>
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="nav-inner">
+    <a class="brand" href="./index.html">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <span class="brand-name">TriVault</span>
+        <span class="brand-sub">ESP32 Tri-Band Zero-Trust Vault</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a class="nav-link active" href="./index.html">Overview</a>
+      <a class="nav-link" href="./simulator/index.html">Simulator</a>
+      <a class="nav-link" href="./housing_3d.html">3D Housing</a>
+      <a class="nav-link" href="./wiring_explorer.html">2D Wiring</a>
+      <a class="nav-link" href="./architecture_diagram.svg" target="_blank">Architecture SVG</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow">Air-Gapped Physical-Layer Security · ESP32 DevKit V1</div>
+    <h1>TriVault: Post-Compromise Contained Tri-Band Data Vault</h1>
+    <p>
+      An offline local data vault running on a single ESP32 microcontroller with zero internet, cloud, or CA dependencies.
+      Access requires four independent factors across three physical electromagnetic bands: 13.56 MHz RFID, per-card PIN challenge-response, 2.4 GHz Wi-Fi X25519 Commit-Before-Reveal, and visible-light optical Li-Fi verification.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="./simulator/index.html">Launch Protocol Simulator</a>
+      <a class="btn" href="./housing_3d.html">Explore 3D Hardware Housing</a>
+      <a class="btn" href="./wiring_explorer.html">Open 17-Wire Checklist</a>
+      <a class="btn" href="./proverif/trivault_protocol.pv" target="_blank">View ProVerif Model</a>
+    </div>
+  </section>
+
+  <section class="grid-3">
+    <div class="card">
+      <div>
+        <div class="card-tag">Interactive Demo</div>
+        <h3>Tri-Band Protocol Simulator</h3>
+        <p>Run the full RFID tap, PIN proof, X25519 Commit-Before-Reveal handshake, optical Li-Fi flash, and live Wi-Fi packet sniffer directly in the browser.</p>
+      </div>
+      <a class="card-link" href="./simulator/index.html">Open Simulator &rarr;</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="card-tag">Three.js CAD Viewer</div>
+        <h3>3D Enclosure &amp; Pin-Accurate Wiring</h3>
+        <p>Inspect the 110 &times; 75 &times; 42 mm 2-part PLA enclosure, 30-pin ESP32 header, RC522, LM393 LDR optical baffle, and all 17 color-coded wires in exploded view.</p>
+      </div>
+      <a class="card-link" href="./housing_3d.html">Open 3D Model &rarr;</a>
+    </div>
+
+    <div class="card">
+      <div>
+        <div class="card-tag">Hardware Assembly</div>
+        <h3>2D Wiring Explorer &amp; Checklist</h3>
+        <p>Step through the 17 breadboard and GPIO connections with persistent checkmarks and pin-to-pin voltage safety notes for ESP32 DevKit V1.</p>
+      </div>
+      <a class="card-link" href="./wiring_explorer.html">Open Wiring Explorer &rarr;</a>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>System Architecture</h2>
+      <div class="section-actions">
+        <a class="btn btn-sm" href="./architecture_diagram.svg" target="_blank">Open Raw SVG</a>
+      </div>
+    </div>
+    <div class="figure-box">
+      <img src="./architecture_diagram.svg" alt="TriVault Four-Factor Tri-Band Architecture Diagram">
+    </div>
+  </section>
+
+  <section class="grid-4">
+    <div class="card">
+      <div>
+        <div class="card-tag">Band 1 · 13.56 MHz</div>
+        <h3>RFID Sector 1 Vault</h3>
+        <p>Dual-slot rolling key (Block 4), per-card X25519 private key (Blocks 5–6), UID-diversified Sector 1 keys (Block 7), and 3-strike clone quarantine.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div>
+        <div class="card-tag">Factor 2 · Knowledge</div>
+        <h3>Per-Card PIN Proof</h3>
+        <p>Salted SHA-256 verifier bound to single-use tap nonce and X25519 commitment. One wrong attempt aborts the session; identity stays hidden until unlock.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div>
+        <div class="card-tag">Band 2 · 2.4 GHz</div>
+        <h3>X25519 CBR &amp; Portals</h3>
+        <p>Constant-time RFC 7748 X25519 with 3-move Commit-Before-Reveal, SHA-256-CTR transport encryption, and isolated User (/), Admin (/admin), and Tracker (/tracker) routes.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div>
+        <div class="card-tag">Band 3 · Visible Light</div>
+        <h3>Optical Li-Fi SAS</h3>
+        <p>8-bit PWM optical SAS with a 170 ms PHY guard band (SYNC 920 ms, Bit 0 160 ms, Bit 1 560 ms) and side-channel muting during transmission.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Hardware Wiring Schematic</h2>
+      <div class="section-actions">
+        <a class="btn btn-sm" href="./wiring_explorer.html">17-Wire Checklist</a>
+        <a class="btn btn-sm" href="./housing_3d.html">View in 3D</a>
+        <a class="btn btn-sm" href="./wiring_schematic.svg" target="_blank">Open Raw SVG</a>
+      </div>
+    </div>
+    <div class="caution">
+      <strong>Voltage Caution:</strong> Connect RFID RC522 (3.3V) and the 3-pin LDR module (VCC) strictly to the ESP32 <strong>3V3</strong> rail. Never connect either module to 5V or VIN.
+    </div>
+    <div class="figure-box">
+      <img src="./wiring_schematic.svg" alt="TriVault ESP32 Hardware Wiring Schematic">
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Status LED &amp; Acoustic Indicators</h2>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Device State</th>
+          <th>Status LEDs</th>
+          <th>Active Buzzer (GPIO 25)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Idle</td><td>All LEDs off</td><td>Silent (two short beeps on boot)</td></tr>
+        <tr><td>Card Provisioning</td><td>Yellow blinking (45 s window)</td><td>Single tick when started</td></tr>
+        <tr><td>Active Session (PIN / X25519 / Li-Fi)</td><td>Yellow steady (side-channel muted)</td><td>Two short beeps on valid tap; silent during PIN &amp; Li-Fi</td></tr>
+        <tr><td>Access Granted / Provisioned</td><td>Green solid (5 s unlock / 3 s provision)</td><td>Three-note success melody</td></tr>
+        <tr><td>Failure / Threat / Timeout</td><td>Red blinking (3.5 s)</td><td>Four-beep warning alarm</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Quick Build &amp; Flash (ESP32 DevKit V1)</h2>
+      <div class="section-actions">
+        <a class="btn btn-sm" href="./ASSEMBLY_AND_DEMO_GUIDE.md" target="_blank">Assembly Guide (MD)</a>
+        <a class="btn btn-sm" href="./trivault_esp32/trivault_esp32.ino" target="_blank">Firmware Source</a>
+      </div>
+    </div>
+<pre>arduino-cli core install esp32:esp32
+arduino-cli lib install "MFRC522"
+arduino-cli compile --fqbn esp32:esp32:esp32 .\trivault_esp32
+arduino-cli upload -p COM5 --fqbn esp32:esp32:esp32 .\trivault_esp32</pre>
+    <div class="meta-list">
+      <span>Wi-Fi SoftAP: <code>TriVault-Node01</code></span>
+      <span>User Portal: <code>http://192.168.4.1/</code></span>
+      <span>Admin Console (PIN 1234): <code>http://192.168.4.1/admin</code></span>
+      <span>Traffic Mirror: <code>http://192.168.4.1/tracker</code></span>
+    </div>
+  </section>
+
+  <footer>
+    TriVault — Air-Gapped Tri-Band Zero-Trust Vault · Static Documentation Portal (GitHub Pages Ready)
+  </footer>
+</main>
+</body>
+</html>

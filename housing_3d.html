@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TriVault — 3D Hardware Housing &amp; Wiring Model</title>
+<style>
+:root {
+  --bg: #F4F6F9;
+  --panel: rgba(255, 255, 255, 0.93);
+  --ink: #0F172A;
+  --muted: #475569;
+  --line: #CBD5E1;
+  --accent: #1E3A5F;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --sans: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; font-family: var(--sans); background: var(--bg); color: var(--ink); }
+
+#viewport { position: fixed; inset: 0; }
+
+.topbar {
+  position: fixed; top: 14px; left: 14px; right: 14px; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  pointer-events: none; user-select: none;
+}
+.brand, .nav-group {
+  pointer-events: auto;
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+.brand h1 { font-size: 14.5px; font-weight: 700; letter-spacing: -0.01em; }
+.brand p { font-size: 11.5px; color: var(--muted); font-family: var(--mono); margin-top: 2px; }
+
+.nav-group { display: flex; gap: 6px; padding: 6px; }
+.btn {
+  appearance: none; border: 1px solid var(--line); background: #FFFFFF; color: var(--ink);
+  font-family: var(--sans); font-size: 11.5px; font-weight: 600;
+  padding: 6px 10px; border-radius: 6px; cursor: pointer; text-decoration: none;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+
+.controls {
+  position: fixed; bottom: 16px; left: 14px; z-index: 10;
+  width: 280px; user-select: none;
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+}
+.ctrl-section { margin-bottom: 11px; }
+.ctrl-section:last-child { margin-bottom: 0; }
+.ctrl-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted); margin-bottom: 6px;
+}
+.ctrl-label span.val { font-family: var(--mono); color: var(--ink); }
+input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+.btn-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.btn-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.btn-row-4 .btn, .btn-row-3 .btn { padding: 5px 4px; font-size: 11px; text-align: center; }
+
+.specs {
+  position: fixed; bottom: 16px; right: 14px; z-index: 10;
+  width: 272px; user-select: none;
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  font-size: 11px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
+}
+.specs h2 { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+.wire-legend { list-style: none; }
+.wire-legend li {
+  display: flex; align-items: center; gap: 7px;
+  padding: 2.5px 0; border-bottom: 1px solid #F1F5F9;
+  font-family: var(--mono); font-size: 10.5px;
+}
+.wire-legend li:last-child { border-bottom: none; }
+.swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.18); }
+.w-pin { font-weight: 700; color: var(--ink); min-width: 72px; }
+.w-dst { color: var(--muted); }
+.hint { margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--line); font-size: 10.5px; color: var(--muted); }
+
+/* 3D projected annotations */
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.tag {
+  position: absolute; transform: translate(-50%, -100%);
+  background: rgba(15, 23, 42, 0.86); color: #F8FAFC;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  padding: 3px 7px; border-radius: 4px; white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+  transition: opacity 0.15s;
+}
+.tag::after {
+  content: ''; position: absolute; left: 50%; top: 100%; transform: translateX(-50%);
+  border: 4px solid transparent; border-top-color: rgba(15, 23, 42, 0.86);
+}
+.labels-hidden .tag { opacity: 0; }
+
+@media (max-width: 760px) {
+  .specs { display: none; }
+  .controls { width: calc(100% - 28px); }
+}
+</style>
+</head>
+<body>
+
+<div id="viewport"></div>
+<div id="labels"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <h1>TriVault — 3D Enclosure &amp; Pin-Accurate Wiring Model</h1>
+    <p>110 × 75 × 42 mm · ESP32 DevKit V1 (30-Pin) · RC522 SPI · LM393 LDR · Buzzer · 3 LEDs (17 Wires)</p>
+  </div>
+  <div class="nav-group">
+    <button class="btn active" id="camIso" onclick="setCamera('iso')">Isometric</button>
+    <button class="btn" id="camTop" onclick="setCamera('top')">Top</button>
+    <button class="btn" id="camFront" onclick="setCamera('front')">Front</button>
+    <button class="btn" id="camRear" onclick="setCamera('rear')">Rear (USB)</button>
+    <span style="width:1px;background:var(--line);margin:2px 2px;"></span>
+    <a class="btn" href="./index.html">Overview</a>
+    <a class="btn" href="./wiring_explorer.html">2D Wiring</a>
+    <a class="btn" href="./simulator/index.html">Simulator</a>
+  </div>
+</header>
+
+<aside class="controls">
+  <div class="ctrl-section">
+    <div class="ctrl-label">
+      <span>Exploded View</span>
+      <span class="val" id="explodeVal">0%</span>
+    </div>
+    <input type="range" id="explodeSlider" min="0" max="100" value="0" oninput="setExplode(this.value)">
+  </div>
+
+  <div class="ctrl-section">
+    <div class="ctrl-label"><span>Enclosure Shell</span></div>
+    <div class="btn-row">
+      <button class="btn active" id="shellTranslucent" onclick="setShellMode('translucent')">Translucent</button>
+      <button class="btn" id="shellSolid" onclick="setShellMode('solid')">Solid PLA</button>
+      <button class="btn" id="shellWire" onclick="setShellMode('wire')">Wireframe</button>
+      <button class="btn" id="shellOpen" onclick="setShellMode('open')">Hide Lid</button>
+    </div>
+  </div>
+
+  <div class="ctrl-section">
+    <div class="ctrl-label"><span>LED Status Preview</span></div>
+    <div class="btn-row-4">
+      <button class="btn active" id="ledIdle" onclick="setLedMode('idle')">Idle</button>
+      <button class="btn" id="ledWait" onclick="setLedMode('wait')">Li-Fi</button>
+      <button class="btn" id="ledOk" onclick="setLedMode('ok')">Unlock</button>
+      <button class="btn" id="ledAlarm" onclick="setLedMode('alarm')">Alarm</button>
+    </div>
+  </div>
+
+  <div class="ctrl-section">
+    <div class="btn-row-3">
+      <button class="btn active" id="btnWires" onclick="toggleWires()">Wires: ON</button>
+      <button class="btn active" id="btnLabels" onclick="toggleLabels()">Labels: ON</button>
+      <button class="btn" id="btnSpin" onclick="toggleSpin()">Rotate</button>
+    </div>
+  </div>
+</aside>
+
+<aside class="specs">
+  <h2>Pin-to-Pin Wire Map (Matches Schematic)</h2>
+  <ul class="wire-legend">
+    <li><span class="swatch" style="background:#E11D48"></span><span class="w-pin">3V3 Rail</span><span class="w-dst">ESP32 3V3 → RC522, LDR</span></li>
+    <li><span class="swatch" style="background:#1E293B"></span><span class="w-pin">GND Rail</span><span class="w-dst">ESP32 GND×2 → All Modules</span></li>
+    <li><span class="swatch" style="background:#EA580C"></span><span class="w-pin">D5 (SDA)</span><span class="w-dst">→ RC522 SDA/SS</span></li>
+    <li><span class="swatch" style="background:#2563EB"></span><span class="w-pin">D18 (SCK)</span><span class="w-dst">→ RC522 SCK</span></li>
+    <li><span class="swatch" style="background:#7C3AED"></span><span class="w-pin">D23 (MOSI)</span><span class="w-dst">→ RC522 MOSI</span></li>
+    <li><span class="swatch" style="background:#0D9488"></span><span class="w-pin">D19 (MISO)</span><span class="w-dst">→ RC522 MISO</span></li>
+    <li><span class="swatch" style="background:#DB2777"></span><span class="w-pin">D22 (RST)</span><span class="w-dst">→ RC522 RST (IRQ open)</span></li>
+    <li><span class="swatch" style="background:#D97706"></span><span class="w-pin">D32 (LDR)</span><span class="w-dst">→ LDR LM393 DO</span></li>
+    <li><span class="swatch" style="background:#0284C7"></span><span class="w-pin">D25 (BUZ)</span><span class="w-dst">→ Active Buzzer (+)</span></li>
+    <li><span class="swatch" style="background:#DC2626"></span><span class="w-pin">D26 (RED)</span><span class="w-dst">→ 220Ω → Red LED (+)</span></li>
+    <li><span class="swatch" style="background:#CA8A04"></span><span class="w-pin">D27 (YEL)</span><span class="w-dst">→ 220Ω → Yellow LED (+)</span></li>
+    <li><span class="swatch" style="background:#059669"></span><span class="w-pin">D14 (GRN)</span><span class="w-dst">→ 220Ω → Green LED (+)</span></li>
+  </ul>
+  <div class="hint">Drag to orbit · Scroll to zoom · Right-drag to pan</div>
+</aside>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Scale convention: 1 Three.js unit = 10 mm (1 cm)
+// Enclosure: 11.0 (W, X) x 4.2 (H, Y) x 7.5 (D, Z)
+const W = 11.0, H = 4.2, D = 7.5, WALL = 0.25;
+
+const container = document.getElementById('viewport');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xF4F6F9);
+
+const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.1, 200);
+camera.position.set(14.8, 12.2, 16.2);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+container.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.target.set(0, 2.2, 0);
+controls.minDistance = 6;
+controls.maxDistance = 38;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+// Studio lighting
+scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xCBD5E1, 0.88));
+const dirLight = new THREE.DirectionalLight(0xFFFFFF, 0.82);
+dirLight.position.set(12, 22, 14);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+dirLight.shadow.camera.near = 2;
+dirLight.shadow.camera.far = 50;
+dirLight.shadow.camera.left = -12;
+dirLight.shadow.camera.right = 12;
+dirLight.shadow.camera.top = 12;
+dirLight.shadow.camera.bottom = -12;
+dirLight.shadow.bias = -0.0005;
+scene.add(dirLight);
+
+const fillLight = new THREE.DirectionalLight(0xDBEAFE, 0.35);
+fillLight.position.set(-14, 8, -10);
+scene.add(fillLight);
+
+// Ground grid + soft shadow receiver
+const grid = new THREE.GridHelper(32, 32, 0xCBD5E1, 0xE2E8F0);
+grid.position.y = 0.002;
+scene.add(grid);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 40),
+  new THREE.ShadowMaterial({ opacity: 0.12 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Shared materials
+const matBase = new THREE.MeshStandardMaterial({
+  color: 0x334155, roughness: 0.65, metalness: 0.05,
+  transparent: true, opacity: 0.36
+});
+const matLid = new THREE.MeshStandardMaterial({
+  color: 0xE2E8F0, roughness: 0.45, metalness: 0.04,
+  transparent: true, opacity: 0.34
+});
+const matBaffle = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.7 });
+const matPcbDark = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.55 });
+const matPcbBlue = new THREE.MeshStandardMaterial({ color: 0x1D4ED8, roughness: 0.5 });
+const matMetal = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.28, metalness: 0.78 });
+const matGold = new THREE.MeshStandardMaterial({ color: 0xF59E0B, roughness: 0.3, metalness: 0.8 });
+const matDupont = new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.7 });
+const matBread = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.82 });
+
+function addBox(parent, w, h, d, mat, x, y, z, shadow = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  mesh.position.set(x, y, z);
+  mesh.castShadow = shadow;
+  mesh.receiveShadow = shadow;
+  parent.add(mesh);
+  return mesh;
+}
+
+function addCyl(parent, rt, rb, h, mat, x, y, z, rx = 0, rz = 0) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 20), mat);
+  mesh.position.set(x, y, z);
+  mesh.rotation.set(rx, 0, rz);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+// Pin anchor helper: adds an invisible Object3D at exact pin tip + visible metallic header pin
+function addPin(parent, x, y, z, { color = null, vertical = true, dir = 1, active = false } = {}) {
+  const pinLen = 0.24;
+  if (vertical) {
+    addBox(parent, 0.06, pinLen, 0.06, matGold, x, y + dir * (pinLen / 2), z, false);
+    if (active) {
+      // DuPont female housing collar sitting on the active pin
+      addBox(parent, 0.14, 0.16, 0.14, matDupont, x, y + dir * 0.14, z, false);
+      if (color !== null) {
+        addBox(parent, 0.15, 0.05, 0.15, new THREE.MeshStandardMaterial({ color, roughness: 0.4 }), x, y + dir * 0.22, z, false);
+      }
+    }
+  } else {
+    addBox(parent, pinLen, 0.06, 0.06, matGold, x + dir * (pinLen / 2), y, z, false);
+    if (active) {
+      addBox(parent, 0.16, 0.14, 0.14, matDupont, x + dir * 0.14, y, z, false);
+    }
+  }
+  const anchor = new THREE.Object3D();
+  anchor.position.set(
+    vertical ? x : x + dir * 0.24,
+    vertical ? y + dir * 0.25 : y,
+    z
+  );
+  parent.add(anchor);
+  return anchor;
+}
+
+// =========================================================================
+// ASSEMBLY GROUPS (for smooth vertical Exploded View)
+// =========================================================================
+const root = new THREE.Group();
+scene.add(root);
+
+const grpBase = new THREE.Group();
+const grpBoard = new THREE.Group();
+const grpModules = new THREE.Group();
+const grpLid = new THREE.Group();
+const grpWires = new THREE.Group();
+root.add(grpBase, grpBoard, grpModules, grpLid, grpWires);
+
+// -------------------------------------------------------------------------
+// 1. BOTTOM ENCLOSURE TRAY (y = 0 .. 2.8)
+// -------------------------------------------------------------------------
+const BASE_H = 2.8;
+addBox(grpBase, W, WALL, D, matBase, 0, WALL / 2, 0);
+addBox(grpBase, WALL, BASE_H - WALL, D, matBase, -W / 2 + WALL / 2, WALL + (BASE_H - WALL) / 2, 0);
+addBox(grpBase, WALL, BASE_H - WALL, D, matBase, W / 2 - WALL / 2, WALL + (BASE_H - WALL) / 2, 0);
+addBox(grpBase, W - WALL * 2, BASE_H - WALL, WALL, matBase, 0, WALL + (BASE_H - WALL) / 2, D / 2 - WALL / 2);
+
+// Back wall (Z = -D/2) with USB port cutout aligned to ESP32 at x = -1.6
+const backLeftW = 3.2;
+const backRightW = 5.9;
+addBox(grpBase, backLeftW, BASE_H - WALL, WALL, matBase, -W / 2 + WALL + backLeftW / 2, WALL + (BASE_H - WALL) / 2, -D / 2 + WALL / 2);
+addBox(grpBase, backRightW, BASE_H - WALL, WALL, matBase, W / 2 - WALL - backRightW / 2, WALL + (BASE_H - WALL) / 2, -D / 2 + WALL / 2);
+addBox(grpBase, 1.4, 1.1, WALL, matBase, -1.6, BASE_H - 0.55, -D / 2 + WALL / 2);
+
+// 4 corner M3 screw bosses + brass inserts
+[[-W / 2 + 0.6, -D / 2 + 0.6], [W / 2 - 0.6, -D / 2 + 0.6], [-W / 2 + 0.6, D / 2 - 0.6], [W / 2 - 0.6, D / 2 - 0.6]].forEach(([bx, bz]) => {
+  addCyl(grpBase, 0.28, 0.28, BASE_H - WALL, matBase, bx, WALL + (BASE_H - WALL) / 2, bz);
+  addCyl(grpBase, 0.14, 0.14, 0.12, matGold, bx, BASE_H + 0.02, bz);
+});
+
+// 4 rubber feet
+const matFoot = new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.9 });
+[[-W / 2 + 0.8, -D / 2 + 0.8], [W / 2 - 0.8, -D / 2 + 0.8], [-W / 2 + 0.8, D / 2 - 0.8], [W / 2 - 0.8, D / 2 - 0.8]].forEach(([fx, fz]) => {
+  addCyl(grpBase, 0.35, 0.38, 0.12, matFoot, fx, -0.06, fz);
+});
+
+// -------------------------------------------------------------------------
+// 2. ESP32 DEVKIT V1 (30-PIN) + MINI BREADBOARD (POWER RAILS & 3x 220Ω)
+// -------------------------------------------------------------------------
+const espGroup = new THREE.Group();
+// USB at -Z (rear cutout), Antenna at +Z (front)
+espGroup.position.set(-1.6, 0.72, -0.8);
+grpBoard.add(espGroup);
+
+// 4 brass PCB standoffs
+[[-1.2, -2.4], [1.2, -2.4], [-1.2, 2.4], [1.2, 2.4]].forEach(([sx, sz]) => {
+  addCyl(espGroup, 0.15, 0.15, 0.46, matGold, sx, -0.24, sz);
+});
+// ESP32 PCB (28 x 55 mm -> 2.8 x 5.5)
+addBox(espGroup, 2.8, 0.16, 5.5, matPcbDark, 0, 0, 0);
+// ESP-WROOM-32 metallic shield (front side, +Z)
+addBox(espGroup, 1.8, 0.30, 2.1, matMetal, 0, 0.23, 1.15);
+// PCB antenna trace area (+Z)
+addBox(espGroup, 1.8, 0.06, 0.65, new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.6 }), 0, 0.11, 2.45);
+// Micro-USB connector sticking toward rear cutout (-Z)
+addBox(espGroup, 0.85, 0.32, 0.55, matMetal, 0, 0.22, -2.65);
+
+// Black pin header plastic strips (15 pins each side)
+addBox(espGroup, 0.24, 0.14, 4.1, matDupont, -1.24, 0.12, -0.25, false);
+addBox(espGroup, 0.24, 0.14, 4.1, matDupont,  1.24, 0.12, -0.25, false);
+
+// Exact 30-pin ESP32 DevKit V1 layout (index 0 at +Z antenna end -> index 14 at -Z USB end)
+const PIN_PITCH = 0.275;
+const PIN_Z0 = 1.68; // index 0 (+Z)
+const espPins = {};
+
+const leftPinDefs = [
+  ['EN', null], ['VP', null], ['VN', null], ['D34', null], ['D35', null],
+  ['D32', 0xD97706], // LDR DO
+  ['D33', null],
+  ['D25', 0x0284C7], // Buzzer +
+  ['D26', 0xDC2626], // Red LED +
+  ['D27', 0xCA8A04], // Yellow LED +
+  ['D14', 0x059669], // Green LED +
+  ['D12', null], ['D13', null],
+  ['GND_L', 0x1E293B], // Left GND
+  ['VIN', null]
+];
+const rightPinDefs = [
+  ['D23', 0x7C3AED], // RFID MOSI
+  ['D22', 0xDB2777], // RFID RST
+  ['TX0', null], ['RX0', null], ['D21', null],
+  ['D19', 0x0D9488], // RFID MISO
+  ['D18', 0x2563EB], // RFID SCK
+  ['D5',  0xEA580C], // RFID SDA/SS
+  ['TX2', null], ['RX2', null], ['D4', null], ['D2', null], ['D15', null],
+  ['GND_R', 0x1E293B], // Right GND
+  ['3V3', 0xE11D48]    // +3.3V power out
+];
+
+leftPinDefs.forEach(([name, col], i) => {
+  const z = PIN_Z0 - i * PIN_PITCH;
+  espPins[name] = addPin(espGroup, -1.24, 0.16, z, { color: col, vertical: true, dir: 1, active: col !== null });
+});
+rightPinDefs.forEach(([name, col], i) => {
+  const z = PIN_Z0 - i * PIN_PITCH;
+  espPins[name] = addPin(espGroup,  1.24, 0.16, z, { color: col, vertical: true, dir: 1, active: col !== null });
+});
+
+// Mini Breadboard / Power Rail + 3x 220Ω Resistors (right floor, x = 2.45, z = 0.2)
+const bbGroup = new THREE.Group();
+bbGroup.position.set(2.45, 0.48, 0.2);
+grpBoard.add(bbGroup);
+addBox(bbGroup, 3.6, 0.44, 4.8, matBread, 0, 0, 0);
+
+// +3.3V Red Power Rail & Black GND Rail along left edge of breadboard
+addBox(bbGroup, 0.08, 0.02, 4.4, new THREE.MeshStandardMaterial({ color: 0xE11D48 }), -1.45, 0.23, 0, false);
+addBox(bbGroup, 0.08, 0.02, 4.4, new THREE.MeshStandardMaterial({ color: 0x1E293B }), -1.10, 0.23, 0, false);
+
+// Breadboard rail tap anchors
+const bbPins = {
+  v33_esp: addPin(bbGroup, -1.45, 0.22, -1.8, { color: 0xE11D48, active: true }),
+  v33_rfid: addPin(bbGroup, -1.45, 0.22, -0.5, { color: 0xE11D48, active: true }),
+  v33_ldr: addPin(bbGroup, -1.45, 0.22, 1.5, { color: 0xE11D48, active: true }),
+
+  gnd_espR: addPin(bbGroup, -1.10, 0.22, -1.9, { color: 0x1E293B, active: true }),
+  gnd_espL: addPin(bbGroup, -1.10, 0.22, -1.3, { color: 0x1E293B, active: true }),
+  gnd_rfid: addPin(bbGroup, -1.10, 0.22, -0.5, { color: 0x1E293B, active: true }),
+  gnd_ldr: addPin(bbGroup, -1.10, 0.22, 0.4, { color: 0x1E293B, active: true }),
+  gnd_buz: addPin(bbGroup, -1.10, 0.22, 1.1, { color: 0x1E293B, active: true }),
+  gnd_ledR: addPin(bbGroup, -1.10, 0.22, 1.6, { color: 0x1E293B, active: true }),
+  gnd_ledY: addPin(bbGroup, -1.10, 0.22, 1.9, { color: 0x1E293B, active: true }),
+  gnd_ledG: addPin(bbGroup, -1.10, 0.22, 2.2, { color: 0x1E293B, active: true })
+};
+
+// 3x 220Ω Resistors on the breadboard (each has an IN pin from ESP32 and an OUT pin to LED anode)
+const matResBody = new THREE.MeshStandardMaterial({ color: 0xFDE68A, roughness: 0.6 });
+const matResBandR = new THREE.MeshStandardMaterial({ color: 0xDC2626 });
+const matResBandB = new THREE.MeshStandardMaterial({ color: 0x78350F });
+const resDefs = [
+  { key: 'R', z: -0.4, col: 0xDC2626 },
+  { key: 'Y', z:  0.4, col: 0xCA8A04 },
+  { key: 'G', z:  1.2, col: 0x059669 }
+];
+resDefs.forEach(({ key, z, col }) => {
+  // Resistor body + 220Ω color bands (Red-Red-Brown)
+  addCyl(bbGroup, 0.11, 0.11, 0.68, matResBody, 0.45, 0.36, z, 0, Math.PI / 2);
+  addCyl(bbGroup, 0.115, 0.115, 0.07, matResBandR, 0.25, 0.36, z, 0, Math.PI / 2);
+  addCyl(bbGroup, 0.115, 0.115, 0.07, matResBandR, 0.40, 0.36, z, 0, Math.PI / 2);
+  addCyl(bbGroup, 0.115, 0.115, 0.07, matResBandB, 0.55, 0.36, z, 0, Math.PI / 2);
+  // Metal resistor leads dipping into breadboard
+  addBox(bbGroup, 0.05, 0.18, 0.05, matMetal, -0.05, 0.28, z, false);
+  addBox(bbGroup, 0.05, 0.18, 0.05, matMetal,  0.95, 0.28, z, false);
+  bbPins['resIn_' + key]  = addPin(bbGroup, -0.25, 0.22, z, { color: col, active: true });
+  bbPins['resOut_' + key] = addPin(bbGroup,  1.15, 0.22, z, { color: col, active: true });
+});
+
+// -------------------------------------------------------------------------
+// 3. UPPER SENSORS & ACTUATORS (RC522, LDR, BUZZER, 3 LEDs) WITH REAL PINS
+// -------------------------------------------------------------------------
+// RFID RC522 Module (top-right, under lid tap pad)
+const rfidGroup = new THREE.Group();
+rfidGroup.position.set(2.55, 2.65, -0.2);
+grpModules.add(rfidGroup);
+addBox(rfidGroup, 3.9, 0.16, 5.1, matPcbBlue, 0, 0, 0);
+// White antenna coil outline on top of RC522
+const coilMat = new THREE.MeshStandardMaterial({ color: 0x93C5FD, roughness: 0.4 });
+addBox(rfidGroup, 2.7, 0.03, 0.08, coilMat, 0.4, 0.1, -1.65, false);
+addBox(rfidGroup, 2.7, 0.03, 0.08, coilMat, 0.4, 0.1,  1.65, false);
+addBox(rfidGroup, 0.08, 0.03, 3.38, coilMat, -0.92, 0.1, 0, false);
+addBox(rfidGroup, 0.08, 0.03, 3.38, coilMat,  1.72, 0.1, 0, false);
+// MFRC522 IC
+addBox(rfidGroup, 0.68, 0.12, 0.68, matPcbDark, 0.4, 0.14, 0);
+
+// 8-pin RC522 header along left edge (pointing DOWN toward ESP32/breadboard)
+addBox(rfidGroup, 0.24, 0.14, 2.4, matDupont, -1.72, -0.12, 0, false);
+const rfidPins = {};
+const rc522Defs = [
+  ['SDA',  0xEA580C],
+  ['SCK',  0x2563EB],
+  ['MOSI', 0x7C3AED],
+  ['MISO', 0x0D9488],
+  ['IRQ',  null],     // Unused
+  ['GND',  0x1E293B],
+  ['RST',  0xDB2777],
+  ['3V3',  0xE11D48]
+];
+rc522Defs.forEach(([name, col], i) => {
+  const z = 1.05 - i * 0.30;
+  rfidPins[name] = addPin(rfidGroup, -1.72, -0.14, z, { color: col, vertical: true, dir: -1, active: col !== null });
+});
+
+// 3-Pin LDR Optical Sensor Module (LM393) on top-left
+const ldrGroup = new THREE.Group();
+ldrGroup.position.set(-3.4, 2.40, 1.4);
+grpModules.add(ldrGroup);
+addBox(ldrGroup, 1.5, 0.16, 3.0, matPcbBlue, 0, 0, 0);
+// Blue trimmer potentiometer
+addBox(ldrGroup, 0.7, 0.45, 0.7, new THREE.MeshStandardMaterial({ color: 0x2563EB, roughness: 0.4 }), 0, 0.3, -0.45);
+addCyl(ldrGroup, 0.22, 0.22, 0.06, matMetal, 0, 0.54, -0.45);
+// LDR Photoresistor Capsule pointing UP into optical baffle
+addCyl(ldrGroup, 0.34, 0.34, 0.22, new THREE.MeshStandardMaterial({ color: 0xF59E0B, roughness: 0.35 }), 0, 0.45, 0.85);
+addCyl(ldrGroup, 0.26, 0.26, 0.04, new THREE.MeshStandardMaterial({ color: 0xB45309 }), 0, 0.57, 0.85);
+
+// 3 header pins on LDR module (VCC, GND, DO) pointing DOWN at rear edge (-Z)
+addBox(ldrGroup, 0.92, 0.14, 0.22, matDupont, 0, -0.12, -1.28, false);
+const ldrPins = {
+  VCC: addPin(ldrGroup, -0.30, -0.14, -1.28, { color: 0xE11D48, vertical: true, dir: -1, active: true }),
+  GND: addPin(ldrGroup,  0.00, -0.14, -1.28, { color: 0x1E293B, vertical: true, dir: -1, active: true }),
+  DO:  addPin(ldrGroup,  0.30, -0.14, -1.28, { color: 0xD97706, vertical: true, dir: -1, active: true })
+};
+
+// Active Buzzer (12 mm cylinder) near front-left with (+) and (-) pins pointing inward (-Z)
+const buzGroup = new THREE.Group();
+buzGroup.position.set(-3.6, 1.45, 2.75);
+grpModules.add(buzGroup);
+addCyl(buzGroup, 0.62, 0.62, 0.85, new THREE.MeshStandardMaterial({ color: 0x0F172A, roughness: 0.5 }), 0, 0, 0, Math.PI / 2, 0);
+addCyl(buzGroup, 0.18, 0.18, 0.06, matMetal, 0, 0, 0.44, Math.PI / 2, 0);
+const buzPins = {
+  POS: addPin(buzGroup,  0.22, -0.15, -0.45, { color: 0x0284C7, vertical: true, dir: -1, active: true }),
+  NEG: addPin(buzGroup, -0.22, -0.15, -0.45, { color: 0x1E293B, vertical: true, dir: -1, active: true })
+};
+
+// 3 Status LEDs (Red, Yellow, Green) protruding through front panel (Z = +D/2) with internal (+) and (-) leads
+const ledMats = {
+  R: new THREE.MeshStandardMaterial({ color: 0xDC2626, emissive: 0xDC2626, emissiveIntensity: 0.05, roughness: 0.25 }),
+  Y: new THREE.MeshStandardMaterial({ color: 0xEAB308, emissive: 0xEAB308, emissiveIntensity: 0.05, roughness: 0.25 }),
+  G: new THREE.MeshStandardMaterial({ color: 0x10B981, emissive: 0x10B981, emissiveIntensity: 0.05, roughness: 0.25 })
+};
+const ledPins = {};
+[
+  { key: 'R', x: -0.9, col: 0xDC2626 },
+  { key: 'Y', x:  0.0, col: 0xCA8A04 },
+  { key: 'G', x:  0.9, col: 0x059669 }
+].forEach(({ key, x, col }) => {
+  addCyl(grpModules, 0.30, 0.30, 0.22, matBaffle, x, 1.55, D / 2 - 0.08, Math.PI / 2, 0);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), ledMats[key]);
+  dome.position.set(x, 1.55, D / 2 + 0.04);
+  grpModules.add(dome);
+  // Two physical LED legs protruding inward (-Z): Right = Anode (+), Left = Cathode (-)
+  addBox(grpModules, 0.04, 0.04, 0.42, matMetal, x + 0.12, 1.55, D / 2 - 0.38, false);
+  addBox(grpModules, 0.04, 0.04, 0.34, matMetal, x - 0.12, 1.55, D / 2 - 0.34, false);
+  ledPins[key + '_POS'] = addPin(grpModules, x + 0.12, 1.55, D / 2 - 0.56, { color: col, vertical: true, dir: -1, active: true });
+  ledPins[key + '_NEG'] = addPin(grpModules, x - 0.12, 1.55, D / 2 - 0.50, { color: 0x1E293B, vertical: true, dir: -1, active: true });
+});
+
+// -------------------------------------------------------------------------
+// 4. TOP LID SHELL (y = 2.8 .. 4.2) WITH RFID TAP PAD & LI-FI BAFFLE
+// -------------------------------------------------------------------------
+const LID_H = H - BASE_H;
+const LID_TOP_Y = H;
+
+addBox(grpLid, W, LID_H - 0.18, WALL, matLid, 0, BASE_H + (LID_H - 0.18) / 2, D / 2 - WALL / 2);
+addBox(grpLid, W, LID_H - 0.18, WALL, matLid, 0, BASE_H + (LID_H - 0.18) / 2, -D / 2 + WALL / 2);
+addBox(grpLid, WALL, LID_H - 0.18, D - WALL * 2, matLid, -W / 2 + WALL / 2, BASE_H + (LID_H - 0.18) / 2, 0);
+addBox(grpLid, WALL, LID_H - 0.18, D - WALL * 2, matLid, W / 2 - WALL / 2, BASE_H + (LID_H - 0.18) / 2, 0);
+addBox(grpLid, W, 0.18, D, matLid, 0, LID_TOP_Y - 0.09, 0);
+
+// Embossed RFID Card Tap Pad on top-right
+const tapMat = new THREE.MeshStandardMaterial({ color: 0x1E3A5F, roughness: 0.55 });
+addBox(grpLid, 4.3, 0.05, 5.5, new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.5 }), 2.55, LID_TOP_Y + 0.02, -0.2);
+addBox(grpLid, 3.8, 0.06, 0.08, tapMat, 2.55, LID_TOP_Y + 0.04, -2.5, false);
+addBox(grpLid, 3.8, 0.06, 0.08, tapMat, 2.55, LID_TOP_Y + 0.04,  2.1, false);
+addBox(grpLid, 0.08, 0.06, 4.68, tapMat, 0.65, LID_TOP_Y + 0.04, -0.2, false);
+addBox(grpLid, 0.08, 0.06, 4.68, tapMat, 4.45, LID_TOP_Y + 0.04, -0.2, false);
+
+// Li-Fi Optical Aperture / Cylindrical Light Baffle directly over LDR capsule (x=-3.4, z=2.25)
+const baffleOuter = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.75, 0.82, 0.55, 32, 1, true),
+  matBaffle
+);
+baffleOuter.position.set(-3.4, LID_TOP_Y + 0.25, 2.25);
+baffleOuter.castShadow = true;
+grpLid.add(baffleOuter);
+
+const baffleRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.08, 12, 32), matBaffle);
+baffleRing.rotation.x = Math.PI / 2;
+baffleRing.position.set(-3.4, LID_TOP_Y + 0.52, 2.25);
+grpLid.add(baffleRing);
+
+const lens = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.66, 0.66, 0.06, 28),
+  new THREE.MeshStandardMaterial({ color: 0x93C5FD, transparent: true, opacity: 0.45, roughness: 0.1 })
+);
+lens.position.set(-3.4, LID_TOP_Y + 0.03, 2.25);
+grpLid.add(lens);
+
+// -------------------------------------------------------------------------
+// 5. ALL 17 ELECTRICALLY ACCURATE 3D WIRES (PIN-TO-PIN DYNAMIC ROUTING)
+// -------------------------------------------------------------------------
+const wireDefs = [
+  // Power Rails (+3.3V Red & GND Black)
+  { from: espPins['3V3'],    to: bbPins.v33_esp,   color: 0xE11D48, arcY: 0.28, midX: 0.35 },
+  { from: bbPins.v33_rfid,   to: rfidPins['3V3'],  color: 0xE11D48, arcY: 0.25, midX: 0.72 },
+  { from: bbPins.v33_ldr,    to: ldrPins.VCC,      color: 0xE11D48, arcY: 0.45, midZ: 0.25 },
+
+  { from: espPins['GND_R'],  to: bbPins.gnd_espR,  color: 0x1E293B, arcY: 0.22, midX: 0.45 },
+  { from: espPins['GND_L'],  to: bbPins.gnd_espL,  color: 0x1E293B, arcY: 0.35, midZ: -2.45 },
+  { from: bbPins.gnd_rfid,   to: rfidPins['GND'],  color: 0x1E293B, arcY: 0.22, midX: 0.85 },
+  { from: bbPins.gnd_ldr,    to: ldrPins.GND,      color: 0x1E293B, arcY: 0.40, midZ: 0.10 },
+  { from: bbPins.gnd_buz,    to: buzPins.NEG,      color: 0x1E293B, arcY: 0.28, midZ: 2.35 },
+
+  // RFID RC522 SPI Bus (5 wires from ESP32 Right Rail -> RC522 Left Header)
+  { from: espPins['D5'],     to: rfidPins['SDA'],  color: 0xEA580C, arcY: 0.35, midX: 0.15 },
+  { from: espPins['D18'],    to: rfidPins['SCK'],  color: 0x2563EB, arcY: 0.42, midX: 0.22 },
+  { from: espPins['D23'],    to: rfidPins['MOSI'], color: 0x7C3AED, arcY: 0.50, midX: 0.28 },
+  { from: espPins['D19'],    to: rfidPins['MISO'], color: 0x0D9488, arcY: 0.38, midX: 0.18 },
+  { from: espPins['D22'],    to: rfidPins['RST'],  color: 0xDB2777, arcY: 0.46, midX: 0.32 },
+
+  // LDR Optical Sensor (ESP32 D32 -> LDR DO)
+  { from: espPins['D32'],    to: ldrPins.DO,       color: 0xD97706, arcY: 0.35, midX: -3.10 },
+
+  // Active Buzzer (ESP32 D25 -> Buzzer +)
+  { from: espPins['D25'],    to: buzPins.POS,      color: 0x0284C7, arcY: 0.32, midX: -3.15 },
+
+  // 3 Status LEDs: ESP32 GPIO -> 220Ω Resistor IN, Resistor OUT -> LED Anode (+), LED Cathode (-) -> GND Rail
+  { from: espPins['D26'],    to: bbPins.resIn_R,   color: 0xDC2626, arcY: 0.36, midZ: -0.65 },
+  { from: bbPins.resOut_R,   to: ledPins.R_POS,    color: 0xDC2626, arcY: 0.30, midZ: 2.65 },
+  { from: ledPins.R_NEG,     to: bbPins.gnd_ledR,  color: 0x1E293B, arcY: 0.20, midZ: 2.50 },
+
+  { from: espPins['D27'],    to: bbPins.resIn_Y,   color: 0xCA8A04, arcY: 0.34, midZ: -0.05 },
+  { from: bbPins.resOut_Y,   to: ledPins.Y_POS,    color: 0xCA8A04, arcY: 0.28, midZ: 2.80 },
+  { from: ledPins.Y_NEG,     to: bbPins.gnd_ledY,  color: 0x1E293B, arcY: 0.18, midZ: 2.60 },
+
+  { from: espPins['D14'],    to: bbPins.resIn_G,   color: 0x059669, arcY: 0.32, midZ: 0.65 },
+  { from: bbPins.resOut_G,   to: ledPins.G_POS,    color: 0x059669, arcY: 0.26, midZ: 2.95 },
+  { from: ledPins.G_NEG,     to: bbPins.gnd_ledG,  color: 0x1E293B, arcY: 0.16, midZ: 2.75 }
+];
+
+const wireMatCache = {};
+function getWireMat(hex) {
+  if (!wireMatCache[hex]) {
+    wireMatCache[hex] = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.45, metalness: 0.05 });
+  }
+  return wireMatCache[hex];
+}
+
+const wireMeshes = wireDefs.map(def => {
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), getWireMat(def.color));
+  mesh.castShadow = false;
+  grpWires.add(mesh);
+  return { def, mesh };
+});
+
+const pA = new THREE.Vector3();
+const pB = new THREE.Vector3();
+function rebuildWires() {
+  root.updateMatrixWorld(true);
+  const invRoot = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  for (const item of wireMeshes) {
+    const { def, mesh } = item;
+    def.from.getWorldPosition(pA).applyMatrix4(invRoot);
+    def.to.getWorldPosition(pB).applyMatrix4(invRoot);
+
+    const mid = new THREE.Vector3().lerpVectors(pA, pB, 0.5);
+    mid.y = Math.max(pA.y, pB.y) + (def.arcY || 0.3);
+    if (def.midX !== undefined) mid.x = def.midX;
+    if (def.midZ !== undefined) mid.z = def.midZ;
+
+    // Gentle lead-out points so wires exit pins cleanly
+    const pA2 = pA.clone().lerp(mid, 0.22);
+    const pB2 = pB.clone().lerp(mid, 0.22);
+
+    const curve = new THREE.CatmullRomCurve3([pA.clone(), pA2, mid, pB2, pB.clone()]);
+    mesh.geometry.dispose();
+    mesh.geometry = new THREE.TubeGeometry(curve, 14, 0.036, 6, false);
+  }
+}
+rebuildWires();
+
+// -------------------------------------------------------------------------
+// 6. PROJECTED 3D ANNOTATIONS
+// -------------------------------------------------------------------------
+const labelsContainer = document.getElementById('labels');
+const ANNOTATIONS = [
+  { text: 'RFID Card Tap Zone (RC522)', group: grpLid, pos: new THREE.Vector3(2.55, LID_TOP_Y + 0.2, -0.2) },
+  { text: 'Li-Fi Optical Aperture (LDR)', group: grpLid, pos: new THREE.Vector3(-3.4, LID_TOP_Y + 0.65, 2.25) },
+  { text: 'ESP32 DevKit V1 (30-Pin + USB)', group: grpBoard, pos: new THREE.Vector3(-1.6, 1.35, -3.5) },
+  { text: '3.3V / GND Rails + 3× 220Ω', group: grpBoard, pos: new THREE.Vector3(2.45, 1.15, 0.2) },
+  { text: 'Status LEDs (R / Y / G)', group: grpModules, pos: new THREE.Vector3(0.0, 1.95, D / 2 + 0.25) },
+  { text: 'Active Buzzer (D25)', group: grpModules, pos: new THREE.Vector3(-3.6, 1.95, 3.1) }
+];
+
+const labelEls = ANNOTATIONS.map(a => {
+  const el = document.createElement('div');
+  el.className = 'tag';
+  el.textContent = a.text;
+  labelsContainer.appendChild(el);
+  return { ...a, el };
+});
+
+// =========================================================================
+// INTERACTIVE CONTROLS
+// =========================================================================
+let targetExplode = 0, currentExplode = 0;
+let autoSpin = false;
+let ledMode = 'idle';
+let labelsOn = true;
+let wiresOn = true;
+
+function setExplode(val) {
+  targetExplode = Number(val) / 100;
+  document.getElementById('explodeVal').textContent = val + '%';
+}
+
+function setShellMode(mode) {
+  ['shellTranslucent', 'shellSolid', 'shellWire', 'shellOpen'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+  const map = { translucent: 'shellTranslucent', solid: 'shellSolid', wire: 'shellWire', open: 'shellOpen' };
+  document.getElementById(map[mode]).classList.add('active');
+
+  grpLid.visible = (mode !== 'open');
+  matBase.wireframe = (mode === 'wire');
+  matLid.wireframe = (mode === 'wire');
+
+  if (mode === 'solid') {
+    matBase.transparent = false; matBase.opacity = 1.0;
+    matLid.transparent = false; matLid.opacity = 1.0;
+  } else if (mode === 'translucent') {
+    matBase.transparent = true; matBase.opacity = 0.36;
+    matLid.transparent = true; matLid.opacity = 0.34;
+  } else if (mode === 'wire') {
+    matBase.transparent = true; matBase.opacity = 0.72;
+    matLid.transparent = true; matLid.opacity = 0.72;
+  } else {
+    matBase.transparent = true; matBase.opacity = 0.36;
+  }
+  matBase.needsUpdate = true;
+  matLid.needsUpdate = true;
+}
+
+function setLedMode(mode) {
+  ledMode = mode;
+  ['ledIdle', 'ledWait', 'ledOk', 'ledAlarm'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const map = { idle: 'ledIdle', wait: 'ledWait', ok: 'ledOk', alarm: 'ledAlarm' };
+  document.getElementById(map[mode]).classList.add('active');
+}
+
+function toggleWires() {
+  wiresOn = !wiresOn;
+  grpWires.visible = wiresOn;
+  document.getElementById('btnWires').textContent = 'Wires: ' + (wiresOn ? 'ON' : 'OFF');
+  document.getElementById('btnWires').classList.toggle('active', wiresOn);
+}
+
+function toggleLabels() {
+  labelsOn = !labelsOn;
+  document.getElementById('btnLabels').textContent = 'Labels: ' + (labelsOn ? 'ON' : 'OFF');
+  document.getElementById('btnLabels').classList.toggle('active', labelsOn);
+  labelsContainer.classList.toggle('labels-hidden', !labelsOn);
+}
+
+function toggleSpin() {
+  autoSpin = !autoSpin;
+  document.getElementById('btnSpin').classList.toggle('active', autoSpin);
+}
+
+let camAnim = null;
+function setCamera(preset) {
+  ['camIso', 'camTop', 'camFront', 'camRear'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const idMap = { iso: 'camIso', top: 'camTop', front: 'camFront', rear: 'camRear' };
+  document.getElementById(idMap[preset]).classList.add('active');
+
+  const views = {
+    iso:   { pos: [14.8, 12.2, 16.2], target: [0, 2.2, 0] },
+    top:   { pos: [0.0, 20.5, 0.5],   target: [0, 2.0, 0] },
+    front: { pos: [0.0, 4.8, 17.2],   target: [0, 2.2, 0] },
+    rear:  { pos: [-2.0, 4.8, -16.5], target: [-0.8, 1.8, 0] }
+  };
+  const v = views[preset];
+  camAnim = {
+    fromPos: camera.position.clone(),
+    toPos: new THREE.Vector3(...v.pos),
+    fromTarget: controls.target.clone(),
+    toTarget: new THREE.Vector3(...v.target),
+    t: 0
+  };
+}
+
+// =========================================================================
+// RENDER LOOP
+// =========================================================================
+const clock = new THREE.Clock();
+const tmpVec = new THREE.Vector3();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getElapsedTime();
+
+  // Smooth exploded view interpolation + dynamic wire re-routing
+  if (Math.abs(targetExplode - currentExplode) > 0.0005) {
+    currentExplode += (targetExplode - currentExplode) * Math.min(1, dt * 10);
+    grpBoard.position.y = currentExplode * 1.25;
+    grpModules.position.y = currentExplode * 2.65;
+    grpLid.position.y = currentExplode * 4.25;
+    if (wiresOn) rebuildWires();
+  }
+
+  // Smooth camera preset transition
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + dt * 3.2);
+    const e = 1 - Math.pow(1 - camAnim.t, 3);
+    camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, e);
+    controls.target.lerpVectors(camAnim.fromTarget, camAnim.toTarget, e);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+
+  if (autoSpin) {
+    root.rotation.y += dt * 0.45;
+  }
+
+  // LED preview animation
+  ledMats.R.emissiveIntensity = (ledMode === 'alarm') ? (Math.sin(elapsed * 14) > 0 ? 1.8 : 0.1) : 0.05;
+  ledMats.Y.emissiveIntensity = (ledMode === 'wait') ? 1.5 : 0.05;
+  ledMats.G.emissiveIntensity = (ledMode === 'ok') ? 1.7 : 0.05;
+
+  controls.update();
+  renderer.render(scene, camera);
+
+  // Update 2D projected annotation tags
+  if (labelsOn) {
+    const w = window.innerWidth, h = window.innerHeight;
+    for (const item of labelEls) {
+      if (item.group === grpLid && !grpLid.visible) {
+        item.el.style.display = 'none';
+        continue;
+      }
+      tmpVec.copy(item.pos);
+      item.group.localToWorld(tmpVec);
+      tmpVec.project(camera);
+      if (tmpVec.z > 1) {
+        item.el.style.display = 'none';
+      } else {
+        item.el.style.display = 'block';
+        item.el.style.left = ((tmpVec.x * 0.5 + 0.5) * w) + 'px';
+        item.el.style.top = ((-tmpVec.y * 0.5 + 0.5) * h) + 'px';
+      }
+    }
+  }
+}
+animate();
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+</body>
+</html>

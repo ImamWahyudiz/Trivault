@@ -2,6 +2,12 @@
 
 TriVault is an air-gapped local data vault running on a single ESP32 microcontroller. It eliminates reliance on internet connectivity, cloud servers, and public Certificate Authorities by binding four independent verification factors across three physical electromagnetic spectra: 13.56 MHz RFID, 2.4 GHz Wi-Fi, and visible-light optical communication (Li-Fi).
 
+## Live Interactive Portal
+
+Explore the full documentation, browser protocol simulator, interactive 3D hardware housing, and 17-wire assembly checklist on GitHub Pages:
+
+https://imamwahyudiz.github.io/Trivault/
+
 ## System Architecture
 
 ![TriVault Four-Factor Tri-Band Architecture](./architecture_diagram.svg)
@@ -35,7 +41,7 @@ TriVault is an air-gapped local data vault running on a single ESP32 microcontro
 
 ![TriVault ESP32 Hardware Wiring Schematic](./wiring_schematic.svg)
 
-Open [wiring_explorer.html](./wiring_explorer.html) in a browser for the interactive 17-wire assembly checklist.
+For the interactive 3D housing model and 17-wire assembly checklist, visit the [TriVault GitHub Pages portal](https://imamwahyudiz.github.io/Trivault/).
 
 ## Status LED & Acoustic Indicators
 
@@ -51,9 +57,11 @@ Open [wiring_explorer.html](./wiring_explorer.html) in a browser for the interac
 
 | Path | Description |
 | :--- | :--- |
+| [index.html](./index.html) | GitHub Pages documentation landing portal linking all interactive tools and diagrams |
 | [architecture_diagram.svg](./architecture_diagram.svg) | Publication-grade vector diagram of the 4-factor tri-band architecture |
 | [wiring_schematic.svg](./wiring_schematic.svg) | Vector hardware wiring schematic for ESP32 DevKit V1 (17 connections) |
 | [wiring_explorer.html](./wiring_explorer.html) | Interactive wiring explorer and 17-wire assembly checklist |
+| [housing_3d.html](./housing_3d.html) | Interactive Three.js 3D enclosure and hardware housing model |
 | [ASSEMBLY_AND_DEMO_GUIDE.md](./ASSEMBLY_AND_DEMO_GUIDE.md) | Pin-to-pin wiring table, LDR calibration, build instructions, and demo script |
 | [trivault_esp32/trivault_esp32.ino](./trivault_esp32/trivault_esp32.ino) | Main ESP32 firmware (MIFARE Sector 1, per-card ECIES, PIN proof, X25519 CBR, HTTP portals) |
 | [trivault_esp32/crypto_triband.h](./trivault_esp32/crypto_triband.h) | Constant-time X25519, SHA-256, HMAC-SHA256, SHA-256-CTR, ECIES, and PIN/CBR primitives |
