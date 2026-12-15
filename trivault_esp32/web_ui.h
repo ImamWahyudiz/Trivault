@@ -4,16 +4,16 @@
 #include <Arduino.h>
 
 // ============================================================================
-// 1. PORTAL PENGGUNA — http://192.168.4.1/
-//    Alur 4-Faktor: Kartu RFID -> PIN Kartu (Challenge-Response) + X25519 CBR -> 8-Bit SAS Optik
+// 1. USER ACCESS PORTAL — http://192.168.4.1/
+//    4-Factor Flow: RFID Card -> Card PIN Proof + X25519 CBR -> 8-Bit Optical SAS
 // ============================================================================
 const char USER_HTML[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TriVault · Portal Pengguna</title>
+<title>TriVault · User Access Portal</title>
 <style>
 :root {
   --bg: #F4F6F9; --surface: #FFFFFF; --surface-subtle: #F8FAFC;
@@ -95,53 +95,53 @@ input[type="password"] { width: 100%; padding: 10px 12px; border: 1px solid var(
       </div>
       <div>
         <div class="brand-name">TriVault Access</div>
-        <div class="brand-sub">Portal Pengguna · Akses Arsip Terenkripsi</div>
+        <div class="brand-sub">User Portal · Encrypted Air-Gapped Vault</div>
       </div>
     </div>
-    <div id="connPill" class="conn-pill"><span class="conn-dot"></span><span id="connText">Terhubung</span></div>
+    <div id="connPill" class="conn-pill"><span class="conn-dot"></span><span id="connText">Connected</span></div>
   </div>
 </header>
 
 <main class="wrap">
   <div id="userAlert" class="notice hidden">
     <span id="userAlertText"></span>
-    <button class="notice-x" onclick="dismissUserAlert()" aria-label="Tutup">&times;</button>
+    <button class="notice-x" onclick="dismissUserAlert()" aria-label="Close">&times;</button>
   </div>
 
   <div class="panel">
     <div class="panel-section">
       <div class="band-grid">
-        <div id="bStep1" class="band-item active"><div class="b-name">1. Kartu RFID</div><div class="b-sub">Sektor 1</div></div>
+        <div id="bStep1" class="band-item active"><div class="b-name">1. RFID Card</div><div class="b-sub">Sector 1</div></div>
         <div id="bStep2" class="band-item"><div class="b-name">2. PIN &amp; X25519</div><div class="b-sub">3-Move CBR</div></div>
-        <div id="bStep3" class="band-item"><div class="b-name">3. SAS Optik</div><div class="b-sub">8-Bit Cahaya</div></div>
+        <div id="bStep3" class="band-item"><div class="b-name">3. Optical SAS</div><div class="b-sub">8-Bit Light</div></div>
       </div>
 
       <div id="stWaitCard">
-        <h2>Tempelkan Kartu Akses pada Perangkat</h2>
-        <p class="desc">Sentuhkan kartu MIFARE terdaftar satu kali pada pembaca untuk memverifikasi kunci EEPROM terdiversifikasi dan membuka sesi akses arsip Anda.</p>
-        <button class="btn btn-secondary" onclick="attemptRemoteUnlock()">Buka Isi Dokumen</button>
+        <h2>Tap Access Card on Reader</h2>
+        <p class="desc">Touch your registered MIFARE card once on the reader to verify diversified Sector 1 keys and initiate a vault session.</p>
+        <button class="btn btn-secondary" onclick="attemptRemoteUnlock()">Open Vault Archive</button>
       </div>
 
       <div id="stReadyDh" class="hidden">
         <div class="notice ok" style="margin-bottom:12px;">
-          <span>Kartu akses terverifikasi (Generasi kunci #<span id="lblCardGen" class="mono-num">1</span> · Sisa waktu <span id="lblDhRemSec" class="mono-num">45</span> dtk).</span>
+          <span>Access card verified (Key generation #<span id="lblCardGen" class="mono-num">1</span> · <span id="lblDhRemSec" class="mono-num">45</span>s left).</span>
         </div>
-        <h2>Verifikasi PIN Kartu &amp; Handshake X25519</h2>
-        <p class="desc">Masukkan PIN kartu pribadi Anda untuk membuktikan kepemilikan kartu sekaligus membentuk kunci sesi X25519.</p>
+        <h2>Card PIN &amp; X25519 Handshake</h2>
+        <p class="desc">Enter your personal card PIN to prove possession and establish an ephemeral X25519 key. A single wrong PIN aborts the session.</p>
         <div id="cardPinWrap" class="field">
-          <label for="cardPinInput">PIN Kartu (4–6 Digit)</label>
+          <label for="cardPinInput">Card PIN (4–6 Digits)</label>
           <input id="cardPinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" oninput="clearLocalUserAlert()">
         </div>
-        <button id="btnStartDh" class="btn btn-primary" onclick="startX25519Cbr()">Verifikasi PIN &amp; Mulai Handshake</button>
+        <button id="btnStartDh" class="btn btn-primary" onclick="startX25519Cbr()">Verify PIN &amp; Start Handshake</button>
       </div>
 
       <div id="stReadyLifi" class="hidden">
         <div class="notice warn" style="margin-bottom:12px;">
-          <span>PIN &amp; komitmen X25519 terverifikasi. Selesaikan pemindaian cahaya dalam <strong class="mono-num"><span id="lblRemSec">25</span> detik</strong>.</span>
+          <span>PIN &amp; X25519 commitment verified. Complete optical verification within <strong class="mono-num"><span id="lblRemSec">25</span> seconds</strong>.</span>
         </div>
-        <h2>Verifikasi Cahaya Anti-MitM (8-Bit SAS)</h2>
-        <p class="desc">Atur kecerahan layar maksimal dan arahkan layar tepat di atas sensor cahaya pada perangkat.</p>
-        <button class="btn btn-amber" onclick="openLiFiTransmitter()">Pindai 8-Bit SAS Layar</button>
+        <h2>Anti-MitM Optical Verification (8-Bit SAS)</h2>
+        <p class="desc">Set screen brightness to maximum and hold your screen 1–2 cm directly above the light sensor.</p>
+        <button class="btn btn-amber" onclick="openLiFiTransmitter()">Transmit 8-Bit Optical SAS</button>
       </div>
     </div>
   </div>
@@ -150,20 +150,20 @@ input[type="password"] { width: 100%; padding: 10px 12px; border: 1px solid var(
     <div class="pass-top">
       <div class="pass-badge">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-        <span>Terdekripsi di Perangkat Anda</span>
+        <span>Decrypted Locally on Your Device</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
         <span class="mono-num" style="font-size:12px;font-weight:600;color:#065F46;" id="lblDecTime"></span>
-        <button class="btn btn-secondary btn-xs" onclick="closeDecryptedCard()">Tutup</button>
+        <button class="btn btn-secondary btn-xs" onclick="closeDecryptedCard()">Close</button>
       </div>
     </div>
     <div class="pass-body">
-      <div style="font-size:12.5px;font-weight:600;color:var(--ink-secondary);">Kode Verifikasi Unik Tri-Band</div>
+      <div style="font-size:12.5px;font-weight:600;color:var(--ink-secondary);">Unique Tri-Band Verification Code</div>
       <div class="token-row">
         <div class="token-code" id="lblUniqueCode"></div>
-        <button id="btnCopyCode" class="copy-btn" onclick="copyUniqueCode()">Salin</button>
+        <button id="btnCopyCode" class="copy-btn" onclick="copyUniqueCode()">Copy</button>
       </div>
-      <div style="font-size:12.5px;font-weight:600;color:var(--ink-secondary);margin-bottom:6px;" id="lblDocTitle">Arsip Terenkripsi</div>
+      <div style="font-size:12.5px;font-weight:600;color:var(--ink-secondary);margin-bottom:6px;" id="lblDocTitle">Encrypted Archive</div>
       <div class="secret-doc" id="lblDecSecret"></div>
       <div style="font-size:12px;color:var(--ink-muted);margin-top:10px;" id="lblRollingInfo"></div>
     </div>
@@ -172,12 +172,12 @@ input[type="password"] { width: 100%; padding: 10px 12px; border: 1px solid var(
 
 <div id="lifiOverlay">
   <div style="text-align:center;">
-    <div style="font-size:15px;font-weight:700;">Verifikasi 8-Bit Optical SAS</div>
-    <div style="font-size:13px;opacity:0.8;margin-top:2px;">Hadapkan lingkaran di bawah 1–2 cm di atas sensor cahaya</div>
+    <div style="font-size:15px;font-weight:700;">8-Bit Optical SAS Verification</div>
+    <div style="font-size:13px;opacity:0.8;margin-top:2px;">Hold the aperture ring 1–2 cm above the light sensor</div>
   </div>
   <div class="aperture-ring" onclick="fireOpticalSas8()">
-    <div id="apertureTitle" style="font-size:18px;font-weight:700;">Ketuk untuk Mulai</div>
-    <div id="apertureSub" style="font-size:12.5px;opacity:0.82;margin-top:6px;">Tahan posisi selama 5 detik hingga seluruh 8 bit selesai dipindai</div>
+    <div id="apertureTitle" style="font-size:18px;font-weight:700;">Tap to Begin</div>
+    <div id="apertureSub" style="font-size:12.5px;opacity:0.82;margin-top:6px;">Hold steady for 5 seconds until all 8 bits complete</div>
   </div>
   <div>
     <div class="wf-bar">
@@ -185,7 +185,7 @@ input[type="password"] { width: 100%; padding: 10px 12px; border: 1px solid var(
       <div class="wf-cell" id="wf3">5</div><div class="wf-cell" id="wf4">4</div><div class="wf-cell" id="wf5">3</div>
       <div class="wf-cell" id="wf6">2</div><div class="wf-cell" id="wf7">1</div><div class="wf-cell" id="wf8">0</div>
     </div>
-    <button id="btnCancelLifi" class="btn" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.25);" onclick="closeLiFiTransmitter()">Batalkan</button>
+    <button id="btnCancelLifi" class="btn" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.25);" onclick="closeLiFiTransmitter()">Cancel</button>
   </div>
 </div>
 
@@ -338,21 +338,21 @@ async function apiPost(path, obj) {
 async function attemptRemoteUnlock() {
   try {
     const res = await apiPost('/api/remote_attempt', {});
-    setLocalUserAlert(res.msg || 'Akses ditolak.', 'err', 8000);
+    setLocalUserAlert(res.msg || 'Access denied.', 'err', 8000);
   } catch (e) {
-    setLocalUserAlert('Gagal terhubung ke perangkat.', 'err', 6000);
+    setLocalUserAlert('Unable to reach device.', 'err', 6000);
   }
 }
 
 async function startX25519Cbr() {
   const pin = document.getElementById('cardPinInput').value.trim();
   if (curRequirePin && !/^\d{4,6}$/.test(pin)) {
-    setLocalUserAlert('Masukkan PIN kartu (4–6 digit angka) terlebih dahulu.', 'warn', 6000);
+    setLocalUserAlert('Enter your 4–6 digit card PIN first.', 'warn', 6000);
     document.getElementById('cardPinInput').focus();
     return;
   }
   const btn = document.getElementById('btnStartDh');
-  btn.disabled = true; btn.textContent = 'Memverifikasi & Handshake...';
+  btn.disabled = true; btn.textContent = 'Verifying & Handshaking...';
   try {
     const skC = randBytes(32), pkC = x25519Pub(skC), rc = randBytes(16);
     const commit = sha256(concatBytes(encUtf8('COMMIT'), pkC, rc));
@@ -365,14 +365,14 @@ async function startX25519Cbr() {
 
     const m2 = await apiPost('/api/dh/commit', payload);
     if (!m2.ok) {
-      setLocalUserAlert(m2.msg || 'Verifikasi PIN atau commit ditolak.', 'err', 8000);
+      setLocalUserAlert(m2.msg || 'PIN verification or commit rejected.', 'err', 8000);
       document.getElementById('cardPinInput').value = '';
       return;
     }
     const pkS = hexToBytes(m2.pkServer), rs = hexToBytes(m2.rs), kX = x25519(skC, pkS);
-    if (kX.every(b => b === 0)) { setLocalUserAlert('Kunci X25519 tidak valid.', 'err', 8000); return; }
+    if (kX.every(b => b === 0)) { setLocalUserAlert('Invalid X25519 shared key.', 'err', 8000); return; }
     const m3 = await apiPost('/api/dh/reveal', { rc: bytesToHex(rc) });
-    if (!m3.ok) { setLocalUserAlert(m3.msg || 'Reveal gagal.', 'err', 8000); return; }
+    if (!m3.ok) { setLocalUserAlert(m3.msg || 'Commitment reveal failed.', 'err', 8000); return; }
 
     localKx25519 = kX; localRc = rc; localRs = rs;
     const sasDig = sha256(concatBytes(encUtf8('SAS8'), pkC, pkS, rc, rs, encUtf8(m2.uid)));
@@ -381,18 +381,18 @@ async function startX25519Cbr() {
     clearLocalUserAlert();
     pollState();
   } catch (e) {
-    setLocalUserAlert('Gagal terhubung ke perangkat.', 'err', 6000);
+    setLocalUserAlert('Unable to reach device.', 'err', 6000);
   } finally {
-    btn.disabled = false; btn.textContent = 'Verifikasi PIN & Mulai Handshake';
+    btn.disabled = false; btn.textContent = 'Verify PIN & Start Handshake';
   }
 }
 
 function openLiFiTransmitter() {
-  if (!localSas8) { setLocalUserAlert('Selesaikan verifikasi PIN & X25519 terlebih dahulu.', 'warn', 6000); return; }
+  if (!localSas8) { setLocalUserAlert('Complete PIN & X25519 verification first.', 'warn', 6000); return; }
   const ov = document.getElementById('lifiOverlay');
   ov.classList.remove('flashing-white'); ov.style.display = 'flex';
-  document.getElementById('apertureTitle').textContent = 'Ketuk untuk Mulai';
-  document.getElementById('apertureSub').textContent = 'Tahan posisi selama 5 detik hingga seluruh 8 bit selesai dipindai';
+  document.getElementById('apertureTitle').textContent = 'Tap to Begin';
+  document.getElementById('apertureSub').textContent = 'Hold steady for 5 seconds until all 8 bits complete';
   for (let i = 0; i < 9; i++) document.getElementById('wf' + i).classList.remove('sent');
 }
 function closeLiFiTransmitter(force = false) {
@@ -413,17 +413,17 @@ async function fireOpticalSas8() {
   const ttl = document.getElementById('apertureTitle'), sub = document.getElementById('apertureSub');
   document.getElementById('btnCancelLifi').disabled = true;
   for (let i = 0; i < 9; i++) document.getElementById('wf' + i).classList.remove('sent');
-  ov.classList.remove('flashing-white'); ttl.textContent = 'Tahan posisi...'; sub.textContent = 'Menyiapkan sensor';
+  ov.classList.remove('flashing-white'); ttl.textContent = 'Hold steady...'; sub.textContent = 'Calibrating dark baseline';
   await sleepMs(450);
   if (abortLifiTx) { closeLiFiTransmitter(true); return; }
-  ttl.textContent = 'SYNC'; sub.textContent = 'Sinkronisasi optik';
+  ttl.textContent = 'SYNC'; sub.textContent = 'Optical frame sync';
   ov.classList.add('flashing-white'); await sleepMs(920);
   ov.classList.remove('flashing-white'); document.getElementById('wf0').classList.add('sent');
   await sleepMs(240);
   for (let b = 7; b >= 0; b--) {
     if (abortLifiTx) { closeLiFiTransmitter(true); return; }
     const bit = (localSas8 >> b) & 1, pulseMs = bit ? 560 : 160, cell = 8 - b;
-    ttl.textContent = 'SAS ' + cell + '/8'; sub.textContent = 'Jangan angkat layar';
+    ttl.textContent = 'SAS ' + cell + '/8'; sub.textContent = 'Keep screen over sensor';
     ov.classList.add('flashing-white'); await sleepMs(pulseMs);
     ov.classList.remove('flashing-white'); document.getElementById('wf' + cell).classList.add('sent');
     await sleepMs(240);
@@ -436,7 +436,7 @@ async function fireOpticalSas8() {
 function copyUniqueCode() {
   const c = document.getElementById('lblUniqueCode').textContent, btn = document.getElementById('btnCopyCode');
   if (navigator.clipboard && c) navigator.clipboard.writeText(c).catch(() => {});
-  btn.textContent = 'Tersalin'; setTimeout(() => { btn.textContent = 'Salin'; }, 1600);
+  btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
 }
 
 async function pollState() {
@@ -447,14 +447,12 @@ async function pollState() {
     const res = await fetchTimeout('/api/state', { cache: 'no-store' }, 2500);
     const s = await res.json();
     document.getElementById('connPill').classList.remove('off');
-    document.getElementById('connText').textContent = 'Terhubung';
+    document.getElementById('connText').textContent = 'Connected';
 
-    // Tutup paksa overlay Li-Fi jika sesi sudah timeout / alarm / kembali IDLE
     if (s.mode !== 'WAIT_LIFI' && document.getElementById('lifiOverlay').style.display === 'flex') {
       closeLiFiTransmitter(true);
     }
 
-    // Sinkronisasi alert: server alert (auto-hilang 10 dtk / saat tap baru) vs local alert (auto-hilang 8 dtk)
     if (s.userAlert && s.userAlertSeq && s.userAlertSeq !== dismissedServerSeq) {
       activeServerSeq = s.userAlertSeq;
       renderUserAlert(s.userAlert, 'err');
@@ -505,7 +503,7 @@ async function pollState() {
         document.getElementById('lblUniqueCode').textContent = decoded.code;
         document.getElementById('lblDecTime').textContent = decoded.time;
         document.getElementById('lblRollingInfo').textContent =
-          'Pemegang: ' + decoded.owner + ' · Kunci EEPROM dirotasi ke generasi #' + decoded.gen + '.';
+          'Cardholder: ' + decoded.owner + ' · EEPROM key rotated to generation #' + decoded.gen + '.';
         document.getElementById('decryptedCard').classList.remove('hidden');
         clearLocalUserAlert();
       }
@@ -521,7 +519,7 @@ async function pollState() {
     lastMode = s.mode;
   } catch (e) {
     document.getElementById('connPill').classList.add('off');
-    document.getElementById('connText').textContent = 'Terputus';
+    document.getElementById('connText').textContent = 'Disconnected';
   } finally {
     pollInFlight = false;
     pollTimer = setTimeout(pollState, 500);
@@ -535,17 +533,17 @@ pollState();
 )rawliteral";
 
 // ============================================================================
-// 2. KONSOL ADMINISTRATOR — http://192.168.4.1/admin
-//    Autentikasi Challenge-Response, pendaftaran kartu + PIN pemegang,
-//    pembaruan pesan ECIES per kartu, kalibrasi sensor, & manajemen pesan status.
+// 2. ADMINISTRATOR CONSOLE — http://192.168.4.1/admin
+//    Challenge-Response auth, card + PIN provisioning, per-card ECIES updates,
+//    LDR/buzzer calibration, and audit logs.
 // ============================================================================
 const char ADMIN_HTML[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TriVault · Konsol Administrator</title>
+<title>TriVault · Admin Console</title>
 <style>
 :root {
   --bg: #F4F6F9; --surface: #FFFFFF; --surface-subtle: #F8FAFC;
@@ -617,75 +615,75 @@ tr:last-child td { border-bottom: none; }
       </div>
       <div>
         <div class="brand-name">TriVault Admin</div>
-        <div class="brand-sub">Konsol Pengelola Kartu &amp; Perangkat</div>
+        <div class="brand-sub">Card Provisioning &amp; Device Console</div>
       </div>
     </div>
-    <div id="connPill" class="conn-pill"><span class="conn-dot"></span><span id="connText">Terhubung</span></div>
+    <div id="connPill" class="conn-pill"><span class="conn-dot"></span><span id="connText">Connected</span></div>
   </div>
 </header>
 
 <main class="wrap">
   <div id="adminAlert" class="notice hidden">
     <span id="adminAlertText"></span>
-    <button class="notice-x" onclick="dismissAdminAlert()" aria-label="Tutup">&times;</button>
+    <button class="notice-x" onclick="dismissAdminAlert()" aria-label="Close">&times;</button>
   </div>
 
   <div id="adminLoginBox" class="panel">
     <div class="panel-section">
-      <h2>Akses Administrator (Challenge-Response)</h2>
-      <p class="desc">PIN pengelola diverifikasi melalui hash tantangan sekali pakai tanpa dikirim sebagai teks polos.</p>
+      <h2>Administrator Sign-In (Challenge-Response)</h2>
+      <p class="desc">Administrator PIN is verified using a single-use cryptographic challenge hash without transmitting plaintext.</p>
       <div class="field">
-        <label for="pinInput">PIN Administrator</label>
+        <label for="pinInput">Administrator PIN</label>
         <input id="pinInput" type="password" inputmode="numeric" class="mono-num" oninput="clearLocalAdminNotice()">
       </div>
-      <button class="btn btn-primary" onclick="unlockAdmin()">Masuk Admin</button>
+      <button class="btn btn-primary" onclick="unlockAdmin()">Sign In</button>
     </div>
   </div>
 
   <div id="adminMainWrap" class="hidden">
     <div class="subtabs">
-      <button id="subCards" class="subtab-btn active" onclick="switchAdminSub('cards')">Kartu &amp; Sensor</button>
-      <button id="subDoc" class="subtab-btn" onclick="switchAdminSub('doc')">Pesan per Kartu</button>
-      <button id="subAudit" class="subtab-btn" onclick="switchAdminSub('audit')">Log Audit</button>
+      <button id="subCards" class="subtab-btn active" onclick="switchAdminSub('cards')">Cards &amp; Sensors</button>
+      <button id="subDoc" class="subtab-btn" onclick="switchAdminSub('doc')">Per-Card Archive</button>
+      <button id="subAudit" class="subtab-btn" onclick="switchAdminSub('audit')">Audit Log</button>
     </div>
 
     <div id="admSubCards">
       <div class="panel">
         <div class="panel-section">
-          <h2>Daftarkan Kartu Akses Baru</h2>
-          <p class="desc">Menulis kunci Sektor 1 terdiversifikasi, kunci privat ECIES, PIN pemegang kartu, serta menyegel pesan awal secara terenkripsi.</p>
+          <h2>Provision New Access Card</h2>
+          <p class="desc">Writes diversified Sector 1 keys, ECIES private key, cardholder PIN verifier, and seals the initial encrypted payload.</p>
           <div class="grid-2">
-            <div class="field"><label for="regLabel">Nama Pemegang Kartu</label><input id="regLabel" type="text" maxlength="40" oninput="clearLocalAdminNotice()"></div>
-            <div class="field"><label for="regPin">PIN Kartu (4–6 Digit)</label><input id="regPin" type="password" inputmode="numeric" maxlength="6" class="mono-num" oninput="clearLocalAdminNotice()"></div>
+            <div class="field"><label for="regLabel">Cardholder Name</label><input id="regLabel" type="text" maxlength="40" oninput="clearLocalAdminNotice()"></div>
+            <div class="field"><label for="regPin">Card PIN (4–6 Digits)</label><input id="regPin" type="password" inputmode="numeric" maxlength="6" class="mono-num" oninput="clearLocalAdminNotice()"></div>
           </div>
-          <div class="field"><label for="regTitle">Judul Arsip (Opsional)</label><input id="regTitle" type="text" maxlength="60"></div>
-          <div class="field"><label for="regBody">Isi Pesan Rahasia (Opsional, maks 240 karakter)</label><textarea id="regBody" rows="2" maxlength="240"></textarea></div>
-          <button class="btn btn-primary" onclick="startProvisionCard()">Daftarkan &amp; Segel ke Kartu</button>
+          <div class="field"><label for="regTitle">Archive Title (Optional)</label><input id="regTitle" type="text" maxlength="60"></div>
+          <div class="field"><label for="regBody">Confidential Message (Optional, max 240 chars)</label><textarea id="regBody" rows="2" maxlength="240"></textarea></div>
+          <button class="btn btn-primary" onclick="startProvisionCard()">Provision &amp; Seal Card</button>
           <div id="provBanner" class="notice warn hidden" style="margin-top:12px;margin-bottom:0;"></div>
         </div>
         <div class="panel-section">
-          <h2>Daftar Kartu Terdaftar</h2>
+          <h2>Registered Access Cards</h2>
           <div class="table-wrap">
-            <table><thead><tr><th>Pemegang</th><th>UID</th><th>Status</th><th></th></tr></thead><tbody id="tblCards"></tbody></table>
+            <table><thead><tr><th>Cardholder</th><th>UID</th><th>Status</th><th></th></tr></thead><tbody id="tblCards"></tbody></table>
           </div>
         </div>
         <div class="panel-section">
-          <h2>Kalibrasi Sensor Cahaya (LDR)</h2>
+          <h2>Optical Sensor Calibration (LDR)</h2>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <div><div style="font-size:13.5px;font-weight:600;">Pembacaan Pin DO</div><div style="font-size:12px;color:var(--ink-muted);">Tutup LDR dengan layar hitam hingga status Gelap.</div></div>
-            <span id="ldrBadge" class="pill pill-wait">Gelap</span>
+            <div><div style="font-size:13.5px;font-weight:600;">DO Pin Reading</div><div style="font-size:12px;color:var(--ink-muted);">Cover LDR with a black screen until status reads Dark.</div></div>
+            <span id="ldrBadge" class="pill pill-wait">Dark</span>
           </div>
-          <button class="btn btn-secondary btn-sm" style="margin-top:10px;" onclick="toggleLdrPolarity()">Balik Polaritas DO</button>
+          <button class="btn btn-secondary btn-sm" style="margin-top:10px;" onclick="toggleLdrPolarity()">Invert DO Polarity</button>
         </div>
         <div class="panel-section">
-          <h2>Tes &amp; Mode Buzzer (GPIO 25)</h2>
+          <h2>Buzzer Driver &amp; Test (GPIO 25)</h2>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
-            <div><div style="font-size:13.5px;font-weight:600;">Mode Penggerak Buzzer</div><div style="font-size:12px;color:var(--ink-muted);">Ganti mode jika buzzer pasif atau modul active-LOW.</div></div>
-            <span id="buzBadge" class="pill pill-wait">Nada 2.4 kHz</span>
+            <div><div style="font-size:13.5px;font-weight:600;">Driver Mode</div><div style="font-size:12px;color:var(--ink-muted);">Switch mode for passive or active-LOW buzzer modules.</div></div>
+            <span id="buzBadge" class="pill pill-wait">Tone 2.4 kHz</span>
           </div>
           <div style="display:flex;gap:8px;margin-top:10px;">
-            <button class="btn btn-secondary btn-sm" onclick="testBuzzer()">Tes Buzzer</button>
-            <button class="btn btn-secondary btn-sm" onclick="cycleBuzzerMode()">Ganti Mode</button>
+            <button class="btn btn-secondary btn-sm" onclick="testBuzzer()">Test Buzzer</button>
+            <button class="btn btn-secondary btn-sm" onclick="cycleBuzzerMode()">Switch Mode</button>
           </div>
         </div>
       </div>
@@ -694,12 +692,12 @@ tr:last-child td { border-bottom: none; }
     <div id="admSubDoc" class="hidden">
       <div class="panel">
         <div class="panel-section">
-          <h2>Perbarui Pesan Terenkripsi per Kartu</h2>
-          <p class="desc">Pesan langsung disegel menggunakan kunci publik kartu (ECIES Sealed Box) tanpa perlu kartu fisik di meja, dan tidak pernah disimpan sebagai teks polos.</p>
-          <div class="field"><label for="admCardSelect">Pilih Kartu Tujuan</label><select id="admCardSelect" onchange="onCardSelectChange()"></select></div>
-          <div class="field"><label for="admDocTitle">Judul Arsip</label><input id="admDocTitle" type="text" maxlength="60"></div>
-          <div class="field"><label for="admDocBody">Isi Pesan Rahasia Baru (maks 240 karakter)</label><textarea id="admDocBody" rows="4" maxlength="240"></textarea></div>
-          <button class="btn btn-primary" onclick="saveVaultDoc()">Enkripsi &amp; Simpan Pesan</button>
+          <h2>Update Per-Card Encrypted Archive</h2>
+          <p class="desc">Messages are sealed immediately using the card's public key (ECIES Sealed Box) without requiring the physical card.</p>
+          <div class="field"><label for="admCardSelect">Target Card</label><select id="admCardSelect" onchange="onCardSelectChange()"></select></div>
+          <div class="field"><label for="admDocTitle">Archive Title</label><input id="admDocTitle" type="text" maxlength="60"></div>
+          <div class="field"><label for="admDocBody">New Confidential Message (max 240 chars)</label><textarea id="admDocBody" rows="4" maxlength="240"></textarea></div>
+          <button class="btn btn-primary" onclick="saveVaultDoc()">Encrypt &amp; Seal Message</button>
         </div>
       </div>
     </div>
@@ -707,10 +705,10 @@ tr:last-child td { border-bottom: none; }
     <div id="admSubAudit" class="hidden">
       <div class="panel">
         <div class="panel-section" style="display:flex;justify-content:space-between;align-items:center;">
-          <h2 style="margin-bottom:0;">Audit Keamanan &amp; Akses</h2>
-          <button class="btn btn-secondary btn-sm" onclick="resetAuditLogs()">Bersihkan Log</button>
+          <h2 style="margin-bottom:0;">Security &amp; Access Audit</h2>
+          <button class="btn btn-secondary btn-sm" onclick="resetAuditLogs()">Clear Logs</button>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Waktu</th><th>Kategori</th><th>Keterangan</th></tr></thead><tbody id="tblAudit"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Time</th><th>Category</th><th>Detail</th></tr></thead><tbody id="tblAudit"></tbody></table></div>
       </div>
     </div>
   </div>
@@ -826,26 +824,26 @@ async function apiPost(path, obj) {
     adminToken = '';
     document.getElementById('adminLoginBox').classList.remove('hidden');
     document.getElementById('adminMainWrap').classList.add('hidden');
-    setLocalAdminNotice('Sesi administrator kedaluwarsa. Silakan masuk kembali.', 'warn', 9000);
+    setLocalAdminNotice('Administrator session expired. Please sign in again.', 'warn', 9000);
   }
   return data;
 }
 
 async function unlockAdmin() {
   const pin = document.getElementById('pinInput').value.trim();
-  if (!pin) { setLocalAdminNotice('Masukkan PIN Administrator terlebih dahulu.', 'warn', 6000); return; }
+  if (!pin) { setLocalAdminNotice('Enter the Administrator PIN first.', 'warn', 6000); return; }
   try {
-    const ch = await (await fetch('/api/admin/challenge', { cache: 'no-store' })).json();
+    const ch = await (await fetchTimeout('/api/admin/challenge', { cache: 'no-store' }, 3000)).json();
     const proof = bytesToHex(sha256(concatBytes(encUtf8('ADM'), encUtf8(pin), encUtf8(ch.nonce))));
     const res = await apiPost('/api/admin/login', { proof });
-    if (!res.ok) { setLocalAdminNotice(res.msg || 'PIN Administrator tidak sesuai.', 'err', 7000); return; }
+    if (!res.ok) { setLocalAdminNotice(res.msg || 'Incorrect Administrator PIN.', 'err', 7000); return; }
     adminToken = res.token;
     document.getElementById('pinInput').value = '';
     clearLocalAdminNotice();
     docFormLoaded = false;
     pollState();
   } catch (e) {
-    setLocalAdminNotice('Gagal menghubungi perangkat.', 'err', 6000);
+    setLocalAdminNotice('Unable to reach device.', 'err', 6000);
   }
 }
 
@@ -854,22 +852,22 @@ async function startProvisionCard() {
   const pin = document.getElementById('regPin').value.trim();
   const title = document.getElementById('regTitle').value.trim();
   const body = document.getElementById('regBody').value.trim();
-  if (!label) { setLocalAdminNotice('Isi nama pemegang kartu terlebih dahulu.', 'warn', 6000); return; }
-  if (!/^\d{4,6}$/.test(pin)) { setLocalAdminNotice('PIN kartu wajib 4 hingga 6 digit angka.', 'warn', 6000); return; }
+  if (!label) { setLocalAdminNotice('Enter a cardholder name first.', 'warn', 6000); return; }
+  if (!/^\d{4,6}$/.test(pin)) { setLocalAdminNotice('Card PIN must be 4 to 6 numeric digits.', 'warn', 6000); return; }
   const res = await apiPost('/api/admin/provision', { label, pin, title, body });
-  if (!res.ok) setLocalAdminNotice(res.msg || 'Gagal memulai pendaftaran.', 'err', 7000);
+  if (!res.ok) setLocalAdminNotice(res.msg || 'Failed to start provisioning.', 'err', 7000);
   else clearLocalAdminNotice();
   pollState();
 }
 async function unquarantineCard(uid) { await apiPost('/api/admin/unquarantine', { uid }); pollState(); }
-async function deleteCard(uid) { if (!confirm('Hapus kartu ' + uid + '?')) return; await apiPost('/api/admin/delete_card', { uid }); pollState(); }
+async function deleteCard(uid) { if (!confirm('Remove card ' + uid + '?')) return; await apiPost('/api/admin/delete_card', { uid }); pollState(); }
 async function saveVaultDoc() {
   const uid = document.getElementById('admCardSelect').value;
   const title = document.getElementById('admDocTitle').value.trim();
   const body = document.getElementById('admDocBody').value.trim();
-  if (!uid) { setLocalAdminNotice('Belum ada kartu terdaftar.', 'warn', 6000); return; }
+  if (!uid) { setLocalAdminNotice('No registered cards available.', 'warn', 6000); return; }
   const res = await apiPost('/api/admin/doc', { uid, title, body });
-  if (!res.ok) setLocalAdminNotice(res.msg || 'Gagal menyimpan pesan.', 'err', 7000);
+  if (!res.ok) setLocalAdminNotice(res.msg || 'Failed to seal message.', 'err', 7000);
   else { document.getElementById('admDocBody').value = ''; clearLocalAdminNotice(); }
   pollState();
 }
@@ -887,7 +885,7 @@ async function pollState() {
     const res = await fetchTimeout('/api/state', { cache: 'no-store', headers: hdrs }, 2500);
     const s = await res.json();
     document.getElementById('connPill').classList.remove('off');
-    document.getElementById('connText').textContent = 'Terhubung';
+    document.getElementById('connText').textContent = 'Connected';
 
     if (s.admin) {
       document.getElementById('adminLoginBox').classList.add('hidden');
@@ -913,16 +911,16 @@ async function pollState() {
       wasProvisioning = (s.mode === 'PROVISION');
 
       const lb = document.getElementById('ldrBadge');
-      lb.textContent = s.ldrBright ? 'Terang' : 'Gelap';
+      lb.textContent = s.ldrBright ? 'Bright' : 'Dark';
       lb.className = 'pill ' + (s.ldrBright ? 'pill-ok' : 'pill-wait');
-      const bmNames = ['Nada 2.4 kHz', 'DC Active-HIGH', 'DC Active-LOW'];
+      const bmNames = ['Tone 2.4 kHz', 'DC Active-HIGH', 'DC Active-LOW'];
       document.getElementById('buzBadge').textContent = bmNames[s.admin.buzzerMode || 0];
 
       cachedCards = s.admin.cards || [];
       const sel = document.getElementById('admCardSelect');
       const prevSel = sel.value;
       sel.innerHTML = cachedCards.length === 0
-        ? '<option value="">Belum ada kartu terdaftar</option>'
+        ? '<option value="">No registered cards</option>'
         : cachedCards.map(c => `<option value="${esc(c.uid)}">${esc(c.label)} (${esc(c.uid)})</option>`).join('');
       if (prevSel && cachedCards.some(c => c.uid === prevSel)) sel.value = prevSel;
       if (!docFormLoaded && cachedCards.length > 0) {
@@ -934,36 +932,36 @@ async function pollState() {
       const pb = document.getElementById('provBanner');
       if (s.mode === 'PROVISION') {
         pb.classList.remove('hidden');
-        pb.textContent = 'Tempelkan kartu MIFARE Classic untuk ' + s.provLabel + ' (' + s.remSec + ' dtk)...';
+        pb.textContent = 'Tap MIFARE Classic card for ' + s.provLabel + ' (' + s.remSec + 's)...';
       } else pb.classList.add('hidden');
 
       const tc = document.getElementById('tblCards');
       tc.innerHTML = cachedCards.length === 0
-        ? '<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:16px;">Belum ada kartu terdaftar.</td></tr>'
+        ? '<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:16px;">No registered cards yet.</td></tr>'
         : cachedCards.map(c => `
           <tr>
             <td><strong>${esc(c.label)}</strong></td>
             <td class="mono-num">${esc(c.uid)}</td>
-            <td>${c.quarantined ? '<span class="pill pill-err">KARANTINA</span>' : '<span class="pill pill-ok">Gen #' + c.gen + (c.hasPin ? ' · PIN' : '') + '</span>'}</td>
+            <td>${c.quarantined ? '<span class="pill pill-err">QUARANTINED</span>' : '<span class="pill pill-ok">Gen #' + c.gen + (c.hasPin ? ' · PIN' : '') + '</span>'}</td>
             <td style="text-align:right;white-space:nowrap;">
-              ${c.quarantined ? `<button class="btn btn-secondary btn-sm" onclick="unquarantineCard('${esc(c.uid)}')">Buka</button> ` : ''}
-              <button class="btn btn-secondary btn-sm" onclick="deleteCard('${esc(c.uid)}')">Hapus</button>
+              ${c.quarantined ? `<button class="btn btn-secondary btn-sm" onclick="unquarantineCard('${esc(c.uid)}')">Unlock</button> ` : ''}
+              <button class="btn btn-secondary btn-sm" onclick="deleteCard('${esc(c.uid)}')">Remove</button>
             </td>
           </tr>`).join('');
 
       const ta = document.getElementById('tblAudit');
       ta.innerHTML = (!s.audits || s.audits.length === 0)
-        ? '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:16px;">Belum ada catatan audit.</td></tr>'
+        ? '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:16px;">No audit events recorded.</td></tr>'
         : s.audits.map(a => `<tr><td class="mono-num" style="white-space:nowrap;color:var(--ink-muted);">${esc(a.time)}</td><td><span class="pill ${a.ok?'pill-ok':'pill-err'}">${esc(a.type)}</span></td><td>${esc(a.detail)}</td></tr>`).join('');
     } else if (adminToken) {
       adminToken = '';
       document.getElementById('adminLoginBox').classList.remove('hidden');
       document.getElementById('adminMainWrap').classList.add('hidden');
-      setLocalAdminNotice('Sesi administrator kedaluwarsa. Silakan masuk kembali.', 'warn', 9000);
+      setLocalAdminNotice('Administrator session expired. Please sign in again.', 'warn', 9000);
     }
   } catch (e) {
     document.getElementById('connPill').classList.add('off');
-    document.getElementById('connText').textContent = 'Terputus';
+    document.getElementById('connText').textContent = 'Disconnected';
   } finally {
     pollInFlight = false;
     pollTimer = setTimeout(pollState, 500);
@@ -978,16 +976,16 @@ pollState();
 )rawliteral";
 
 // ============================================================================
-// 3. LIVE TRACKER & PACKET SNIFFER — http://192.168.4.1/tracker
-//    Pemantau status perangkat, paket Wi-Fi 2.4 GHz, audit real-time, & alert TTL.
+// 3. LIVE TRACKER & WI-FI TRAFFIC MIRROR — http://192.168.4.1/tracker
+//    Real-time node state, LDR telemetry, 2.4 GHz payload mirror, & audit feed.
 // ============================================================================
 const char TRACKER_HTML[] PROGMEM = R"rawliteral(
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>TriVault · Live Tracker &amp; Sniffer</title>
+<title>TriVault · Live Tracker &amp; Traffic Mirror</title>
 <style>
 :root {
   --bg: #F4F6F9; --surface: #FFFFFF; --surface-subtle: #F8FAFC;
@@ -1053,43 +1051,43 @@ tr:last-child td { border-bottom: none; }
       </div>
       <div>
         <div class="brand-name">TriVault Tracker</div>
-        <div class="brand-sub">Pemantau Paket Wi-Fi 2.4 GHz &amp; Insiden Keamanan</div>
+        <div class="brand-sub">2.4 GHz Wi-Fi Traffic Mirror &amp; Security Telemetry</div>
       </div>
     </div>
-    <div id="connPill" class="conn-pill"><span class="conn-dot"></span><span id="connText">Terhubung</span></div>
+    <div id="connPill" class="conn-pill"><span class="conn-dot"></span><span id="connText">Connected</span></div>
   </div>
 </header>
 
 <main class="wrap">
   <div id="trackerAlert" class="notice err hidden">
     <span id="trackerAlertText"></span>
-    <button class="notice-x" onclick="dismissTrackerAlert()" aria-label="Tutup">&times;</button>
+    <button class="notice-x" onclick="dismissTrackerAlert()" aria-label="Close">&times;</button>
   </div>
 
   <div class="stat-grid">
     <div class="stat-card">
-      <span class="stat-label">Status Perangkat</span>
+      <span class="stat-label">Node State</span>
       <span id="modeBadge" class="pill pill-wait">IDLE</span>
     </div>
     <div class="stat-card">
-      <span class="stat-label">Sensor Cahaya (LDR)</span>
-      <span id="ldrBadge" class="pill pill-wait">Gelap</span>
+      <span class="stat-label">Optical Sensor (LDR)</span>
+      <span id="ldrBadge" class="pill pill-wait">Dark</span>
     </div>
   </div>
 
   <div class="panel">
     <div class="panel-section">
-      <h2>Tangkapan Lalu Lintas Wi-Fi 2.4 GHz</h2>
-      <p class="desc">Menampilkan paket mentah di udara. Penyadap jaringan hanya melihat pertukaran kunci X25519 Commit-Before-Reveal dan ciphertext acak.</p>
-      <div id="snifferLog" class="sniffer-box"><div style="color:#64748B;">Belum ada paket pada sesi ini.</div></div>
+      <h2>2.4 GHz Wi-Fi Payload Mirror</h2>
+      <p class="desc">Displays live over-the-air protocol payloads. Network eavesdroppers observe only X25519 Commit-Before-Reveal exchanges, PIN proofs, and random ciphertext.</p>
+      <div id="snifferLog" class="sniffer-box"><div style="color:#64748B;">No packets captured in this session yet.</div></div>
     </div>
   </div>
 
   <div class="panel">
     <div class="panel-section">
-      <h2>Log Kejadian &amp; Audit Keamanan</h2>
+      <h2>Security Event &amp; Audit Feed</h2>
       <div class="table-wrap">
-        <table><thead><tr><th>Waktu</th><th>Kategori</th><th>Keterangan</th></tr></thead><tbody id="tblAudit"></tbody></table>
+        <table><thead><tr><th>Time</th><th>Category</th><th>Detail</th></tr></thead><tbody id="tblAudit"></tbody></table>
       </div>
     </div>
   </div>
@@ -1121,7 +1119,7 @@ async function pollState() {
     const res = await fetchTimeout('/api/state', { cache: 'no-store' }, 2500);
     const s = await res.json();
     document.getElementById('connPill').classList.remove('off');
-    document.getElementById('connText').textContent = 'Terhubung';
+    document.getElementById('connText').textContent = 'Connected';
 
     const al = document.getElementById('trackerAlert');
     if (s.trackerAlert && s.trackerAlertSeq && s.trackerAlertSeq !== dismissedTrackerSeq) {
@@ -1138,23 +1136,23 @@ async function pollState() {
     mb.className = 'pill ' + (s.mode === 'UNLOCKED' ? 'pill-ok' : s.mode === 'ALARM' ? 'pill-err' : s.mode === 'IDLE' ? 'pill-wait' : 'pill-warn');
 
     const lb = document.getElementById('ldrBadge');
-    lb.textContent = s.ldrBright ? 'Terang' : 'Gelap';
+    lb.textContent = s.ldrBright ? 'Bright' : 'Dark';
     lb.className = 'pill ' + (s.ldrBright ? 'pill-ok' : 'pill-wait');
 
     const sn = document.getElementById('snifferLog');
     if (s.packets && s.packets.length > 0) {
       sn.innerHTML = s.packets.map(p => `<div class="pkt-row"><div class="pkt-meta">[${esc(p.time)}] ${esc(p.dir)} · ${esc(p.label)}</div><div class="pkt-hex">${esc(p.hex)}</div></div>`).join('');
     } else {
-      sn.innerHTML = '<div style="color:#64748B;">Belum ada paket pada sesi ini.</div>';
+      sn.innerHTML = '<div style="color:#64748B;">No packets captured in this session yet.</div>';
     }
 
     const ta = document.getElementById('tblAudit');
     ta.innerHTML = (!s.audits || s.audits.length === 0)
-      ? '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:16px;">Belum ada catatan audit.</td></tr>'
+      ? '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:16px;">No audit events recorded.</td></tr>'
       : s.audits.map(a => `<tr><td class="mono-num" style="white-space:nowrap;color:var(--ink-muted);">${esc(a.time)}</td><td><span class="pill ${a.ok?'pill-ok':'pill-err'}">${esc(a.type)}</span></td><td>${esc(a.detail)}</td></tr>`).join('');
   } catch (e) {
     document.getElementById('connPill').classList.add('off');
-    document.getElementById('connText').textContent = 'Terputus';
+    document.getElementById('connText').textContent = 'Disconnected';
   } finally {
     pollInFlight = false;
     pollTimer = setTimeout(pollState, 500);

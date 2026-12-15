@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+  <defs>
+    <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#1E3A5F"/>
+    </marker>
+    <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#115E59"/>
+    </marker>
+    <marker id="arrSlate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Pure White Academic Canvas -->
+  <rect width="1120" height="560" fill="#FFFFFF"/>
+  <rect x="12" y="12" width="1096" height="536" rx="6" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- Figure Header -->
+  <text x="36" y="46" fill="#0F172A" font-size="16" font-weight="700" letter-spacing="-0.2">TriVault — Four-Factor Tri-Band Physical-Layer Zero-Trust Architecture</text>
+  <text x="36" y="66" fill="#64748B" font-size="11.5">Air-gapped cryptographic vault binding 13.56 MHz RFID, per-card PIN proof, 2.4 GHz X25519 3-Move CBR, and 8-bit optical SAS</text>
+  <line x1="36" y1="80" x2="1084" y2="80" stroke="#E2E8F0" stroke-width="1"/>
+
+  <!-- ==================== COLUMN 1: MIFARE CARD ==================== -->
+  <rect x="36" y="104" width="236" height="316" rx="6" fill="#F8FAFC" stroke="#1E3A5F" stroke-width="1.4"/>
+  <rect x="36" y="104" width="236" height="34" rx="6" fill="#1E3A5F"/>
+  <rect x="36" y="128" width="236" height="10" fill="#1E3A5F"/>
+  <text x="154" y="126" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" letter-spacing="0.3">1. MIFARE CLASSIC 1K CARD</text>
+
+  <text x="52" y="158" fill="#475569" font-size="10.5" font-weight="600">Sector 1 EEPROM (Diversified)</text>
+
+  <rect x="50" y="168" width="208" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="62" y="186" fill="#0F172A" font-size="11" font-weight="700">Block 4 — Rolling Key</text>
+  <text x="62" y="202" fill="#475569" font-size="10" font-family="Consolas, monospace">128-bit active / pending key</text>
+  <text x="62" y="216" fill="#64748B" font-size="9.5">Strict write-abort · 3-strike quarantine</text>
+
+  <rect x="50" y="236" width="208" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="62" y="254" fill="#0F172A" font-size="11" font-weight="700">Blocks 5–6 — ECIES Private Key</text>
+  <text x="62" y="270" fill="#475569" font-size="10" font-family="Consolas, monospace">sk_card (256-bit X25519)</text>
+  <text x="62" y="284" fill="#64748B" font-size="9.5">Never stored in ESP32 NVS Flash</text>
+
+  <rect x="50" y="304" width="208" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="62" y="322" fill="#0F172A" font-size="11" font-weight="700">Block 7 — Sector Trailer</text>
+  <text x="62" y="338" fill="#475569" font-size="10" font-family="Consolas, monospace">divKeyA / divKeyB per UID</text>
+  <text x="62" y="352" fill="#64748B" font-size="9.5">Rejects factory default 0xFF..FF</text>
+
+  <text x="154" y="396" text-anchor="middle" fill="#64748B" font-size="9.5" font-style="italic">Possession Factor (13.56 MHz)</text>
+
+  <!-- ==================== COLUMN 2: ESP32 NODE ==================== -->
+  <rect x="392" y="104" width="336" height="316" rx="6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.6"/>
+  <rect x="392" y="104" width="336" height="34" rx="6" fill="#0F172A"/>
+  <rect x="392" y="128" width="336" height="10" fill="#0F172A"/>
+  <text x="560" y="126" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" letter-spacing="0.3">2. ESP32-D0WD-V3 AIR-GAPPED NODE</text>
+
+  <!-- NVS Flash Sub-box -->
+  <rect x="408" y="152" width="304" height="82" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="420" y="170" fill="#0F172A" font-size="11" font-weight="700">NVS Flash Storage (Zero Plaintext At-Rest)</text>
+  <text x="420" y="186" fill="#334155" font-size="9.8" font-family="Consolas, monospace">ECIES Box: ePub, docNonce, docCipher, HMAC</text>
+  <text x="420" y="201" fill="#334155" font-size="9.8" font-family="Consolas, monospace">Per-Card : pk_card, pinSalt, pinHash[32]</text>
+  <text x="420" y="216" fill="#334155" font-size="9.8" font-family="Consolas, monospace">Node Keys: masterSalt, nvsPepper (TRNG)</text>
+
+  <!-- Volatile RAM Sub-box -->
+  <rect x="408" y="244" width="304" height="86" rx="4" fill="#F0F4F8" stroke="#94A3B8" stroke-width="1"/>
+  <text x="420" y="262" fill="#1E3A5F" font-size="11" font-weight="700">Volatile Session Engine (Zeroized Post-Session)</text>
+  <text x="420" y="278" fill="#334155" font-size="9.8">1. Open per-card ECIES box &amp; verify HMAC-SHA256</text>
+  <text x="420" y="293" fill="#334155" font-size="9.8">2. Verify single-attempt PIN proof + X25519 CBR</text>
+  <text x="420" y="308" fill="#334155" font-size="9.8">3. Decode 8-bit optical SAS (170 ms guard band)</text>
+  <text x="420" y="323" fill="#334155" font-size="9.8">4. Derive K_session = SHA256("TRIBAND" || ...)</text>
+
+  <!-- Hardware I/O Sub-box -->
+  <rect x="408" y="340" width="304" height="64" rx="4" fill="#F0FDFA" stroke="#99F6E4" stroke-width="1"/>
+  <text x="420" y="358" fill="#115E59" font-size="11" font-weight="700">Physical-Layer I/O (Side-Channel Muted)</text>
+  <text x="420" y="374" fill="#334155" font-size="9.8" font-family="Consolas, monospace">RC522 SPI · LDR DO (GPIO 32) · Buzzer (GPIO 25)</text>
+  <text x="420" y="390" fill="#475569" font-size="9.5">LEDs: Idle Off · Yellow Progress · Green OK · Red Fault</text>
+
+  <!-- ==================== COLUMN 3: SMARTPHONE CLIENT ==================== -->
+  <rect x="848" y="104" width="236" height="316" rx="6" fill="#F8FAFC" stroke="#115E59" stroke-width="1.4"/>
+  <rect x="848" y="104" width="236" height="34" rx="6" fill="#115E59"/>
+  <rect x="848" y="128" width="236" height="10" fill="#115E59"/>
+  <text x="966" y="126" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700" letter-spacing="0.3">3. USER BROWSER CLIENT</text>
+
+  <text x="864" y="158" fill="#475569" font-size="10.5" font-weight="600">Zero-Install Offline Pure-JS</text>
+
+  <rect x="862" y="168" width="208" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="874" y="186" fill="#0F172A" font-size="11" font-weight="700">Knowledge + Ephemeral DH</text>
+  <text x="874" y="202" fill="#475569" font-size="10" font-family="Consolas, monospace">PIN Proof + X25519 (sk_C, pk_C)</text>
+  <text x="874" y="216" fill="#64748B" font-size="9.5">Zero plaintext PIN sent over Wi-Fi</text>
+
+  <rect x="862" y="236" width="208" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="874" y="254" fill="#0F172A" font-size="11" font-weight="700">Optical SAS Transmitter</text>
+  <text x="874" y="270" fill="#475569" font-size="10" font-family="Consolas, monospace">SYNC 920 ms · 0:160 · 1:560 ms</text>
+  <text x="874" y="284" fill="#64748B" font-size="9.5">1–2 cm Line-of-Sight anti-MitM OOB</text>
+
+  <rect x="862" y="304" width="208" height="58" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="874" y="322" fill="#0F172A" font-size="11" font-weight="700">Local Decryption Engine</text>
+  <text x="874" y="338" fill="#475569" font-size="10" font-family="Consolas, monospace">SHA-256-CTR(K_session, nonce)</text>
+  <text x="874" y="352" fill="#64748B" font-size="9.5">Displays plaintext &amp; code TV-XXXX-XXXX</text>
+
+  <text x="966" y="396" text-anchor="middle" fill="#64748B" font-size="9.5" font-style="italic">Proximity + Knowledge Factor</text>
+
+  <!-- ==================== PROTOCOL ARROWS ==================== -->
+  <!-- RFID <-> ESP32 -->
+  <line x1="274" y1="226" x2="389" y2="226" stroke="#1E3A5F" stroke-width="1.6" marker-start="url(#arrDark)" marker-end="url(#arrDark)"/>
+  <rect x="284" y="200" width="96" height="19" rx="3" fill="#F0F4F8" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="332" y="213" text-anchor="middle" fill="#1E3A5F" font-size="9.5" font-weight="700">13.56 MHz RFID</text>
+  <text x="332" y="242" text-anchor="middle" fill="#475569" font-size="9">Read sk_card</text>
+  <text x="332" y="254" text-anchor="middle" fill="#475569" font-size="9">Rotate Block 4</text>
+
+  <!-- ESP32 <-> Phone (Wi-Fi CBR) -->
+  <line x1="731" y1="196" x2="845" y2="196" stroke="#1E3A5F" stroke-width="1.6" marker-start="url(#arrDark)" marker-end="url(#arrDark)"/>
+  <rect x="740" y="170" width="96" height="19" rx="3" fill="#F0F4F8" stroke="#CBD5E1" stroke-width="0.8"/>
+  <text x="788" y="183" text-anchor="middle" fill="#1E3A5F" font-size="9.5" font-weight="700">2.4 GHz Wi-Fi</text>
+  <text x="788" y="211" text-anchor="middle" fill="#475569" font-size="9">Move 1–3 CBR</text>
+  <text x="788" y="223" text-anchor="middle" fill="#475569" font-size="9">+ PIN Proof</text>
+
+  <!-- Phone -> ESP32 (Li-Fi OOB) -->
+  <line x1="845" y1="272" x2="731" y2="272" stroke="#115E59" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arrTeal)"/>
+  <rect x="740" y="246" width="96" height="19" rx="3" fill="#F0FDFA" stroke="#99F6E4" stroke-width="0.8"/>
+  <text x="788" y="259" text-anchor="middle" fill="#115E59" font-size="9.5" font-weight="700">Li-Fi (~500 THz)</text>
+  <text x="788" y="287" text-anchor="middle" fill="#115E59" font-size="9">8-Bit Optical SAS</text>
+
+  <!-- ESP32 -> Phone (Ciphertext) -->
+  <line x1="731" y1="340" x2="845" y2="340" stroke="#475569" stroke-width="1.6" marker-end="url(#arrSlate)"/>
+  <text x="788" y="332" text-anchor="middle" fill="#334155" font-size="9.5" font-weight="700">Ciphertext Only</text>
+  <text x="788" y="355" text-anchor="middle" fill="#64748B" font-size="8.8">Nonce + SHA256-CTR</text>
+
+  <!-- ==================== BOTTOM STRIP: ISOLATED ENDPOINTS ==================== -->
+  <line x1="36" y1="444" x2="1084" y2="444" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="36" y="465" fill="#0F172A" font-size="11" font-weight="700">Role-Separated Local HTTP Portals (SoftAP 192.168.4.1 — Scoped Alerts with Auto-Expiry TTL)</text>
+
+  <rect x="36" y="476" width="336" height="52" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="48" y="495" fill="#0F172A" font-size="10.5" font-weight="700">User Portal — http://192.168.4.1/</text>
+  <text x="48" y="512" fill="#475569" font-size="9.5">4-factor access flow · screen privacy · scoped userAlert</text>
+
+  <rect x="392" y="476" width="336" height="52" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="404" y="495" fill="#0F172A" font-size="10.5" font-weight="700">Admin Console — http://192.168.4.1/admin</text>
+  <text x="404" y="512" fill="#475569" font-size="9.5">Challenge-response auth · card/PIN provisioning · ECIES editor</text>
+
+  <rect x="748" y="476" width="336" height="52" rx="4" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="760" y="495" fill="#0F172A" font-size="10.5" font-weight="700">Live Tracker — http://192.168.4.1/tracker</text>
+  <text x="760" y="512" fill="#475569" font-size="9.5">Real-time Wi-Fi traffic mirror · device telemetry · audit log</text>
+</svg>

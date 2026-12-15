@@ -1,87 +1,70 @@
-# Panduan Rakit Kabel, Kalibrasi LDR & Naskah Demo TriVault (Jalur A)
+# Hardware Assembly, LDR Calibration & Demonstration Guide
 
-**Judul Proyek:** Post-Compromise Contained Tri-Band Physical-Layer Zero-Trust Data Vault (X25519 + 3-Move Commit-Before-Reveal + MIFARE Split-Secret + 8-Bit Li-Fi SAS)
+**Project:** TriVault — Post-Compromise Contained Tri-Band Physical-Layer Zero-Trust Data Vault (RFID + Per-Card PIN + X25519 3-Move CBR + 8-Bit Optical SAS)
 
----
+## 1. Bill of Materials
 
-## 1. Daftar Komponen (Cukup 1 Breadboard)
+1. ESP32 DevKit V1 (30-pin) + USB data cable
+2. RFID RC522 module + MIFARE Classic 1K cards
+3. 3-Pin LDR photoresistor module (LM393 comparator with blue trimmer potentiometer)
+4. Active or passive buzzer (universal 3-mode driver supported in firmware)
+5. 3 Status LEDs (Red, Yellow, Green) + 3 current-limiting resistors (220 to 330 Ohm)
+6. Breadboard and jumper wires
 
-1. **ESP32 DevKit V1** (1 buah) + Kabel USB Data
-2. **RFID RC522** + Kartu Putih MIFARE Classic 1K & Gantungan Kunci Biru (1 set)
-3. **Sensor LDR 3-Pin (LM393 dengan kotak biru potensiometer)** (1 buah)
-4. **Active Buzzer** (1 buah)
-5. **LED Merah, Kuning, Hijau** (3 buah) + **3 buah Resistor (220 Ω – 330 Ω)**
-6. Breadboard & Kabel Jumper
+## 2. Wiring Schematic & Pinout Table
 
----
+![TriVault ESP32 Hardware Wiring Schematic](./skema_rangkaian.svg)
 
-## 2. Skema Visual & Tabel Sambungan Kabel
+> **Voltage Caution:** Connect RFID RC522 (3.3V) and LDR (VCC) strictly to the ESP32 3V3 rail. Never connect either module to 5V or VIN.
 
-![Skema Visual Rangkaian ESP32](./skema_rangkaian.svg)
-
-> **Tips Merakit:** Buka **[skema_rangkaian.html](./skema_rangkaian.html)** di browser untuk menyorot kabel per modul beserta *checklist* interaktif, atau lihat arsitektur & verifikasi formal di **[README.md](./README.md)**.
-
-> **PERINGATAN TEGANGAN:** Sambungkan **`3.3V` RFID RC522** dan **`VCC` LDR** hanya ke pin **`3V3`** ESP32. **JANGAN ke `5V` / `VIN`!**
-
-| Modul | Pin Modul | Pin ESP32 |
+| Module | Module Pins | ESP32 DevKit V1 Pins |
 | :--- | :--- | :--- |
-| **RFID RC522** | `3.3V`, `GND`, `SDA (SS)`, `SCK`, `MOSI`, `MISO`, `RST` | `3V3`, `GND`, **`GPIO 5`**, **`GPIO 18`**, **`GPIO 23`**, **`GPIO 19`**, **`GPIO 22`** (`IRQ` kosong) |
-| **LDR 3-Pin (LM393)** | `VCC`, `GND`, `DO` | `3V3`, `GND`, **`GPIO 32`** |
-| **Active Buzzer** | `+` (atau `S`), `-` | **`GPIO 25`**, `GND` *(jika 3-pin KY-012: pin tengah ke `3V3`)* |
-| **LED Merah + Resistor** | Kaki Panjang (`+`) via Resistor, Kaki Pendek (`-`) | **`GPIO 26`**, `GND` |
-| **LED Kuning + Resistor** | Kaki Panjang (`+`) via Resistor, Kaki Pendek (`-`) | **`GPIO 27`**, `GND` |
-| **LED Hijau + Resistor** | Kaki Panjang (`+`) via Resistor, Kaki Pendek (`-`) | **`GPIO 14`**, `GND` |
+| RFID RC522 | 3.3V, GND, SDA (SS), SCK, MOSI, MISO, RST | 3V3, GND, GPIO 5, GPIO 18, GPIO 23, GPIO 19, GPIO 22 (leave IRQ open) |
+| 3-Pin LDR (LM393) | VCC, GND, DO | 3V3, GND, GPIO 32 |
+| Buzzer | + (or S), - | GPIO 25, GND (for 3-pin KY-012, connect middle pin to 3V3) |
+| Red LED + Resistor | Anode (+) via resistor, Cathode (-) | GPIO 26, GND |
+| Yellow LED + Resistor | Anode (+) via resistor, Cathode (-) | GPIO 27, GND |
+| Green LED + Resistor | Anode (+) via resistor, Cathode (-) | GPIO 14, GND |
 
----
+## 3. Compiling & Uploading Firmware
 
-## 3. Cara Compile & Upload Firmware (`trivault_esp32/trivault_esp32.ino`)
+### Using Arduino CLI
 
-### Via `arduino-cli` (PowerShell)
-1. Instal core ESP32 & library `MFRC522` (cukup sekali):
-   ```powershell
-   arduino-cli core update-index
-   arduino-cli core install esp32:esp32
-   arduino-cli lib install "MFRC522"
-   ```
-2. Compile & Upload ke port COM ESP32 (cek port dengan `arduino-cli board list`):
-   ```powershell
-   arduino-cli compile --fqbn esp32:esp32:esp32 ".\trivault_esp32"
-   arduino-cli upload -p COM5 --fqbn esp32:esp32:esp32 ".\trivault_esp32"
-   ```
+```powershell
+arduino-cli core update-index
+arduino-cli core install esp32:esp32
+arduino-cli lib install "MFRC522"
+arduino-cli compile --fqbn esp32:esp32:esp32 .\trivault_esp32
+arduino-cli upload -p COM5 --fqbn esp32:esp32:esp32 .\trivault_esp32
+```
 
-### Via Arduino IDE
-1. Pasang Board **`esp32`** (*by Espressif Systems*) & Library **`MFRC522`** (*by GithubCommunity*).
-2. Buka **`tugas-akhir-iot/trivault_esp32/trivault_esp32.ino`** -> pilih **ESP32 Dev Module** -> klik **Upload (->)**.
+### Using Arduino IDE
 
----
+1. Install the **esp32** board package (by Espressif Systems) and the **MFRC522** library (by GithubCommunity).
+2. Open `trivault_esp32/trivault_esp32.ino`, select **ESP32 Dev Module**, and click Upload.
 
-## 4. Alamat Akses & Kalibrasi 30 Detik Sensor LDR
+## 4. Access Portals & 30-Second LDR Calibration
 
-Setelah tersambung ke Wi-Fi **`TriVault-Node01`**, sistem memisahkan 3 laman berikut (pesan galat dikirim khusus ke laman masing-masing):
-- **Portal Pengguna:** `http://192.168.4.1/`
-- **Konsol Administrator (`PIN: 1234`):** `http://192.168.4.1/admin`
-- **Live Tracker & Packet Sniffer:** `http://192.168.4.1/tracker`
+Connect your phone or laptop to the **TriVault-Node01** Wi-Fi SoftAP:
+- User Portal: http://192.168.4.1/
+- Admin Console (PIN 1234): http://192.168.4.1/admin
+- Live Tracker & Wi-Fi Traffic Mirror: http://192.168.4.1/tracker
 
-1. Buka **`http://192.168.4.1/admin`**, masuk dengan `PIN: 1234` (otomatis memakai *challenge-response*) -> sub-tab **Kartu & Sensor**.
-2. Naikkan kecerahan layar HP ke **100%**.
-3. Tutup sensor LDR dengan layar HP warna **Hitam** (jarak 1–2 cm) -> putar baut kotak biru hingga status tertulis **`Gelap`**.
-4. Arahkan layar warna **Putih** -> pastikan status langsung berubah menjadi **`Terang`**.
+Calibration steps:
+1. Open http://192.168.4.1/admin, sign in with PIN 1234, and navigate to **Cards & Sensors**.
+2. Set your smartphone screen brightness to 100%.
+3. Cover the LDR with a black screen at 1–2 cm distance and adjust the blue trimmer potentiometer until the status reads **Dark**.
+4. Display a white screen at 1–2 cm distance and confirm the status switches immediately to **Bright**.
 
----
+## 5. Four-Scene Demonstration Script
 
-## 5. Naskah Demo 4 Adegan di Depan Dosen
+### Preparation
+- In http://192.168.4.1/admin, enter a cardholder name, a 4–6 digit card PIN, and an optional archive title/message, then click **Provision & Seal Card** and tap a MIFARE Classic 1K card within 45 seconds.
+- Open http://192.168.4.1/tracker on a laptop screen to display live Wi-Fi payloads and security events.
+- Open http://192.168.4.1/ on the user smartphone.
 
-### Persiapan (1 Menit)
-- Buka **`http://192.168.4.1/admin`** (`PIN: 1234`) -> sub-tab **Kartu & Sensor** -> isi nama pemegang (plus judul & pesan awal opsional) -> klik **`Daftarkan & Segel ke Kartu`** lalu tempel **Kartu Putih MIFARE Classic 1K** dalam 45 detik (ESP32 menulis Block 4 *rolling key*, Blocks 5–6 kunci privat ECIES `sk_card`, dan Block 7 *diversified Key A/B*).
-- Buka **`http://192.168.4.1/tracker`** di laptop agar dosen melihat status perangkat, tangkapan paket **X25519 3-Move Commit-Before-Reveal**, *ciphertext*, dan audit keamanan secara langsung.
-- Buka **`http://192.168.4.1/`** di HP pengguna untuk demo pembukaan arsip.
-
-### Urutan Presentasi
-1. **Adegan 1 — Serangan Sadap & Anti-DoS Jarak Jauh**
-   - Klik **`Buka Isi Dokumen`** di HP tanpa tap kartu fisik -> ditolak (HTTP 403), tercatat di Log Audit, dan tidak mengganggu sesi perangkat lain yang sedang berjalan.
-2. **Adegan 2 — Serangan Kartu Kloningan & Karantina 3x**
-   - Tempel kartu asing atau kartu kloningan lama (kunci Block 4 basi / kunci pabrik `FF..FF`) -> Alarm berbunyi! Pada percobaan kloning ke-3, kartu otomatis masuk **`KARANTINA`** permanen hingga dibuka Admin.
-3. **Adegan 3 — Serangan Dead-Zone / MitM Optik**
-   - Tap kartu asli -> jalankan **`Mulai Handshake X25519`** -> sorot LDR dengan senter acak / pulsa *dead-zone* (`271–439 ms`) -> ditolak **`Pola Cahaya Tidak Valid` / `Optical SAS Mismatch`** (LED Kuning tetap stabil tanpa membocorkan bit).
-4. **Adegan 4 — Pembukaan Sah Tri-Band + Split-Secret**
-   - Tap **Kartu Putih** -> **`Mulai Handshake X25519`** (3-Move Commit-Before-Reveal) -> **`Pindai 8-Bit SAS Layar`** (`920 ms SYNC` + 8 bit `160/560 ms`) -> **LED Hijau + Nada Sukses** -> dokumen terdekripsi lokal di HP dengan kode unik sesi **`TV-XXXX-XXXX`**, sementara tab **Packet Sniffer** hanya menampilkan *ciphertext* SHA-256-CTR.
+### Demonstration Flow
+1. **Scene 1 — Remote Access Rejection & Single-Strike PIN Defense:** Click **Open Vault Archive** without tapping a card (rejected with HTTP 403 and logged in Tracker). Then tap a valid card and enter an incorrect PIN — a single wrong PIN immediately triggers the Red LED alarm and requires a fresh tap.
+2. **Scene 2 — Unregistered / Cloned Card & 3-Strike Quarantine:** Tap an unregistered card or a stale cloned card. On the third clone attempt, the card is permanently quarantined in NVS until unlocked by the administrator.
+3. **Scene 3 — Optical Spoofing / Dead-Zone Rejection:** Tap a valid card, enter the correct PIN, and shine a random flashlight or dead-zone pulse (271–439 ms) onto the LDR — rejected as an invalid optical pattern while the Yellow LED stays steady.
+4. **Scene 4 — Legitimate 4-Factor Unlock & Remote ECIES Update:** Tap the card, enter the valid PIN, and transmit the 8-bit optical SAS. The Green LED lights for 5 seconds, the payload decrypts locally with unique code TV-XXXX-XXXX, while Tracker shows only ciphertext. Finally, update the card's message in Admin without the physical card and verify the new message decrypts on the next tap.

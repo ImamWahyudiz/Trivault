@@ -1,46 +1,79 @@
-# Tugas Akhir IoT Komputasi Bergerak — TriVault (Jalur A): Post-Compromise Contained Tri-Band Zero-Trust Data Vault
+# TriVault: Post-Compromise Contained Tri-Band Physical-Layer Zero-Trust Data Vault
 
-Sistem keamanan pertukaran data & kunci lokal (*air-gapped*) pada **1 buah ESP32** yang menggabungkan **tiga spektrum gelombang elektromagnetik** dengan penguatan protokol formal **Jalur A (Target IEEE IoT-J / ACM WiSec)**:
+TriVault is an air-gapped local data vault running on a single ESP32 microcontroller. It eliminates reliance on internet connectivity, cloud servers, and public Certificate Authorities by binding four independent verification factors across three physical electromagnetic spectra: 13.56 MHz RFID, 2.4 GHz Wi-Fi, and visible-light optical communication (Li-Fi).
 
-1. **Kanal 1 — RFID `13.56 MHz` (MIFARE Sektor 1 Terdiversifikasi + Split-Secret + Karantina 3x)**
-   - **Block 4**: *Single-Tap Dual-Slot Rolling Key* 128-bit (`activeKey` + `pendingKey`) dengan **Strict Write-Failure Abort** (jika kartu terangkat sebelum rotasi selesai, sesi langsung dibatalkan).
-   - **Blocks 5–6**: Menyimpan bagian kedua rahasia **2-of-2 Split-Secret At-Rest (`M_card`)**, sementara Flash NVS ESP32 hanya menyimpan `M_nvs = K_master XOR M_card` dan `docCipherNvs`. Jika chip Flash ESP32 di-*dump*, penyerang tetap tidak memperoleh *plaintext* dokumen!
-   - **Block 7**: Kunci Sektor 1 (`Key A / Key B`) terdiversifikasi unik per UID kartu menggunakan `masterSalt` (menolak kunci pabrik `0xFF..FF`).
-   - **Karantina Kloning 3x**: 3 kali percobaan memakai kartu kloningan/basi otomatis mengunci kartu ke status **`KARANTINA`** di NVS hingga dibuka Admin.
+## System Architecture
 
-2. **Kanal 2 — Wi-Fi `2.4 GHz` SoftAP (`TriVault-Node01`, `192.168.4.1`)**
-   - **Tiga Halaman Terpisah**: Portal Pengguna (`http://192.168.4.1/`), Konsol Administrator (`http://192.168.4.1/admin`), dan Live Tracker & Packet Sniffer (`http://192.168.4.1/tracker`), dengan perutean pesan galat terisolasi ke laman masing-masing.
-   - **RFC 7748 X25519 (Constant-Time Ladder)** menggantikan 768-bit MODP DH, lengkap dengan penolakan titik kurva berorde rendah (*all-zero shared secret*).
-   - **3-Move Unidirectional Commit-Before-Reveal (Pasini–Vaudenay 2006)**: Client mengirim `Commit = SHA-256("COMMIT" || PK_C || R_C)` sebelum menerima `(PK_S, R_S)`, lalu membuka `R_C` sebelum `SAS_8` dihitung — menutup peluang MitM deterministik 256-percobaan.
-   - **True Tri-Band Key Binding**: Kunci sesi transport mengikat ketiga kanal (`K_session = SHA-256("TRIBAND" || K_x25519 || cardBind || R_C || R_S)`).
-   - **Anti-DoS & Challenge-Response Admin Auth**: Endpoint publik tidak bisa mereset sesi aktif, dan autentikasi Admin memakai *challenge-response* + header `X-Admin-Token` (tanpa PIN polos di URL maupun *plaintext* dokumen di `/api/state`).
+![TriVault Four-Factor Tri-Band Architecture](./architecture_diagram.svg)
 
-3. **Kanal 3 — Li-Fi Cahaya Layar HP ke Sensor LDR (`GPIO 32`, 8-Bit Optical SAS)**
-   - **170 ms PHY Guard Band**: `SYNC = 920 ms` (`780..1150 ms`), `Bit 0 = 160 ms` (`60..270 ms`), *dead-zone* `271–439 ms` ditolak sebagai `LIFI_ERR_SPOOF`, `Bit 1 = 560 ms` (`440..760 ms`), menyerap *jitter* Wi-Fi/kripto ESP32 dan lag CdS LDR.
-   - **Side-Channel Muted**: Selama jendela baca optik aktif, bunyi `playTick()` per-bit dinonaktifkan dan LED Kuning tetap menyala stabil (tidak memantulkan status terang/gelap sensor).
+### Security Layers
 
----
+1. **Band 1 — 13.56 MHz RFID (MIFARE Classic 1K, Sector 1)**
+   - **Block 4 (Dual-Slot Rolling Key):** A 128-bit single-tap rolling key with active and pending slots. A strict write-failure abort halts the session if the card is lifted before rotation completes.
+   - **Blocks 5–6 (Per-Card ECIES Private Key):** Stores the 256-bit X25519 private key exclusively on the physical card. The ESP32 NVS Flash stores only the encrypted ECIES Sealed Box, an HMAC-SHA256 tag, and a hardware-random NVS pepper, ensuring a Flash memory dump yields zero plaintext and prevents cross-card access.
+   - **Block 7 (Diversified Sector Keys):** Sector 1 Key A and Key B are uniquely derived per card UID from the node master salt, rejecting factory default 0xFF keys.
+   - **3-Strike Clone Quarantine:** Three stale or cloned card attempts permanently quarantine the card in NVS until unlocked by an administrator.
 
-## Navigasi Cepat File Proyek
+2. **Factor 2 — Per-Card PIN Challenge-Response**
+   - Each card is protected by a 4 to 6 digit cardholder PIN stored only as a salted SHA-256 verifier in NVS.
+   - During a tap session, the client proves knowledge of the PIN by binding the verifier to a single-use tap nonce, its ephemeral X25519 public key, and its commitment. A single incorrect PIN immediately aborts the session and requires a fresh physical tap.
+   - Cardholder identity is never broadcast during the handshake stage; the owner name appears only inside the locally decrypted payload.
 
-| File / Dokumen | Fungsi |
+3. **Band 2 — 2.4 GHz Wi-Fi SoftAP (TriVault-Node01, 192.168.4.1)**
+   - **Constant-Time RFC 7748 X25519:** Replaces legacy MODP Diffie-Hellman and rejects low-order curve points (all-zero shared secrets).
+   - **3-Move Unidirectional Commit-Before-Reveal:** The client commits to its public key and random nonce before receiving the server parameters, closing deterministic Man-in-the-Middle attacks.
+   - **True Tri-Band Session Binding:** The transport key mixes the X25519 shared secret, the RFID card binding hash, and both Commit-Before-Reveal nonces, encrypting the final payload with SHA-256-CTR.
+   - **Role-Separated Portals:** Separate local routes isolate User Access (/), Administrator Console (/admin, protected by challenge-response tokens), and the Live Wi-Fi Traffic Mirror (/tracker), each with scoped, auto-expiring alerts.
+
+4. **Band 3 — Visible-Light Optical SAS (Smartphone Screen to LDR, GPIO 32)**
+   - **170 ms PHY Guard Band:** Uses a 920 ms SYNC pulse (780–1150 ms), 160 ms for Bit 0 (60–270 ms), a rejected dead-zone at 271–439 ms, and 560 ms for Bit 1 (440–760 ms) to absorb ESP32 Wi-Fi jitter and CdS photoresistor lag while rejecting spoofed flashlight pulses.
+   - **Side-Channel Muting:** Acoustic ticks are disabled and the Yellow status LED remains steady throughout the optical window so bit values never leak via sound or light reflections.
+
+## Hardware Wiring Schematic
+
+> **Voltage Caution:** Connect RFID RC522 (3.3V) and the LDR sensor (VCC) strictly to the ESP32 3V3 rail. Never connect either module to 5V or VIN.
+
+![TriVault ESP32 Hardware Wiring Schematic](./skema_rangkaian.svg)
+
+Open [skema_rangkaian.html](./skema_rangkaian.html) in a browser for the interactive 17-wire assembly checklist.
+
+## Status LED & Acoustic Indicators
+
+| Device State | Status LEDs | Buzzer |
+| :--- | :--- | :--- |
+| Idle | All LEDs off | Silent (two short beeps on boot) |
+| Card Provisioning | Yellow blinking (45 s window) | Single tick when started |
+| Active Session (PIN / X25519 / Li-Fi) | Yellow steady (side-channel muted) | Two short beeps on valid tap; silent during PIN & Li-Fi |
+| Access Granted / Card Provisioned | Green solid (5 s unlock / 3 s provision) | Three-note success melody |
+| Failure / Threat / Timeout | Red blinking (3.5 s) | Four-beep warning alarm |
+
+## Repository Structure
+
+| Path | Description |
 | :--- | :--- |
-| **[skema_rangkaian.html](./skema_rangkaian.html)** | **Penjelajah Kabel Interaktif & Checklist 17 Kabel** (filter sorotan per modul di browser) |
-| **[skema_rangkaian.svg](./skema_rangkaian.svg)** | Gambar vektor skema pengkabelan ESP32 resolusi tinggi (siap untuk laporan/slide) |
-| **[simulator/index.html](./simulator/index.html)** | **Simulator TriVault Jalur A** (X25519 3-Move CBR, Flash Dump ESP32, Karantina 3x, 170 ms Guard Band, & Live Wi-Fi Sniffer) |
-| **[PANDUAN_RAKIT_DAN_DEMO.md](./PANDUAN_RAKIT_DAN_DEMO.md)** | Tabel pin-ke-pin, kalibrasi 30 detik LDR, setup `arduino-cli` / Arduino IDE, & naskah demo 4 adegan |
-| **[trivault_esp32/trivault_esp32.ino](./trivault_esp32/trivault_esp32.ino)** | Firmware utama ESP32 (MIFARE Blocks 4–7 + X25519 3-Move CBR + Split-Secret + Captive Portal) |
-| **[trivault_esp32/crypto_triband.h](./trivault_esp32/crypto_triband.h)** | Modul kriptografi RFC 7748 X25519, 3-Move CBR, SHA-256-CTR, Split-Secret XOR, & Diversified MIFARE Keys |
-| **[trivault_esp32/lifi_protocol.h](./trivault_esp32/lifi_protocol.h)** | *State machine* dekoder pulsa optik PWM 8-bit SAS dengan 170 ms *guard band* |
-| **[trivault_esp32/web_ui.h](./trivault_esp32/web_ui.h)** | Antarmuka web `PROGMEM` (*offline*) dengan Pure-JS X25519, CBR, Packet Sniffer, & Admin Challenge-Response |
-| **[proverif/trivault_protocol.pv](./proverif/trivault_protocol.pv)** | Model verifikasi formal ProVerif (*secrecy* & *injective authentication*) |
+| [architecture_diagram.svg](./architecture_diagram.svg) | Publication-grade vector diagram of the 4-factor tri-band architecture |
+| [skema_rangkaian.svg](./skema_rangkaian.svg) | Vector hardware wiring schematic for ESP32 DevKit V1 (17 connections) |
+| [skema_rangkaian.html](./skema_rangkaian.html) | Interactive wiring explorer and 17-wire assembly checklist |
+| [PANDUAN_RAKIT_DAN_DEMO.md](./PANDUAN_RAKIT_DAN_DEMO.md) | Pin-to-pin wiring table, LDR calibration, build instructions, and demo script |
+| [trivault_esp32/trivault_esp32.ino](./trivault_esp32/trivault_esp32.ino) | Main ESP32 firmware (MIFARE Sector 1, per-card ECIES, PIN proof, X25519 CBR, HTTP portals) |
+| [trivault_esp32/crypto_triband.h](./trivault_esp32/crypto_triband.h) | Constant-time X25519, SHA-256, HMAC-SHA256, SHA-256-CTR, ECIES, and PIN/CBR primitives |
+| [trivault_esp32/lifi_protocol.h](./trivault_esp32/lifi_protocol.h) | 8-bit optical SAS PWM decoder state machine with 170 ms guard band |
+| [trivault_esp32/web_ui.h](./trivault_esp32/web_ui.h) | Embedded offline web portals (User, Admin, Tracker) with Pure-JS X25519 & SHA-256 |
+| [simulator/index.html](./simulator/index.html) | Browser-based hardware-in-the-loop protocol simulator |
+| [proverif/trivault_protocol.pv](./proverif/trivault_protocol.pv) | Formal ProVerif verification model for post-compromise secrecy and injective authentication |
 
----
+## Quick Build & Flash
 
-## Skema Visual Rangkaian ESP32
+Install the ESP32 Arduino core and MFRC522 library, then compile and upload using Arduino CLI:
 
-> **Peringatan Tegangan:** Sambungkan daya **RFID RC522 (`3.3V`)** dan **Sensor LDR (`VCC`)** hanya ke pin **`3V3`** pada ESP32. **JANGAN** sambungkan ke `VIN` / `5V`!
+```powershell
+arduino-cli core install esp32:esp32
+arduino-cli lib install "MFRC522"
+arduino-cli compile --fqbn esp32:esp32:esp32 .\trivault_esp32
+arduino-cli upload -p COM5 --fqbn esp32:esp32:esp32 .\trivault_esp32
+```
 
-![Skema Visual Rangkaian ESP32 TriVault](./skema_rangkaian.svg)
-
-Buka **[skema_rangkaian.html](./skema_rangkaian.html)** di browser untuk menyorot jalur kabel per modul satu per satu sambil mencentang daftar kabel.
+Connect to Wi-Fi network **TriVault-Node01** and open:
+- User Portal: http://192.168.4.1/
+- Admin Console (default PIN 1234): http://192.168.4.1/admin
+- Live Traffic Mirror & Audit Tracker: http://192.168.4.1/tracker

@@ -445,12 +445,12 @@ bool sealCardDocument(int idx, const String& title, const String& body) {
   if (idx < 0 || idx >= MAX_CARDS || !cards[idx].used) return false;
   String effectiveTitle = title;
   effectiveTitle.trim();
-  if (effectiveTitle.length() == 0) effectiveTitle = "Arsip Terenkripsi — " + cards[idx].label;
+  if (effectiveTitle.length() == 0) effectiveTitle = "Encrypted Archive — " + cards[idx].label;
 
   String effectiveBody = body;
   effectiveBody.trim();
   if (effectiveBody.length() == 0) {
-    effectiveBody = "Arsip aktif untuk " + cards[idx].label + " — belum ada catatan khusus.";
+    effectiveBody = "Active vault slot for " + cards[idx].label + " — no message configured yet.";
   }
 
   size_t len = effectiveBody.length();
@@ -498,7 +498,7 @@ bool mifareReadBlock(byte blockAddr, uint8_t out16[16]) {
 bool mifareWriteBlock(byte blockAddr, const uint8_t in16[16]) {
   MFRC522::StatusCode st = rfid.MIFARE_Write(blockAddr, (byte*)in16, 16);
   if (st != MFRC522::STATUS_OK) {
-    Serial.printf("[RFID] MIFARE_Write blk %u gagal: %s (%u)\n", blockAddr, rfid.GetStatusCodeName(st), (unsigned)st);
+    Serial.printf("[RFID] MIFARE_Write blk %u failed: %s (%u)\n", blockAddr, rfid.GetStatusCodeName(st), (unsigned)st);
     return false;
   }
   return true;
@@ -566,7 +566,7 @@ void ensureRfidHealthy(uint32_t nowMs) {
   byte ver = rfid.PCD_ReadRegister(MFRC522::VersionReg);
   byte tx  = rfid.PCD_ReadRegister(MFRC522::TxControlReg);
   if (ver == 0x00 || ver == 0xFF || (tx & 0x03) != 0x03) {
-    Serial.printf("[RFID] Deteksi gangguan RC522 (ver=0x%02X tx=0x%02X), re-init otomatis...\n", ver, tx);
+    Serial.printf("[RFID] RC522 fault detected (ver=0x%02X tx=0x%02X), auto re-init...\n", ver, tx);
     initRfidReader();
   }
 }
@@ -641,8 +641,8 @@ void pollRfid(uint32_t nowMs) {
 
     if (!authOk) {
       rfid.PICC_HaltA(); rfid.PCD_StopCrypto1();
-      triggerAlarm("Autentikasi Kartu Gagal",
-        "Kartu " + uidStr + " terkunci dengan kunci Sektor 1 lain yang tidak dikenali perangkat ini.",
+      triggerAlarm("Card Authentication Failed",
+        "Card " + uidStr + " is locked with an unrecognized Sector 1 key.",
         SCOPE_ADMIN);
       return;
     }
@@ -672,7 +672,7 @@ void pollRfid(uint32_t nowMs) {
       secureZero(initKey, sizeof(initKey));
       secureZero(pkCard, sizeof(pkCard));
       initRfidReader();
-      triggerAlarm("Gagal Tulis Sektor 1", "Penulisan EEPROM Blocks 4-7 gagal pada kartu " + uidStr + ". Tahan kartu lebih stabil.", SCOPE_ADMIN);
+      triggerAlarm("Sector 1 Write Failed", "EEPROM write to Blocks 4-7 failed on card " + uidStr + ". Hold the card steady.", SCOPE_ADMIN);
       return;
     }
 
@@ -683,7 +683,7 @@ void pollRfid(uint32_t nowMs) {
     if (idx < 0) {
       secureZero(initKey, sizeof(initKey));
       secureZero(pkCard, sizeof(pkCard));
-      triggerAlarm("Slot Kartu Penuh", "Kapasitas maksimal " + String(MAX_CARDS) + " kartu telah tercapai. Hapus kartu lama terlebih dahulu.", SCOPE_ADMIN);
+      triggerAlarm("Card Registry Full", "Maximum capacity of " + String(MAX_CARDS) + " cards reached. Remove an old card first.", SCOPE_ADMIN);
       return;
     }
 
@@ -707,8 +707,8 @@ void pollRfid(uint32_t nowMs) {
     provTitle = "";
     provBody  = "";
     savePersistent();
-    addAudit("Provisioning ECIES", "Kunci Sektor 1, PIN Kartu & Sealed Box aktif untuk " + doneLabel + " (" + uidStr + ").", true);
-    setAdminOk("Kartu " + doneLabel + " (" + uidStr + ") berhasil didaftarkan, dikunci PIN, dan disegel.", 12000);
+    addAudit("ECIES Provisioning", "Sector 1 keys, Card PIN & Sealed Box active for " + doneLabel + " (" + uidStr + ").", true);
+    setAdminOk("Card for " + doneLabel + " (" + uidStr + ") provisioned, PIN-locked, and sealed.", 12000);
     playSuccessMelody();
     nodeMode = MODE_SUCCESS_HOLD;
     modeUntilMs = millis() + 3000;
@@ -718,17 +718,17 @@ void pollRfid(uint32_t nowMs) {
     return;
   }
 
-  // 2. Mode Runtime Tap: HANYA terima Diversified Key A
+  // 2. Runtime Tap Mode: Accept ONLY Diversified Key A
   int idx = findCardByUid(uidStr);
   if (idx < 0) {
     rfid.PICC_HaltA(); rfid.PCD_StopCrypto1();
-    triggerAlarm("Kartu Tidak Terdaftar", "UID " + uidStr + " tidak memiliki otorisasi pada perangkat ini.");
+    triggerAlarm("Unregistered Card", "UID " + uidStr + " is not authorized on this node.");
     return;
   }
 
   if (cards[idx].slot.quarantined) {
     rfid.PICC_HaltA(); rfid.PCD_StopCrypto1();
-    triggerAlarm("Kartu Dikarantina", "Kartu " + cards[idx].label + " dikunci pasca 3x deteksi kloning.");
+    triggerAlarm("Card Quarantined", "Card " + cards[idx].label + " is locked after 3 clone detections.");
     return;
   }
 
@@ -740,7 +740,7 @@ void pollRfid(uint32_t nowMs) {
     rfid.PICC_HaltA(); rfid.PCD_StopCrypto1();
     secureZero(skCard, sizeof(skCard));
     initRfidReader();
-    triggerAlarm("Autentikasi Sektor 1 Gagal", "Kartu " + uidStr + " gagal autentikasi diversified Key A.");
+    triggerAlarm("Sector 1 Auth Failed", "Card " + uidStr + " failed diversified Key A authentication.");
     return;
   }
 
@@ -750,22 +750,22 @@ void pollRfid(uint32_t nowMs) {
     secureZero(skCard, sizeof(skCard));
     savePersistent();
     if (vr == ROLL_ERR_QUARANTINED) {
-      triggerAlarm("Karantina Kloning 3x", "Kartu " + cards[idx].label + " dikarantina permanen hingga dibuka Admin.");
+      triggerAlarm("3-Strike Clone Quarantine", "Card " + cards[idx].label + " permanently quarantined until unlocked by Admin.");
     } else {
-      triggerAlarm("Kloning EEPROM Terdeteksi",
-        "Kunci Block 4 basi/kloning (" + String(cards[idx].slot.cloneStrikes) + "/3 sebelum karantina).");
+      triggerAlarm("EEPROM Clone Detected",
+        "Stale/cloned Block 4 key (" + String(cards[idx].slot.cloneStrikes) + "/3 strikes before quarantine).");
     }
     return;
   }
 
-  // Strict Write-Failure Abort: wajib sukses menulis nextKey sebelum masuk MODE_WAIT_COMMIT!
+  // Strict Write-Failure Abort: nextKey must be written before entering MODE_WAIT_COMMIT
   uint8_t nextKey[16];
   esp_fill_random(nextKey, 16);
   if (!mifareWriteBlockRetry(MIFARE_BLK_KEY, nextKey, divKeyA)) {
     rfid.PICC_HaltA(); rfid.PCD_StopCrypto1();
     secureZero(skCard, sizeof(skCard));
     secureZero(nextKey, sizeof(nextKey));
-    triggerAlarm("Rotasi Kunci Terputus", "Kartu terangkat terlalu cepat saat menulis Block 4. Tempelkan ulang kartu.");
+    triggerAlarm("Key Rotation Interrupted", "Card removed too quickly while writing Block 4. Tap the card again.");
     return;
   }
   stagePendingRollingKey(cards[idx].slot, nextKey);
@@ -797,7 +797,7 @@ void pollRfid(uint32_t nowMs) {
         secureZero(pBuf, cards[idx].slot.docLen);
         free(pBuf);
         secureZero(skCard, sizeof(skCard));
-        triggerAlarm("Integritas ECIES Gagal", "Verifikasi HMAC-SHA256 Sealed Box untuk " + cards[idx].label + " tidak cocok!");
+        triggerAlarm("ECIES Integrity Failed", "HMAC-SHA256 verification of Sealed Box failed for " + cards[idx].label + ".");
         return;
       }
       secureZero(pBuf, cards[idx].slot.docLen);
@@ -818,7 +818,7 @@ void pollRfid(uint32_t nowMs) {
   nodeMode = MODE_WAIT_COMMIT;
   modeUntilMs = nowMs + 45000;
   playTapOk();
-  Serial.printf("[RFID] Sektor 1 valid (%s, Gen #%lu). ECIES Sealed Box terbuka di RAM. Menunggu X25519 Commit...\n",
+  Serial.printf("[RFID] Sector 1 valid (%s, Gen #%lu). ECIES Sealed Box opened in RAM. Waiting for X25519 Commit...\n",
     cards[idx].label.c_str(), (unsigned long)cards[idx].slot.generation);
 }
 
@@ -868,10 +868,10 @@ void finalizeUnlockedPayload() {
   secureZero(kSession, sizeof(kSession));
   sessionPlainDocVolatile = "";
 
-  addSniffPacket("ESP32 -> HP", "TRIBAND CIPHERTEXT (X25519 + ECIES + CBR)",
+  addSniffPacket("ESP32 -> CLIENT", "TRIBAND CIPHERTEXT (X25519 + ECIES + CBR)",
     "NONCE=" + encNonceHex + " | CIPHER=" + encCipherHex.substring(0, 88) + "...");
-  addAudit("Akses Tri-Band Sah",
-    cards[activeCardIdx].label + " membuka arsip pribadi (Gen #" + String(cards[activeCardIdx].slot.generation) + ").", true);
+  addAudit("Tri-Band Access Granted",
+    cards[activeCardIdx].label + " unlocked encrypted archive (Gen #" + String(cards[activeCardIdx].slot.generation) + ").", true);
 
   nodeMode = MODE_UNLOCKED;
   modeUntilMs = millis() + 5000;
@@ -900,14 +900,14 @@ void handleAdminLogin() {
   proof.trim();
   proof.toUpperCase();
   if (adminChallengeHex.length() != 32 || proof.length() != 64) {
-    server.send(403, "application/json", "{\"ok\":false,\"msg\":\"Tantangan login tidak valid.\"}");
+    server.send(403, "application/json", "{\"ok\":false,\"msg\":\"Invalid login challenge.\"}");
     return;
   }
   char expected[65];
   computeAdminProof(adminPin.c_str(), adminChallengeHex.c_str(), expected);
   adminChallengeHex = "";
   if (!ctEqual((const uint8_t*)proof.c_str(), (const uint8_t*)expected, 64)) {
-    server.send(403, "application/json", "{\"ok\":false,\"msg\":\"PIN Administrator tidak sesuai.\"}");
+    server.send(403, "application/json", "{\"ok\":false,\"msg\":\"Incorrect Administrator PIN.\"}");
     return;
   }
   uint8_t tBytes[16];
@@ -930,26 +930,26 @@ void handleAdminPage() { server.send_P(200, "text/html", ADMIN_HTML); }
 void handleTrackerPage() { server.send_P(200, "text/html", TRACKER_HTML); }
 
 void handleRemoteAttempt() {
-  String msg = "Permintaan buka dokumen via Wi-Fi ditolak tanpa sesi RFID & SAS optik.";
-  setTrackerAlert("Akses Jarak Jauh Ditolak: " + msg, 15000);
-  addAudit("Akses Jarak Jauh Ditolak", msg, false);
-  sendJson(403, "{\"ok\":false,\"msg\":\"Akses ditolak. Tempelkan kartu RFID dan selesaikan verifikasi 8-bit cahaya terlebih dahulu.\"}");
+  String msg = "Wi-Fi unlock request rejected without valid RFID session and optical SAS.";
+  setTrackerAlert("Remote Access Denied: " + msg, 15000);
+  addAudit("Remote Access Denied", msg, false);
+  sendJson(403, "{\"ok\":false,\"msg\":\"Access denied. Tap a registered RFID card and complete 8-bit optical verification first.\"}");
 }
 
 void handleDhCommit() {
   if (nodeMode != MODE_WAIT_COMMIT || activeCardIdx < 0) {
-    sendJson(409, "{\"ok\":false,\"msg\":\"Tempelkan kartu RFID yang sah terlebih dahulu.\"}");
+    sendJson(409, "{\"ok\":false,\"msg\":\"Tap an authorized RFID card first.\"}");
     return;
   }
   String pkHex = server.arg("pkClient"); pkHex.trim(); pkHex.toUpperCase();
   String cmHex = server.arg("commit");   cmHex.trim(); cmHex.toUpperCase();
   uint8_t candPkClient[32], candCommit[32];
   if (!hexToBytes(pkHex.c_str(), candPkClient, 32) || !hexToBytes(cmHex.c_str(), candCommit, 32)) {
-    sendJson(400, "{\"ok\":false,\"msg\":\"Format X25519 atau komitmen tidak valid.\"}");
+    sendJson(400, "{\"ok\":false,\"msg\":\"Invalid X25519 key or commitment format.\"}");
     return;
   }
 
-  // Verifikasi Challenge-Response PIN Kartu (1x salah langsung batalkan sesi & wajib tap ulang)
+  // Per-Card PIN Challenge-Response (single wrong attempt aborts session & requires re-tap)
   if (cards[activeCardIdx].hasPin) {
     String pinProofHex = server.arg("pinProof");
     pinProofHex.trim(); pinProofHex.toUpperCase();
@@ -959,8 +959,8 @@ void handleDhCommit() {
       computeCardPinProof(cards[activeCardIdx].pinHash, sessionTapNonce, candPkClient, candCommit, expectedPinProof);
     }
     if (!validFormat || !ctEqual(candPinProof, expectedPinProof, 32)) {
-      triggerAlarm("PIN Kartu Salah", "PIN kartu tidak sesuai. Sesi dibatalkan, tempelkan ulang kartu.", SCOPE_USER);
-      sendJson(403, "{\"ok\":false,\"msg\":\"PIN kartu tidak sesuai. Sesi dibatalkan, tempelkan ulang kartu.\"}");
+      triggerAlarm("Invalid Card PIN", "Incorrect card PIN. Session aborted; tap the card again.", SCOPE_USER);
+      sendJson(403, "{\"ok\":false,\"msg\":\"Incorrect card PIN. Session aborted; tap the card again.\"}");
       return;
     }
   }
@@ -972,8 +972,8 @@ void handleDhCommit() {
   esp_fill_random(skS, 32);
   if (!x25519PublicKey(sessionPkServer, skS) || !x25519ScalarMult(sessionKx25519, skS, sessionPkClient)) {
     secureZero(skS, sizeof(skS));
-    triggerAlarm("Kunci X25519 Lemah", "Titik kurva berorde rendah (all-zero shared secret) ditolak.");
-    sendJson(400, "{\"ok\":false,\"msg\":\"Kunci publik X25519 tidak valid.\"}");
+    triggerAlarm("Weak X25519 Key", "Low-order curve point (all-zero shared secret) rejected.");
+    sendJson(400, "{\"ok\":false,\"msg\":\"Invalid X25519 public key.\"}");
     return;
   }
   secureZero(skS, sizeof(skS));
@@ -983,8 +983,8 @@ void handleDhCommit() {
   bytesToHex(sessionPkServer, 32, pkSHex);
   bytesToHex(sessionRs, 16, rsHex);
 
-  addSniffPacket("HP -> ESP32", "MOVE 1: X25519 PK_C + COMMIT + PINPROOF", "PK_C=" + pkHex.substring(0, 32) + "... | H=" + cmHex.substring(0, 32) + "...");
-  addSniffPacket("ESP32 -> HP", "MOVE 2: X25519 PK_S + R_S", "PK_S=" + String(pkSHex).substring(0, 32) + "... | R_S=" + String(rsHex));
+  addSniffPacket("CLIENT -> ESP32", "MOVE 1: X25519 PK_C + COMMIT + PINPROOF", "PK_C=" + pkHex.substring(0, 32) + "... | H=" + cmHex.substring(0, 32) + "...");
+  addSniffPacket("ESP32 -> CLIENT", "MOVE 2: X25519 PK_S + R_S", "PK_S=" + String(pkSHex).substring(0, 32) + "... | R_S=" + String(rsHex));
 
   nodeMode = MODE_WAIT_REVEAL;
   modeUntilMs = millis() + 20000;
@@ -993,25 +993,25 @@ void handleDhCommit() {
 
 void handleDhReveal() {
   if (nodeMode != MODE_WAIT_REVEAL || activeCardIdx < 0) {
-    sendJson(200, "{\"ok\":false,\"msg\":\"Sesi handshake tidak aktif.\"}");
+    sendJson(200, "{\"ok\":false,\"msg\":\"Handshake session is not active.\"}");
     return;
   }
   String rcHex = server.arg("rc"); rcHex.trim(); rcHex.toUpperCase();
   if (!hexToBytes(rcHex.c_str(), sessionRc, 16)) {
-    sendJson(200, "{\"ok\":false,\"msg\":\"Nonce R_C tidak valid.\"}");
+    sendJson(200, "{\"ok\":false,\"msg\":\"Invalid nonce R_C.\"}");
     return;
   }
 
   uint8_t checkCommit[32];
   computeClientCommitment(sessionPkClient, sessionRc, checkCommit);
   if (!ctEqual(checkCommit, sessionCommit, 32)) {
-    triggerAlarm("Commit-Reveal Tidak Cocok", "Deteksi manipulasi handshake Commit-Before-Reveal!");
-    sendJson(200, "{\"ok\":false,\"msg\":\"Verifikasi komitmen gagal.\"}");
+    triggerAlarm("Commit-Reveal Mismatch", "Commit-Before-Reveal handshake tampering detected.");
+    sendJson(200, "{\"ok\":false,\"msg\":\"Commitment verification failed.\"}");
     return;
   }
 
   uint8_t sas8 = computeCommittedSas8(sessionPkClient, sessionPkServer, sessionRc, sessionRs, cards[activeCardIdx].uid.c_str());
-  addSniffPacket("HP -> ESP32", "MOVE 3: REVEAL R_C", "R_C=" + rcHex + " (SAS_8 TIDAK PERNAH DIKIRIM VIA WI-FI)");
+  addSniffPacket("CLIENT -> ESP32", "MOVE 3: REVEAL R_C", "R_C=" + rcHex + " (SAS_8 NEVER TRANSMITTED OVER WI-FI)");
 
   lifi.arm(sas8, millis(), 25000, readLdrBright());
   nodeMode = MODE_WAIT_LIFI;
@@ -1099,7 +1099,7 @@ void handleState() {
 
 bool requireAdmin() {
   if (!checkAdminToken()) {
-    sendJson(403, "{\"ok\":false,\"msg\":\"Sesi Admin tidak valid atau kedaluwarsa.\"}");
+    sendJson(403, "{\"ok\":false,\"msg\":\"Admin session is invalid or expired.\"}");
     return false;
   }
   return true;
@@ -1112,7 +1112,7 @@ void handleAdminProvision() {
   provTitle = server.arg("title"); provTitle.trim();
   provBody  = server.arg("body");  provBody.trim();
   if (provLabel.length() == 0) {
-    sendJson(400, "{\"ok\":false,\"msg\":\"Nama pemegang kartu wajib diisi.\"}");
+    sendJson(400, "{\"ok\":false,\"msg\":\"Cardholder name is required.\"}");
     return;
   }
   bool pinDigitsOk = (provPin.length() >= 4 && provPin.length() <= 6);
@@ -1120,7 +1120,7 @@ void handleAdminProvision() {
     if (provPin[i] < '0' || provPin[i] > '9') pinDigitsOk = false;
   }
   if (!pinDigitsOk) {
-    sendJson(400, "{\"ok\":false,\"msg\":\"PIN kartu wajib berupa 4 hingga 6 digit angka.\"}");
+    sendJson(400, "{\"ok\":false,\"msg\":\"Card PIN must be 4 to 6 numeric digits.\"}");
     return;
   }
   setAdminAlert("");
@@ -1139,8 +1139,8 @@ void handleAdminUnquarantine() {
     cards[idx].slot.quarantined = false;
     cards[idx].slot.cloneStrikes = 0;
     savePersistent();
-    addAudit("Karantina Dibuka", "Admin membuka karantina kartu " + cards[idx].label + ".", true);
-    setAdminOk("Karantina kartu " + cards[idx].label + " berhasil dibuka.", 8000);
+    addAudit("Quarantine Lifted", "Admin unlocked quarantined card " + cards[idx].label + ".", true);
+    setAdminOk("Quarantine lifted for card " + cards[idx].label + ".", 8000);
   }
   sendJson(200, "{\"ok\":true}");
 }
@@ -1153,7 +1153,7 @@ void handleAdminDeleteCard() {
     cards[idx].used = false;
     cards[idx].hasPin = false;
     savePersistent();
-    setAdminOk("Kartu " + lbl + " telah dihapus dari daftar.", 8000);
+    setAdminOk("Card " + lbl + " removed from registry.", 8000);
   }
   sendJson(200, "{\"ok\":true}");
 }
@@ -1161,17 +1161,17 @@ void handleAdminDeleteCard() {
 void handleAdminDoc() {
   if (!requireAdmin()) return;
   int idx = findCardByUid(server.arg("uid"));
-  if (idx < 0) { sendJson(400, "{\"ok\":false,\"msg\":\"Pilih kartu terdaftar terlebih dahulu.\"}"); return; }
+  if (idx < 0) { sendJson(400, "{\"ok\":false,\"msg\":\"Select a registered card first.\"}"); return; }
   if (!sealCardDocument(idx, server.arg("title"), server.arg("body"))) {
-    setAdminAlert("Gagal mengenkripsi pesan ke Sealed Box kartu.", 10000);
-    sendJson(500, "{\"ok\":false,\"msg\":\"Gagal mengenkripsi pesan ke Sealed Box kartu.\"}");
+    setAdminAlert("Failed to encrypt message into card Sealed Box.", 10000);
+    sendJson(500, "{\"ok\":false,\"msg\":\"Failed to encrypt message into card Sealed Box.\"}");
     return;
   }
   savePersistent();
-  addAudit("Pesan Diperbarui", "ECIES Sealed Box untuk " + cards[idx].label + " diperbarui tanpa kartu fisik.", true);
-  setAdminOk("Pesan baru berhasil disegel (ECIES Sealed Box) untuk " + cards[idx].label + ".", 10000);
+  addAudit("Archive Updated", "ECIES Sealed Box for " + cards[idx].label + " updated without physical card.", true);
+  setAdminOk("New message sealed (ECIES Sealed Box) for " + cards[idx].label + ".", 10000);
   playTick();
-  sendJson(200, "{\"ok\":true,\"msg\":\"Pesan baru berhasil disegel (ECIES Sealed Box) untuk " + jsonEsc(cards[idx].label) + ".\"}");
+  sendJson(200, "{\"ok\":true,\"msg\":\"New message sealed (ECIES Sealed Box) for " + jsonEsc(cards[idx].label) + ".\"}");
 }
 
 void handleAdminClearAudit() {
@@ -1181,7 +1181,7 @@ void handleAdminClearAudit() {
   setUserAlert("");
   setAdminAlert("");
   setTrackerAlert("");
-  setAdminOk("Log audit dan tangkapan paket telah dibersihkan.", 6000);
+  setAdminOk("Audit logs and packet capture cleared.", 6000);
   sendJson(200, "{\"ok\":true}");
 }
 
@@ -1190,7 +1190,7 @@ void handleAdminLdrPolarity() {
   ldrActiveLow = !ldrActiveLow;
   savePersistent();
   playTick();
-  setAdminOk("Polaritas sensor LDR diperbarui.", 6000);
+  setAdminOk("LDR sensor polarity inverted.", 6000);
   sendJson(200, "{\"ok\":true}");
 }
 
@@ -1206,7 +1206,7 @@ void handleAdminBuzzerMode() {
   buzzerMode = (buzzerMode + 1) % 3;
   savePersistent();
   playTapOk();
-  setAdminOk("Mode buzzer diperbarui.", 6000);
+  setAdminOk("Buzzer driver mode updated.", 6000);
   sendJson(200, "{\"ok\":true,\"mode\":" + String(buzzerMode) + "}");
 }
 
@@ -1260,7 +1260,7 @@ void setup() {
 
   server.begin();
   playTapOk();
-  Serial.println("\nTriVault ECIES Per-Card Aktif -> Wi-Fi: TriVault-Node01");
+  Serial.println("\nTriVault Per-Card ECIES Node Active -> Wi-Fi: TriVault-Node01");
   Serial.println("  User    : http://192.168.4.1/");
   Serial.println("  Admin   : http://192.168.4.1/admin");
   Serial.println("  Tracker : http://192.168.4.1/tracker");
@@ -1278,10 +1278,10 @@ void loop() {
     if (nodeMode == MODE_PROVISION) {
       provPin = "";
       rfid.PCD_StopCrypto1();
-      triggerAlarm("Batas Waktu Daftar", "Waktu pendaftaran 45 detik habis. Klik daftar ulang lalu segera tempelkan kartu.", SCOPE_ADMIN);
+      triggerAlarm("Provisioning Timeout", "45-second registration window expired. Start provisioning again and tap the card.", SCOPE_ADMIN);
     } else if (nodeMode == MODE_WAIT_COMMIT || nodeMode == MODE_WAIT_REVEAL) {
       rfid.PCD_StopCrypto1();
-      triggerAlarm("Sesi Tap Kedaluwarsa", "Batas waktu verifikasi PIN/X25519 habis. Tempelkan ulang kartu untuk memulai lagi.", SCOPE_USER);
+      triggerAlarm("Tap Session Expired", "PIN/X25519 verification timed out. Tap the card again to restart.", SCOPE_USER);
     } else {
       if (nodeMode == MODE_UNLOCKED) wipeSessionSecrets();
       else if (nodeMode == MODE_ALARM_HOLD) rfid.PCD_StopCrypto1();
@@ -1299,11 +1299,11 @@ void loop() {
       Serial.printf("[LIFI] FAILED state=%u lastPulse=%lu ms\n", (unsigned)lifi.state(), (unsigned long)lifi.lastPulseMs());
       initRfidReader();
       if (lifi.state() == LIFI_ERR_TIMEOUT) {
-        triggerAlarm("Timeout Verifikasi Optik", "8-Bit SAS cahaya tidak diterima dalam batas waktu.");
+        triggerAlarm("Optical Verification Timeout", "8-bit optical SAS was not received within the time window.");
       } else if (lifi.state() == LIFI_ERR_MISMATCH) {
-        triggerAlarm("Optical SAS Mismatch", "8-Bit SAS tidak cocok — indikasi serangan Man-in-the-Middle!");
+        triggerAlarm("Optical SAS Mismatch", "8-bit optical SAS mismatch — potential Man-in-the-Middle attack detected.");
       } else {
-        triggerAlarm("Pola Cahaya Tidak Valid", "Sensor LDR mendeteksi pulsa cahaya palsu / senter acak.");
+        triggerAlarm("Invalid Optical Pattern", "LDR sensor detected spoofed or dead-zone light pulses.");
       }
     }
   }

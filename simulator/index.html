@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TriVault · Simulator Akses Tri-Band ECIES</title>
+<title>TriVault · Tri-Band ECIES Protocol Simulator</title>
 <style>
 :root {
   --bg: #EEF1F5; --surface: #FFFFFF; --surface-subtle: #F8FAFC;
@@ -138,13 +138,13 @@ tr:last-child td { border-bottom: none; }
       </svg>
     </div>
     <div>
-      <h1>TriVault · Simulator Per-Card ECIES Sealed Box + X25519 CBR</h1>
-      <div class="sim-sub">Tiap Kartu Pesan Terisolasi · X25519(e_priv, PK_card) + K_nvs_pepper + HMAC-SHA256</div>
+      <h1>TriVault · Per-Card ECIES Sealed Box + X25519 CBR Simulator</h1>
+      <div class="sim-sub">Isolated Per-Card Archives · X25519(e_priv, PK_card) + K_nvs_pepper + HMAC-SHA256</div>
     </div>
   </div>
   <div class="header-controls">
-    <button id="btnAudio" class="ctrl-btn on" onclick="toggleAudio()">Suara Buzzer: Aktif</button>
-    <button class="ctrl-btn" onclick="resetSimulator()">Muat Ulang</button>
+    <button id="btnAudio" class="ctrl-btn on" onclick="toggleAudio()">Buzzer Audio: On</button>
+    <button class="ctrl-btn" onclick="resetSimulator()">Reset</button>
   </div>
 </header>
 
@@ -162,7 +162,7 @@ tr:last-child td { border-bottom: none; }
             <div style="font-size:11px;color:var(--ink-muted);">X25519 · CBR · ECIES Sealed Box</div>
           </div>
         </div>
-        <span class="pill pill-ok">Terhubung</span>
+        <span class="pill pill-ok">Connected</span>
       </div>
 
       <div class="phone-body">
@@ -170,33 +170,33 @@ tr:last-child td { border-bottom: none; }
         <div class="panel">
           <div class="panel-section">
             <div class="band-grid">
-              <div id="pB1" class="band-item active"><div class="b-name">1. RFID</div><div class="b-sub">Sektor 1</div></div>
+              <div id="pB1" class="band-item active"><div class="b-name">1. RFID</div><div class="b-sub">Sector 1</div></div>
               <div id="pB2" class="band-item"><div class="b-name">2. X25519</div><div class="b-sub">3-Move CBR</div></div>
-              <div id="pB3" class="band-item"><div class="b-name">3. Optik</div><div class="b-sub">8-Bit SAS</div></div>
+              <div id="pB3" class="band-item"><div class="b-name">3. Optical</div><div class="b-sub">8-Bit SAS</div></div>
             </div>
 
             <div id="pStWait">
-              <h2>Tempelkan Kartu Akses pada Perangkat</h2>
-              <p class="desc">Sentuhkan kartu MIFARE terdaftar satu kali untuk memverifikasi kunci EEPROM dan membuka arsip pribadi kartu tersebut.</p>
-              <button class="btn btn-secondary" onclick="phoneAttemptRemote()">Buka Isi Dokumen</button>
+              <h2>Tap Access Card on Reader</h2>
+              <p class="desc">Touch a registered MIFARE card once to verify diversified EEPROM keys and unlock its isolated archive.</p>
+              <button class="btn btn-secondary" onclick="phoneAttemptRemote()">Open Vault Archive</button>
             </div>
 
             <div id="pStDh" class="hidden">
               <div class="notice ok" style="margin-bottom:10px;">
-                Kartu <strong id="pCardOwner"></strong> sah (Generasi #<span id="pCardGen" class="mono-num">1</span>).
+                Card <strong id="pCardOwner"></strong> verified (Gen #<span id="pCardGen" class="mono-num">1</span>).
               </div>
-              <h2>Pertukaran Kunci X25519 (3-Move CBR)</h2>
-              <p class="desc">Bentuk kunci kurva eliptik X25519 dengan protokol Commit-Before-Reveal sebelum pemindaian cahaya layar.</p>
-              <button class="btn btn-primary" onclick="phoneRunX25519Cbr()">Mulai Handshake X25519</button>
+              <h2>X25519 Key Exchange (3-Move CBR)</h2>
+              <p class="desc">Establish an ephemeral X25519 shared key using Commit-Before-Reveal prior to optical verification.</p>
+              <button class="btn btn-primary" onclick="phoneRunX25519Cbr()">Start X25519 Handshake</button>
             </div>
 
             <div id="pStLifi" class="hidden">
               <div class="notice warn" style="margin-bottom:10px;">
-                Komitmen X25519 sah. Selesaikan verifikasi cahaya dalam <strong class="mono-num"><span id="pRemSec">25</span> detik</strong>.
+                X25519 commitment verified. Complete optical scan within <strong class="mono-num"><span id="pRemSec">25</span> seconds</strong>.
               </div>
-              <h2>Verifikasi Cahaya Anti-MitM (8-Bit SAS)</h2>
-              <p class="desc">Arahkan layar tepat di atas sensor cahaya pada perangkat.</p>
-              <button class="btn btn-amber" onclick="openOpticalOverlay()">Pindai 8-Bit SAS Layar</button>
+              <h2>Anti-MitM Optical Verification (8-Bit SAS)</h2>
+              <p class="desc">Hold the screen directly above the optical sensor on the node.</p>
+              <button class="btn btn-amber" onclick="openOpticalOverlay()">Transmit 8-Bit Optical SAS</button>
             </div>
           </div>
         </div>
@@ -205,15 +205,15 @@ tr:last-child td { border-bottom: none; }
           <div class="pass-top">
             <div class="pass-badge">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-              <span>Terdekripsi di Perangkat Anda</span>
+              <span>Decrypted Locally on Device</span>
             </div>
             <div class="mono-num" style="font-size:11.5px;font-weight:600;color:#065F46;" id="pDecTime"></div>
           </div>
           <div class="pass-body">
-            <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);">Kode Verifikasi Unik Tri-Band</div>
+            <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);">Unique Tri-Band Verification Code</div>
             <div class="token-row">
               <div class="token-code" id="pUniqueCode"></div>
-              <button id="pCopyBtn" class="copy-btn" onclick="copyCode()">Salin</button>
+              <button id="pCopyBtn" class="copy-btn" onclick="copyCode()">Copy</button>
             </div>
             <div style="font-size:12px;font-weight:600;color:var(--ink-secondary);margin-bottom:5px;" id="pDocTitle"></div>
             <div class="secret-doc" id="pDocBody"></div>
@@ -224,12 +224,12 @@ tr:last-child td { border-bottom: none; }
 
       <div id="vLifiOverlay" class="phone-lifi-overlay">
         <div style="text-align:center;">
-          <div style="font-size:14px;font-weight:700;">Verifikasi 8-Bit Optical SAS</div>
-          <div style="font-size:11.5px;opacity:0.8;margin-top:2px;">170 ms Guard Band · 920 ms SYNC · 160/560 ms Bit</div>
+          <div style="font-size:14px;font-weight:700;">8-Bit Optical SAS Verification</div>
+          <div style="font-size:11.5px;opacity:0.8;margin-top:2px;">170 ms Guard Band · 920 ms SYNC · 160/560 ms Bits</div>
         </div>
         <div class="aperture-circle" onclick="fireOpticalSas8()">
-          <div id="vApTitle" style="font-size:16px;font-weight:700;">Ketuk untuk Mulai</div>
-          <div id="vApSub" style="font-size:11.5px;opacity:0.82;margin-top:5px;">Tahan selama 5 detik hingga seluruh 8 bit selesai dipindai</div>
+          <div id="vApTitle" style="font-size:16px;font-weight:700;">Tap to Begin</div>
+          <div id="vApSub" style="font-size:11.5px;opacity:0.82;margin-top:5px;">Hold steady for 5 seconds until all 8 bits complete</div>
         </div>
         <div>
           <div class="wf-grid">
@@ -237,7 +237,7 @@ tr:last-child td { border-bottom: none; }
             <div class="wf-item" id="vwf3">5</div><div class="wf-item" id="vwf4">4</div><div class="wf-item" id="vwf5">3</div>
             <div class="wf-item" id="vwf6">2</div><div class="wf-item" id="vwf7">1</div><div class="wf-item" id="vwf8">0</div>
           </div>
-          <button id="vBtnCancel" class="btn" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.25);" onclick="closeOpticalOverlay()">Batalkan</button>
+          <button id="vBtnCancel" class="btn" style="background:rgba(255,255,255,0.14);color:#FFF;border-color:rgba(255,255,255,0.25);" onclick="closeOpticalOverlay()">Cancel</button>
         </div>
       </div>
     </div>
@@ -245,102 +245,102 @@ tr:last-child td { border-bottom: none; }
 
   <section class="board-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;">
-      <div style="font-size:14px;font-weight:700;color:#FFF;">Hardware Node ESP32 + RC522 + LDR</div>
+      <div style="font-size:14px;font-weight:700;color:#FFF;">ESP32 + RC522 + LDR Hardware Node</div>
       <span id="hwModeBadge" class="mono-num" style="font-size:11px;padding:3px 8px;border-radius:6px;background:#1E293B;color:#93C5FD;border:1px solid #334155;">IDLE</span>
     </div>
 
     <div class="board-box">
-      <div class="board-title">Indikator LED &amp; Buzzer</div>
+      <div class="board-title">Status LEDs &amp; Buzzer</div>
       <div class="led-strip">
-        <div class="led-unit"><div id="bulbRed" class="led-bulb red-on"></div><div class="led-caption">MERAH<br>D26</div></div>
-        <div class="led-unit"><div id="bulbYel" class="led-bulb"></div><div class="led-caption">KUNING<br>D27</div></div>
-        <div class="led-unit"><div id="bulbGrn" class="led-bulb"></div><div class="led-caption">HIJAU<br>D14</div></div>
+        <div class="led-unit"><div id="bulbRed" class="led-bulb"></div><div class="led-caption">RED<br>D26</div></div>
+        <div class="led-unit"><div id="bulbYel" class="led-bulb"></div><div class="led-caption">YELLOW<br>D27</div></div>
+        <div class="led-unit"><div id="bulbGrn" class="led-bulb"></div><div class="led-caption">GREEN<br>D14</div></div>
         <div class="led-unit"><div id="bulbBuz" class="led-bulb"></div><div class="led-caption">BUZZER<br>D25</div></div>
       </div>
     </div>
 
     <div class="board-box">
-      <div class="board-title">Kanal 1 — RFID Sektor 1 (Isolasi Pesan Per-Kartu)</div>
+      <div class="board-title">Band 1 — RFID Sector 1 (Per-Card Isolation)</div>
       <div class="rfid-grid">
         <button class="hw-btn" onclick="tapCard(0)">
-          <span>Tap Kartu Andi Pratama</span>
+          <span>Tap Card: Alice Morgan</span>
           <span class="hw-uid" id="lblGen0">Gen #1</span>
         </button>
         <button class="hw-btn" onclick="tapCard(1)">
-          <span>Tap Kartu Budi Santoso</span>
+          <span>Tap Card: Brian Park</span>
           <span class="hw-uid" id="lblGen1">Gen #1</span>
         </button>
         <button class="hw-btn danger" onclick="tapCardClone(0)">
-          <span>Tap Kartu Kloningan Andi (3x -> Karantina)</span>
+          <span>Tap Cloned Card: Alice (3x -> Quarantine)</span>
           <span class="hw-uid" id="lblStrike0">0 / 3</span>
         </button>
       </div>
     </div>
 
     <div class="board-box">
-      <div class="board-title">Kanal 3 — Sensor LDR (GPIO 32 · 170 ms Guard Band)</div>
+      <div class="board-title">Band 3 — LDR Sensor (GPIO 32 · 170 ms Guard Band)</div>
       <div class="ldr-chamber">
-        <div id="ldrEye" class="ldr-eye lit">TERANG</div>
+        <div id="ldrEye" class="ldr-eye lit">BRIGHT</div>
         <div>
-          <div style="font-size:12px;font-weight:600;" id="ldrDesc">Cahaya ruangan (DO=LOW)</div>
+          <div style="font-size:12px;font-weight:600;" id="ldrDesc">Ambient light (DO=LOW)</div>
           <div class="mono-num" style="font-size:10.5px;color:#94A3B8;" id="ldrDec">Standby</div>
         </div>
       </div>
       <canvas id="scopeCanvas" width="360" height="58"></canvas>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px;">
-        <button class="hw-btn danger" style="justify-content:center;" onclick="simulateDeadZoneSpoof()">Pulsa Dead-Zone (340 ms)</button>
-        <button class="hw-btn danger" style="justify-content:center;" onclick="simulateMitmWrongSas()">Serangan MitM (SAS Salah)</button>
+        <button class="hw-btn danger" style="justify-content:center;" onclick="simulateDeadZoneSpoof()">Dead-Zone Pulse (340 ms)</button>
+        <button class="hw-btn danger" style="justify-content:center;" onclick="simulateMitmWrongSas()">MitM Attack (Wrong SAS)</button>
       </div>
     </div>
 
     <div class="board-box" style="margin-bottom:0;">
-      <div class="board-title">Serial Monitor ESP32 (115200 baud)</div>
+      <div class="board-title">ESP32 Serial Monitor (115200 baud)</div>
       <div id="serialLog" class="serial-box"></div>
     </div>
   </section>
 
   <section class="right-shell">
     <div class="subtabs">
-      <button id="rTabSniff" class="subtab-btn active" onclick="switchRightTab('sniffer')">Live Wi-Fi Sniffer</button>
-      <button id="rTabDoc" class="subtab-btn" onclick="switchRightTab('doc')">Ubah Pesan Kartu</button>
-      <button id="rTabFlash" class="subtab-btn" onclick="switchRightTab('flash')">Flash Dump ESP32</button>
-      <button id="rTabAudit" class="subtab-btn" onclick="switchRightTab('audit')">Log Audit (<span id="cntAudit">0</span>)</button>
+      <button id="rTabSniff" class="subtab-btn active" onclick="switchRightTab('sniffer')">Wi-Fi Traffic Mirror</button>
+      <button id="rTabDoc" class="subtab-btn" onclick="switchRightTab('doc')">Update Card Archive</button>
+      <button id="rTabFlash" class="subtab-btn" onclick="switchRightTab('flash')">ESP32 Flash Dump</button>
+      <button id="rTabAudit" class="subtab-btn" onclick="switchRightTab('audit')">Audit Log (<span id="cntAudit">0</span>)</button>
     </div>
 
     <div class="right-body">
       <div id="rViewSniffer">
-        <h2>Tangkapan Lalu Lintas Wi-Fi 2.4 GHz</h2>
-        <p class="desc">Menampilkan paket mentah di udara: 3-Move Commit-Before-Reveal X25519 dan ciphertext Tri-Band.</p>
-        <div id="snifferBox" class="sniffer-box"><div style="color:#64748B;">Menunggu paket X25519 atau ciphertext...</div></div>
+        <h2>2.4 GHz Wi-Fi Payload Mirror</h2>
+        <p class="desc">Displays over-the-air protocol payloads: X25519 3-Move Commit-Before-Reveal and Tri-Band ciphertext.</p>
+        <div id="snifferBox" class="sniffer-box"><div style="color:#64748B;">Waiting for X25519 or ciphertext packets...</div></div>
         <div class="panel" style="margin-top:14px;margin-bottom:0;">
           <div class="panel-section">
-            <h2>Status Kartu Terdaftar (ECIES Sealed Box)</h2>
-            <table><thead><tr><th>Pemegang</th><th>Status</th><th>Arsip</th><th>Aksi</th></tr></thead><tbody id="tblCardStatus"></tbody></table>
+            <h2>Registered Cards (ECIES Sealed Box)</h2>
+            <table><thead><tr><th>Cardholder</th><th>Status</th><th>Archive</th><th>Action</th></tr></thead><tbody id="tblCardStatus"></tbody></table>
           </div>
         </div>
       </div>
 
       <div id="rViewDoc" class="hidden">
-        <h2>Perbarui Pesan Terenkripsi per Kartu</h2>
-        <p class="desc">Pesan baru langsung dienkripsi menggunakan <code>PK_card</code> dan <code>K_nvs_pepper</code> (ECIES + HMAC-SHA256) tanpa memerlukan kartu fisik di meja.</p>
-        <div class="field"><label for="admSel">Pilih Kartu Tujuan</label><select id="admSel"><option value="0">Andi Pratama (A4:3F:91:0C)</option><option value="1">Budi Santoso (7B:12:E8:44)</option></select></div>
-        <div class="field"><label for="admTitle">Judul Arsip</label><input id="admTitle" type="text"></div>
-        <div class="field"><label for="admBody">Isi Pesan Rahasia Baru</label><textarea id="admBody" rows="3"></textarea></div>
-        <button class="btn btn-primary" onclick="adminResealCard()">Enkripsi &amp; Simpan Pesan</button>
+        <h2>Update Per-Card Encrypted Archive</h2>
+        <p class="desc">New messages are encrypted immediately with <code>PK_card</code> and <code>K_nvs_pepper</code> (ECIES + HMAC-SHA256) without requiring the physical card.</p>
+        <div class="field"><label for="admSel">Target Card</label><select id="admSel"><option value="0">Alice Morgan (A4:3F:91:0C)</option><option value="1">Brian Park (7B:12:E8:44)</option></select></div>
+        <div class="field"><label for="admTitle">Archive Title</label><input id="admTitle" type="text"></div>
+        <div class="field"><label for="admBody">New Confidential Message</label><textarea id="admBody" rows="3"></textarea></div>
+        <button class="btn btn-primary" onclick="adminResealCard()">Encrypt &amp; Seal Message</button>
       </div>
 
       <div id="rViewFlash" class="hidden">
-        <h2>Simulasi Dump NVS Flash ESP32</h2>
-        <p class="desc">Dump memori Flash ESP32 hanya memperlihatkan <code>PK_card</code>, <code>e_pub</code>, <code>ciphertext</code>, dan <code>hmac_tag</code>. Tanpa <code>sk_card</code> di Blocks 5–6 kartu fisik tujuan, seluruh pesan tidak dapat dibuka.</p>
+        <h2>Simulated ESP32 NVS Flash Dump</h2>
+        <p class="desc">A raw Flash dump reveals only <code>PK_card</code>, <code>e_pub</code>, <code>ciphertext</code>, and <code>hmac_tag</code>. Without <code>sk_card</code> from Blocks 5–6 of the target card, no message can be decrypted.</p>
         <div id="flashDumpBox" class="sniffer-box"></div>
       </div>
 
       <div id="rViewAudit" class="hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h2 style="margin-bottom:0;">Audit Keamanan &amp; Karantina</h2>
-          <button class="btn btn-secondary btn-sm" onclick="clearAudits()">Bersihkan</button>
+          <h2 style="margin-bottom:0;">Security &amp; Quarantine Audit</h2>
+          <button class="btn btn-secondary btn-sm" onclick="clearAudits()">Clear</button>
         </div>
-        <table><thead><tr><th>Waktu</th><th>Kategori</th><th>Keterangan</th></tr></thead><tbody id="tblAudit"></tbody></table>
+        <table><thead><tr><th>Time</th><th>Category</th><th>Detail</th></tr></thead><tbody id="tblAudit"></tbody></table>
       </div>
     </div>
   </section>
@@ -445,7 +445,7 @@ class LiFiDecoder8 {
 }
 
 let audioOn = true, audioCtx = null, buzzerVisualUntil = 0;
-function toggleAudio() { audioOn=!audioOn; const b=document.getElementById('btnAudio'); b.textContent='Suara Buzzer: '+(audioOn?'Aktif':'Mati'); b.classList.toggle('on',audioOn); }
+function toggleAudio() { audioOn=!audioOn; const b=document.getElementById('btnAudio'); b.textContent='Buzzer Audio: '+(audioOn?'On':'Off'); b.classList.toggle('on',audioOn); }
 function beep(freq, ms, delay=0){ setTimeout(()=>{ buzzerVisualUntil=performance.now()+ms; if(!audioOn)return; try{ if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended')audioCtx.resume(); const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type='square';o.frequency.value=freq;g.gain.value=0.05; o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+ms/1000); }catch(e){} }, delay); }
 const soundTick=()=>beep(2450,26,0), soundTapOk=()=>{beep(2200,60,0);beep(2600,65,105);}, soundSuccess=()=>{beep(2100,65,0);beep(2500,65,110);beep(3100,200,220);}, soundAlarm=()=>{for(let i=0;i<4;i++)beep(1350,140,i*220);};
 
@@ -504,15 +504,15 @@ function resetSimulator() {
     packets: [], audits: []
   };
 
-  const c0 = makeCard('A4:3F:91:0C', 'Andi Pratama', 'Token Akses Kelas F3.2', 'Kode ruang: F32-ALPHA. Berlaku untuk sesi praktikum pagi.');
-  const c1 = makeCard('7B:12:E8:44', 'Budi Santoso', 'Kunci Arsip Kurir #02', 'Pin loker serah-terima: 884120. Jangan bagikan ke pihak lain.');
+  const c0 = makeCard('A4:3F:91:0C', 'Alice Morgan', 'Lab F3.2 Access Token', 'Room code: F32-ALPHA. Valid for morning laboratory session.');
+  const c1 = makeCard('7B:12:E8:44', 'Brian Park', 'Courier Vault Key #02', 'Handover locker PIN: 884120. Do not share with third parties.');
   sealCard(c0.card, c0.card.docTitle, c0.initBody);
   sealCard(c1.card, c1.card.docTitle, c1.initBody);
   esp.cards.push(c0.card, c1.card);
 
   phone = { kX: null, rc: null, rs: null, sas8: 0, alertMsg: '', alertType: '', decrypted: null };
   document.getElementById('serialLog').innerHTML = '';
-  logSerial('TriVault Per-Card ECIES aktif (2 kartu terisolasi)');
+  logSerial('TriVault Per-Card ECIES active (2 isolated cards)');
   renderAll();
 }
 
@@ -527,16 +527,15 @@ function triggerAlarm(type, detail) {
 
 function tapCard(idx) {
   const c = esp.cards[idx];
-  if (c.quarantined) { triggerAlarm('Kartu Dikarantina', c.label + ' dikunci pasca 3x deteksi kloning.'); return; }
+  if (c.quarantined) { triggerAlarm('Card Quarantined', c.label + ' is locked after 3 clone detections.'); return; }
   if (c.physBlock4 === c.activeKey) { c.strikes = 0; esp.sessionCardKey = c.activeKey; }
   else if (c.hasPending && c.physBlock4 === c.pendingKey) {
     c.strikes = 0; c.activeKey = c.pendingKey; c.hasPending = false; c.gen++; esp.sessionCardKey = c.activeKey;
-  } else { triggerAlarm('Kloning EEPROM Terdeteksi', 'Kunci Block 4 tidak cocok.'); return; }
+  } else { triggerAlarm('EEPROM Clone Detected', 'Block 4 rolling key mismatch.'); return; }
 
   const nextKey = bytesToHex(randomBytes(16));
   c.physBlock4 = nextKey; c.pendingKey = nextKey; c.hasPending = true;
 
-  // Buka ECIES Sealed Box khusus milik kartu ini + verifikasi HMAC-SHA256
   const skCard = hexToBytes(c.physSkCardHex);
   const shared = x25519(skCard, hexToBytes(c.ePubHex));
   const kAtRest = sha256(concatBytes(encUtf8('ATREST'), shared, hexToBytes(esp.nvsPepperHex), encUtf8(c.uid)));
@@ -544,45 +543,45 @@ function tapCard(idx) {
   const kMac = sha256(concatBytes(encUtf8('MAC'), kAtRest));
   const nonce = hexToBytes(c.docNonceHex), cipher = hexToBytes(c.docCipherHex);
   const tagCheck = hmacSha256(kMac, concatBytes(hexToBytes(c.ePubHex), nonce, cipher));
-  if (bytesToHex(tagCheck) !== c.hmacTagHex) { triggerAlarm('Integritas ECIES Gagal', 'HMAC-SHA256 tidak cocok.'); return; }
+  if (bytesToHex(tagCheck) !== c.hmacTagHex) { triggerAlarm('ECIES Integrity Failed', 'HMAC-SHA256 tag mismatch.'); return; }
 
   esp.sessionPlainDoc = new TextDecoder().decode(sha256CtrXor(kEnc, nonce, cipher));
   esp.sessionCardBind = sha256(concatBytes(encUtf8('CARD'), hexToBytes(esp.sessionCardKey), skCard));
   esp.activeIdx = idx; esp.mode = 'WAIT_COMMIT'; esp.modeUntil = performance.now() + 30000;
   phone.alertMsg=''; phone.decrypted=null; phone.kX=null; phone.sas8=0;
   soundTapOk();
-  logSerial('[RFID] ' + c.label + ' valid (Gen #' + c.gen + ') -> ECIES Sealed Box terbuka di RAM.');
+  logSerial('[RFID] ' + c.label + ' valid (Gen #' + c.gen + ') -> ECIES Sealed Box opened in RAM.');
   renderAll();
 }
 
 function tapCardClone(idx) {
   const c = esp.cards[idx];
-  if (c.quarantined) { triggerAlarm('Kartu Dikarantina', c.label + ' sudah dikarantina.'); return; }
+  if (c.quarantined) { triggerAlarm('Card Quarantined', c.label + ' is already quarantined.'); return; }
   c.strikes++;
-  if (c.strikes >= 3) { c.quarantined = true; triggerAlarm('Karantina Kloning 3x', c.label + ' dikarantina permanen.'); }
-  else triggerAlarm('Kloning EEPROM Terdeteksi', 'Kunci Block 4 basi (' + c.strikes + '/3 sebelum karantina).');
+  if (c.strikes >= 3) { c.quarantined = true; triggerAlarm('3-Strike Clone Quarantine', c.label + ' permanently quarantined.'); }
+  else triggerAlarm('EEPROM Clone Detected', 'Stale Block 4 key (' + c.strikes + '/3 strikes before quarantine).');
 }
 
 function unquarantineCard(idx) {
   const c = esp.cards[idx]; c.quarantined = false; c.strikes = 0; phone.alertMsg = '';
-  addAudit('Karantina Dibuka', 'Admin membuka karantina ' + c.label + '.', true);
+  addAudit('Quarantine Lifted', 'Admin unlocked card ' + c.label + '.', true);
   soundTick(); renderAll();
 }
 
 function adminResealCard() {
   const idx = parseInt(document.getElementById('admSel').value, 10);
   const c = esp.cards[idx];
-  const title = document.getElementById('admTitle').value.trim() || ('Arsip Terenkripsi — ' + c.label);
-  const body = document.getElementById('admBody').value.trim() || ('Arsip aktif untuk ' + c.label + ' — belum ada catatan khusus.');
+  const title = document.getElementById('admTitle').value.trim() || ('Encrypted Archive — ' + c.label);
+  const body = document.getElementById('admBody').value.trim() || ('Active vault slot for ' + c.label + ' — no notes configured.');
   sealCard(c, title, body);
   document.getElementById('admBody').value = '';
-  addAudit('Pesan Diperbarui', 'ECIES Sealed Box untuk ' + c.label + ' diperbarui tanpa kartu fisik.', true);
-  soundTick(); logSerial('[ADMIN] Pesan ' + c.label + ' disegel ulang (ECIES + HMAC).'); renderAll();
+  addAudit('Archive Updated', 'ECIES Sealed Box for ' + c.label + ' updated without physical card.', true);
+  soundTick(); logSerial('[ADMIN] ' + c.label + ' archive resealed (ECIES + HMAC).'); renderAll();
 }
 
 function phoneAttemptRemote() {
-  addAudit('Akses Jarak Jauh Ditolak', 'Permintaan ditolak tanpa sesi RFID & SAS optik.', false);
-  phone.alertMsg = 'Akses ditolak. Tempelkan kartu RFID dan selesaikan verifikasi cahaya terlebih dahulu.'; phone.alertType = 'err';
+  addAudit('Remote Access Denied', 'Unlock request rejected without RFID session and optical SAS.', false);
+  phone.alertMsg = 'Access denied. Tap a registered RFID card and complete optical verification first.'; phone.alertType = 'err';
   renderAll();
 }
 
@@ -591,20 +590,20 @@ function phoneRunX25519Cbr() {
   const c = esp.cards[esp.activeIdx];
   const skC = randomBytes(32), pkC = x25519Pub(skC), rc = randomBytes(16);
   const commit = sha256(concatBytes(encUtf8('COMMIT'), pkC, rc));
-  addSniff('HP -> ESP32', 'MOVE 1: X25519 PK_C + COMMIT', 'PK_C=' + bytesToHex(pkC).slice(0,26) + '... | H=' + bytesToHex(commit).slice(0,26) + '...');
+  addSniff('CLIENT -> ESP32', 'MOVE 1: X25519 PK_C + COMMIT', 'PK_C=' + bytesToHex(pkC).slice(0,26) + '... | H=' + bytesToHex(commit).slice(0,26) + '...');
 
   const skS = randomBytes(32), pkS = x25519Pub(skS), rs = randomBytes(16);
   esp.sessionKx = x25519(skS, pkC);
-  addSniff('ESP32 -> HP', 'MOVE 2: X25519 PK_S + R_S', 'PK_S=' + bytesToHex(pkS).slice(0,26) + '... | R_S=' + bytesToHex(rs));
+  addSniff('ESP32 -> CLIENT', 'MOVE 2: X25519 PK_S + R_S', 'PK_S=' + bytesToHex(pkS).slice(0,26) + '... | R_S=' + bytesToHex(rs));
 
   phone.kX = x25519(skC, pkS); phone.rc = rc; phone.rs = rs;
-  addSniff('HP -> ESP32', 'MOVE 3: REVEAL R_C', 'R_C=' + bytesToHex(rc) + ' (SAS_8 tidak dikirim via Wi-Fi)');
+  addSniff('CLIENT -> ESP32', 'MOVE 3: REVEAL R_C', 'R_C=' + bytesToHex(rc) + ' (SAS_8 never transmitted over Wi-Fi)');
 
   const sas = sha256(concatBytes(encUtf8('SAS8'), pkC, pkS, rc, rs, encUtf8(c.uid)))[0] || 0xA5;
   phone.sas8 = sas;
   lifi.arm(sas, performance.now(), 25000, getLdrBright());
-  esp.mode = 'WAIT_LIFI'; soundTick();
-  logSerial('[X25519 CBR] Menunggu 8-Bit SAS (0x' + sas.toString(16).toUpperCase().padStart(2,'0') + ')...');
+  esp.mode = 'WAIT_LIFI';
+  logSerial('[X25519 CBR] Waiting for 8-Bit SAS (0x' + sas.toString(16).toUpperCase().padStart(2,'0') + ')...');
   renderAll();
 }
 
@@ -612,8 +611,8 @@ function openOpticalOverlay() {
   if (esp.mode !== 'WAIT_LIFI' || !phone.sas8) return;
   phoneDocked=true; phoneWhite=false;
   const ov = document.getElementById('vLifiOverlay'); ov.classList.remove('white-flash'); ov.style.display='flex';
-  document.getElementById('vApTitle').textContent='Ketuk untuk Mulai';
-  document.getElementById('vApSub').textContent='Tahan selama 5 detik hingga seluruh 8 bit selesai dipindai';
+  document.getElementById('vApTitle').textContent='Tap to Begin';
+  document.getElementById('vApSub').textContent='Hold steady for 5 seconds until all 8 bits complete';
   for(let i=0;i<9;i++) document.getElementById('vwf'+i).classList.remove('sent');
 }
 function closeOpticalOverlay() { if(isTx)return; phoneDocked=false; phoneWhite=false; const ov=document.getElementById('vLifiOverlay'); ov.classList.remove('white-flash'); ov.style.display='none'; }
@@ -624,8 +623,8 @@ async function fireOpticalSas8() {
   isTx=true; document.getElementById('vBtnCancel').disabled=true;
   const ov=document.getElementById('vLifiOverlay'), ttl=document.getElementById('vApTitle'), sub=document.getElementById('vApSub');
   for(let i=0;i<9;i++) document.getElementById('vwf'+i).classList.remove('sent');
-  phoneWhite=false; ov.classList.remove('white-flash'); ttl.textContent='Tahan posisi...'; sub.textContent='Menyiapkan sensor'; await waitMs(300);
-  ttl.textContent='SYNC'; sub.textContent='Sinkronisasi (920 ms)'; phoneWhite=true; ov.classList.add('white-flash'); await waitMs(920);
+  phoneWhite=false; ov.classList.remove('white-flash'); ttl.textContent='Hold steady...'; sub.textContent='Calibrating dark baseline'; await waitMs(300);
+  ttl.textContent='SYNC'; sub.textContent='Optical sync (920 ms)'; phoneWhite=true; ov.classList.add('white-flash'); await waitMs(920);
   phoneWhite=false; ov.classList.remove('white-flash'); document.getElementById('vwf0').classList.add('sent'); await waitMs(240);
   for(let b=7;b>=0;b--){
     const bit=(phone.sas8>>b)&1, w=bit?560:160, cell=8-b;
@@ -658,39 +657,38 @@ function finalizeUnlock() {
   const plainObj = { title: c.docTitle, body: esp.sessionPlainDoc, code, owner: c.label, gen: c.gen, time: clockStr() };
   const nonce = randomBytes(16), cipher = sha256CtrXor(kSessEsp, nonce, encUtf8(JSON.stringify(plainObj)));
 
-  addSniff('ESP32 -> HP', 'TRIBAND CIPHERTEXT (X25519 + ECIES + CBR)', 'NONCE=' + bytesToHex(nonce) + ' | CIPHER=' + bytesToHex(cipher).slice(0,78) + '...');
+  addSniff('ESP32 -> CLIENT', 'TRIBAND CIPHERTEXT (X25519 + ECIES + CBR)', 'NONCE=' + bytesToHex(nonce) + ' | CIPHER=' + bytesToHex(cipher).slice(0,78) + '...');
   const kSessHp = sha256(concatBytes(encUtf8('TRIBAND'), phone.kX, esp.sessionCardBind, phone.rc, phone.rs));
   phone.decrypted = JSON.parse(new TextDecoder().decode(sha256CtrXor(kSessHp, nonce, cipher)));
   esp.sessionPlainDoc = ''; phone.alertMsg = '';
-  addAudit('Akses Tri-Band Sah', c.label + ' membuka arsip pribadi (Gen #' + c.gen + ').', true);
-  esp.mode = 'UNLOCKED'; esp.modeUntil = performance.now() + 20000;
-  soundSuccess(); logSerial('[SUKSES] ' + c.label + ' Gen #' + c.gen + ' terdekripsi di HP.'); renderAll();
+  addAudit('Tri-Band Access Granted', c.label + ' unlocked encrypted archive (Gen #' + c.gen + ').', true);
+  esp.mode = 'UNLOCKED'; esp.modeUntil = performance.now() + 5000;
+  soundSuccess(); logSerial('[SUCCESS] ' + c.label + ' Gen #' + c.gen + ' decrypted locally.'); renderAll();
 }
 
-function copyCode() { const b=document.getElementById('pCopyBtn'); if(navigator.clipboard&&phone.decrypted)navigator.clipboard.writeText(phone.decrypted.code).catch(()=>{}); b.textContent='Tersalin'; setTimeout(()=>{b.textContent='Salin';},1500); }
+function copyCode() { const b=document.getElementById('pCopyBtn'); if(navigator.clipboard&&phone.decrypted)navigator.clipboard.writeText(phone.decrypted.code).catch(()=>{}); b.textContent='Copied'; setTimeout(()=>{b.textContent='Copy';},1500); }
 function clearAudits() { esp.audits=[]; esp.packets=[]; renderAll(); }
 
 function tick() {
   const now=performance.now(), bright=getLdrBright();
   scope.push(bright?1:0); if(scope.length>180) scope.shift(); drawScope();
-  if(esp.mode==='ALARM_HOLD' && now>=esp.modeUntil){ esp.mode='IDLE'; renderAll(); }
+  if((esp.mode==='ALARM_HOLD' || esp.mode==='UNLOCKED') && now>=esp.modeUntil){ esp.mode='IDLE'; renderAll(); }
   if(esp.mode==='WAIT_LIFI'){
     const ev=lifi.update(bright, now);
     if(ev==='VERIFIED') finalizeUnlock();
     else if(ev==='FAILED'){
-      if(lifi.state==='ERR_TIMEOUT') triggerAlarm('Timeout Verifikasi Optik','8-Bit SAS tidak diterima dalam 25 detik.');
-      else if(lifi.state==='ERR_MISMATCH') triggerAlarm('Optical SAS Mismatch','8-Bit SAS tidak cocok — indikasi serangan Man-in-the-Middle!');
-      else triggerAlarm('Pola Cahaya Tidak Valid','Pulsa dead-zone (271–439 ms) atau senter acak ditolak.');
+      if(lifi.state==='ERR_TIMEOUT') triggerAlarm('Optical Verification Timeout','8-Bit SAS not received within 25 seconds.');
+      else if(lifi.state==='ERR_MISMATCH') triggerAlarm('Optical SAS Mismatch','8-Bit SAS mismatch — potential Man-in-the-Middle attack!');
+      else triggerAlarm('Invalid Optical Pattern','Dead-zone pulse (271–439 ms) or random flashlight rejected.');
     }
   }
   const r=document.getElementById('bulbRed'),y=document.getElementById('bulbYel'),g=document.getElementById('bulbGrn'),bz=document.getElementById('bulbBuz');
   r.className='led-bulb'; y.className='led-bulb'; g.className='led-bulb'; bz.className='led-bulb'+(now<buzzerVisualUntil?' buz-on':'');
-  if(esp.mode==='IDLE') r.classList.add('red-on');
-  else if(['WAIT_COMMIT','WAIT_LIFI'].includes(esp.mode)) y.classList.add('yel-on');
+  if(['WAIT_COMMIT','WAIT_LIFI'].includes(esp.mode)) y.classList.add('yel-on');
   else if(esp.mode==='UNLOCKED') g.classList.add('grn-on');
   else if(esp.mode==='ALARM_HOLD' && Math.floor(now/120)%2===0) r.classList.add('red-on');
-  const eye=document.getElementById('ldrEye'); eye.textContent=bright?'TERANG':'GELAP'; eye.classList.toggle('lit',bright);
-  document.getElementById('ldrDesc').textContent=bright?(phoneDocked?'Layar Putih (DO=LOW)':'Cahaya ruangan (DO=LOW)'):'Tertutup Layar Hitam (DO=HIGH)';
+  const eye=document.getElementById('ldrEye'); eye.textContent=bright?'BRIGHT':'DARK'; eye.classList.toggle('lit',bright);
+  document.getElementById('ldrDesc').textContent=bright?(phoneDocked?'White Screen (DO=LOW)':'Ambient light (DO=LOW)'):'Covered by Black Screen (DO=HIGH)';
   if(esp.mode==='WAIT_LIFI'){ const rem=Math.ceil(lifi.remainingMs(now)/1000); document.getElementById('ldrDec').textContent=lifi.state+' · Bit '+lifi.bitsRead+'/8 · '+rem+'s'; document.getElementById('pRemSec').textContent=rem; }
   else document.getElementById('ldrDec').textContent='Standby';
 }
@@ -707,7 +705,7 @@ function renderAll() {
   document.getElementById('hwModeBadge').textContent=esp.mode;
   document.getElementById('lblGen0').textContent='Gen #'+esp.cards[0].gen;
   document.getElementById('lblGen1').textContent='Gen #'+esp.cards[1].gen;
-  document.getElementById('lblStrike0').textContent=esp.cards[0].quarantined?'KARANTINA':(esp.cards[0].strikes+' / 3');
+  document.getElementById('lblStrike0').textContent=esp.cards[0].quarantined?'QUARANTINED':(esp.cards[0].strikes+' / 3');
   document.getElementById('cntAudit').textContent=esp.audits.length;
 
   const al=document.getElementById('pAlert');
@@ -729,27 +727,27 @@ function renderAll() {
     document.getElementById('pUniqueCode').textContent=phone.decrypted.code;
     document.getElementById('pDocTitle').textContent=phone.decrypted.title;
     document.getElementById('pDocBody').textContent=phone.decrypted.body;
-    document.getElementById('pRollingMsg').textContent='Kunci EEPROM '+phone.decrypted.owner+' dirotasi ke Gen #'+phone.decrypted.gen+'.';
+    document.getElementById('pRollingMsg').textContent=phone.decrypted.owner+' EEPROM key rotated to Gen #'+phone.decrypted.gen+'.';
   } else { b1.className='band-item active';b2.className='band-item';b3.className='band-item'; }
 
   const sn=document.getElementById('snifferBox');
-  sn.innerHTML=esp.packets.length===0 ? '<div style="color:#64748B;">Menunggu paket X25519 atau ciphertext...</div>'
+  sn.innerHTML=esp.packets.length===0 ? '<div style="color:#64748B;">Waiting for X25519 or ciphertext packets...</div>'
     : esp.packets.map(p=>`<div class="pkt-row"><div class="pkt-meta">[${esc(p.time)}] ${esc(p.dir)} · ${esc(p.label)}</div><div class="pkt-hex">${esc(p.hex)}</div></div>`).join('');
 
   document.getElementById('tblCardStatus').innerHTML=esp.cards.map((c,i)=>`
     <tr>
       <td><strong>${esc(c.label)}</strong><br><span class="mono-num" style="font-size:11px;color:var(--ink-muted);">${esc(c.uid)}</span></td>
-      <td>${c.quarantined ? '<span class="pill pill-err">KARANTINA</span>' : '<span class="pill pill-ok">Gen #'+c.gen+'</span>'}</td>
+      <td>${c.quarantined ? '<span class="pill pill-err">QUARANTINED</span>' : '<span class="pill pill-ok">Gen #'+c.gen+'</span>'}</td>
       <td>${esc(c.docTitle)}</td>
-      <td>${c.quarantined ? `<button class="btn btn-secondary btn-sm" onclick="unquarantineCard(${i})">Buka</button>` : '-'}</td>
+      <td>${c.quarantined ? `<button class="btn btn-secondary btn-sm" onclick="unquarantineCard(${i})">Unlock</button>` : '-'}</td>
     </tr>`).join('');
 
   document.getElementById('flashDumpBox').innerHTML = esp.cards.map((c,i)=>`
-    <div class="pkt-row"><div class="pkt-meta">NVS[c${i}_pkc] (${esc(c.label)} — Hanya Kunci Publik)</div><div class="pkt-hex">${esc(c.pkCardHex.slice(0,48))}...</div></div>
+    <div class="pkt-row"><div class="pkt-meta">NVS[c${i}_pkc] (${esc(c.label)} — Public Key Only)</div><div class="pkt-hex">${esc(c.pkCardHex.slice(0,48))}...</div></div>
     <div class="pkt-row"><div class="pkt-meta">NVS[c${i}_epb | dcp | tag] (ECIES Sealed Box + HMAC-SHA256)</div><div class="pkt-hex">CIPHER=${esc(c.docCipherHex.slice(0,48))}... | TAG=${esc(c.hmacTagHex.slice(0,32))}...</div></div>`).join('');
 
   document.getElementById('tblAudit').innerHTML=esp.audits.length===0
-    ? '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:16px;">Belum ada catatan audit.</td></tr>'
+    ? '<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:16px;">No audit events recorded.</td></tr>'
     : esp.audits.map(a=>`<tr><td class="mono-num" style="white-space:nowrap;color:var(--ink-muted);">${esc(a.time)}</td><td><span class="pill ${a.ok?'pill-ok':'pill-err'}">${esc(a.type)}</span></td><td>${esc(a.detail)}</td></tr>`).join('');
 }
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}

@@ -1,5 +1,5 @@
 (* ============================================================================
- * ProVerif Formal Verification Model — TriVault Jalur A (DeVincenzi 2025 pattern)
+ * ProVerif Formal Verification Model — TriVault Track A (DeVincenzi 2025 pattern)
  * Post-Compromise Contained Tri-Band Physical-Layer Zero-Trust Data Vault
  * - Per-Card ECIES Sealed Box At-Rest: K_atrest = kdf_atrest(X25519(e_priv, PK_card), K_nvs_pepper, UID)
  * - RFC 7748 X25519 + Pasini-Vaudenay 3-Move Commit-Before-Reveal
