@@ -632,24 +632,75 @@ inline void computeCardPinHash(const uint8_t pinSalt[8], const char* pin, uint8_
   sha256Final(ctx, outPinHash);
 }
 
-// Per-Tap Challenge-Response PIN Proof (terikat ke tapNonce + PK_C + Commit, anti-replay & anti-hijack):
-// pinProof = SHA-256("PINPROOF" || pinHash[32] || tapNonce[16] || pkClient[32] || commit[32])
+// Per-Tap PIN Proof, sent in Move 3 and keyed by the X25519 shared secret.
+// A passive Wi-Fi eavesdropper never learns K_x25519, so it cannot brute-force
+// the 4-6 digit PIN offline from a captured transcript.
+//   K_pin    = SHA-256("PINKEY" || K_x25519 || R_C || R_S)
+//   pinProof = HMAC-SHA256(K_pin, "PINPROOF" || pinHash || tapNonce || PK_C || PK_S)
 inline void computeCardPinProof(
+  const uint8_t kX25519[32],
+  const uint8_t rc[16],
+  const uint8_t rs[16],
   const uint8_t pinHash[32],
   const uint8_t tapNonce[16],
   const uint8_t pkClient[32],
-  const uint8_t commit[32],
+  const uint8_t pkServer[32],
   uint8_t outProof[32]
 ) {
+  uint8_t kPin[32];
   Sha256Ctx ctx;
   sha256Init(ctx);
-  const char* tag = "PINPROOF";
-  sha256Update(ctx, (const uint8_t*)tag, 8);
-  sha256Update(ctx, pinHash, 32);
-  sha256Update(ctx, tapNonce, 16);
-  sha256Update(ctx, pkClient, 32);
-  sha256Update(ctx, commit, 32);
-  sha256Final(ctx, outProof);
+  sha256Update(ctx, (const uint8_t*)"PINKEY", 6);
+  sha256Update(ctx, kX25519, 32);
+  sha256Update(ctx, rc, 16);
+  sha256Update(ctx, rs, 16);
+  sha256Final(ctx, kPin);
+
+  uint8_t msg[8 + 32 + 16 + 32 + 32];
+  memcpy(msg, "PINPROOF", 8);
+  memcpy(msg + 8, pinHash, 32);
+  memcpy(msg + 40, tapNonce, 16);
+  memcpy(msg + 56, pkClient, 32);
+  memcpy(msg + 88, pkServer, 32);
+  hmacSha256(kPin, msg, sizeof(msg), outProof);
+  secureZero(kPin, sizeof(kPin));
+  secureZero(msg, sizeof(msg));
+}
+
+// Transport integrity (encrypt-then-MAC):
+//   tag = HMAC-SHA256(SHA-256("TMAC" || K_session), nonce || cipher)
+inline void computeTransportTag(
+  const uint8_t kSession[32],
+  const uint8_t nonce[16],
+  const uint8_t* cipher,
+  size_t len,
+  uint8_t outTag[32]
+) {
+  uint8_t kMac[32];
+  Sha256Ctx ctx;
+  sha256Init(ctx);
+  sha256Update(ctx, (const uint8_t*)"TMAC", 4);
+  sha256Update(ctx, kSession, 32);
+  sha256Final(ctx, kMac);
+  uint8_t ipad[64], opad[64];
+  for (int i = 0; i < 32; i++) { ipad[i] = kMac[i] ^ 0x36; opad[i] = kMac[i] ^ 0x5C; }
+  for (int i = 32; i < 64; i++) { ipad[i] = 0x36; opad[i] = 0x5C; }
+  Sha256Ctx inner;
+  sha256Init(inner);
+  sha256Update(inner, ipad, 64);
+  sha256Update(inner, nonce, 16);
+  sha256Update(inner, cipher, len);
+  uint8_t innerHash[32];
+  sha256Final(inner, innerHash);
+  Sha256Ctx outer;
+  sha256Init(outer);
+  sha256Update(outer, opad, 64);
+  sha256Update(outer, innerHash, 32);
+  sha256Final(outer, outTag);
+  secureZero(kMac, sizeof(kMac));
+  secureZero(ipad, sizeof(ipad));
+  secureZero(opad, sizeof(opad));
+  secureZero(innerHash, sizeof(innerHash));
 }
 
 #endif // CRYPTO_TRIBAND_H

@@ -278,9 +278,20 @@ function sha256CtrXor(key, nonce, inputBytes) {
 }
 function randBytes(n) {
   const a = new Uint8Array(n);
-  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
-  else for (let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+  if (!(window.crypto && crypto.getRandomValues)) throw new Error('Secure random generator unavailable');
+  crypto.getRandomValues(a);
   return a;
+}
+function hmacSha256(key, data) {
+  const ipad = new Uint8Array(64).fill(0x36), opad = new Uint8Array(64).fill(0x5c);
+  for (let i = 0; i < key.length; i++) { ipad[i] ^= key[i]; opad[i] ^= key[i]; }
+  return sha256(concatBytes(opad, sha256(concatBytes(ipad, data))));
+}
+function ctEqualBytes(a, b) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
+  return d === 0;
 }
 
 let isTransmitting = false, abortLifiTx = false, pollInFlight = false, pollTimer = null;
@@ -356,23 +367,29 @@ async function startX25519Cbr() {
   try {
     const skC = randBytes(32), pkC = x25519Pub(skC), rc = randBytes(16);
     const commit = sha256(concatBytes(encUtf8('COMMIT'), pkC, rc));
-    const payload = { pkClient: bytesToHex(pkC), commit: bytesToHex(commit) };
-    if (curRequirePin && curTapSalt && curTapNonce) {
-      const pinHash = sha256(concatBytes(encUtf8('CARDPIN'), hexToBytes(curTapSalt), encUtf8(pin)));
-      const pinProof = sha256(concatBytes(encUtf8('PINPROOF'), pinHash, hexToBytes(curTapNonce), pkC, commit));
-      payload.pinProof = bytesToHex(pinProof);
-    }
-
-    const m2 = await apiPost('/api/dh/commit', payload);
+    const m2 = await apiPost('/api/dh/commit', { pkClient: bytesToHex(pkC), commit: bytesToHex(commit) });
     if (!m2.ok) {
-      setLocalUserAlert(m2.msg || 'PIN verification or commit rejected.', 'err', 8000);
+      setLocalUserAlert(m2.msg || 'Commit rejected.', 'err', 8000);
       document.getElementById('cardPinInput').value = '';
       return;
     }
     const pkS = hexToBytes(m2.pkServer), rs = hexToBytes(m2.rs), kX = x25519(skC, pkS);
     if (kX.every(b => b === 0)) { setLocalUserAlert('Invalid X25519 shared key.', 'err', 8000); return; }
-    const m3 = await apiPost('/api/dh/reveal', { rc: bytesToHex(rc) });
-    if (!m3.ok) { setLocalUserAlert(m3.msg || 'Commitment reveal failed.', 'err', 8000); return; }
+
+    // PIN proof is keyed by the X25519 secret, so a passive sniffer cannot brute-force it offline.
+    const reveal = { rc: bytesToHex(rc) };
+    if (curRequirePin && curTapSalt && curTapNonce) {
+      const pinHash = sha256(concatBytes(encUtf8('CARDPIN'), hexToBytes(curTapSalt), encUtf8(pin)));
+      const kPin = sha256(concatBytes(encUtf8('PINKEY'), kX, rc, rs));
+      const pinProof = hmacSha256(kPin, concatBytes(encUtf8('PINPROOF'), pinHash, hexToBytes(curTapNonce), pkC, pkS));
+      reveal.pinProof = bytesToHex(pinProof);
+    }
+    const m3 = await apiPost('/api/dh/reveal', reveal);
+    if (!m3.ok) {
+      setLocalUserAlert(m3.msg || 'PIN verification or commitment reveal failed.', 'err', 8000);
+      document.getElementById('cardPinInput').value = '';
+      return;
+    }
 
     localKx25519 = kX; localRc = rc; localRs = rs;
     const sasDig = sha256(concatBytes(encUtf8('SAS8'), pkC, pkS, rc, rs, encUtf8(m2.uid)));
@@ -496,7 +513,13 @@ async function pollState() {
         lastCipherShown = s.enc.cipher;
         const cardBind = hexToBytes(s.enc.cardBind);
         const kSess = sha256(concatBytes(encUtf8('TRIBAND'), localKx25519, cardBind, localRc, localRs));
-        const plainBytes = sha256CtrXor(kSess, hexToBytes(s.enc.nonce), hexToBytes(s.enc.cipher));
+        const encNonce = hexToBytes(s.enc.nonce), encCipher = hexToBytes(s.enc.cipher);
+        const kMac = sha256(concatBytes(encUtf8('TMAC'), kSess));
+        if (!s.enc.tag || !ctEqualBytes(hmacSha256(kMac, concatBytes(encNonce, encCipher)), hexToBytes(s.enc.tag))) {
+          b3.className = 'band-item';
+          setLocalUserAlert('Payload integrity check failed. Ciphertext was modified in transit.', 'err', 10000);
+        } else {
+        const plainBytes = sha256CtrXor(kSess, encNonce, encCipher);
         const decoded = JSON.parse(new TextDecoder().decode(plainBytes));
         document.getElementById('lblDocTitle').textContent = decoded.title;
         document.getElementById('lblDecSecret').textContent = decoded.body;
@@ -506,6 +529,7 @@ async function pollState() {
           'Cardholder: ' + decoded.owner + ' · EEPROM key rotated to generation #' + decoded.gen + '.';
         document.getElementById('decryptedCard').classList.remove('hidden');
         clearLocalUserAlert();
+        }
       }
     } else {
       b1.className = 'band-item active'; b2.className = 'band-item'; b3.className = 'band-item';
