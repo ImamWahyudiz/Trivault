@@ -1,9 +1,19 @@
 (* ============================================================================
- * ProVerif Formal Verification Model — TriVault Track A (DeVincenzi 2025 pattern)
+ * ProVerif Symbolic Model — TriVault
  * Post-Compromise Contained Tri-Band Physical-Layer Zero-Trust Data Vault
  * - Per-Card ECIES Sealed Box At-Rest: K_atrest = kdf_atrest(X25519(e_priv, PK_card), K_nvs_pepper, UID)
  * - RFC 7748 X25519 + Pasini-Vaudenay 3-Move Commit-Before-Reveal
  * - True Tri-Band Session Key: kdf_triband(K_x25519, cardBind, R_C, R_S)
+ *
+ * Modelling notes (read before quoting any result):
+ * - c_lifi is [private] as the standard abstraction of an AUTHENTICATED out-of-band
+ *   channel (physical proximity). The SAS is not secret in reality; the symbolic
+ *   model cannot capture the 2^-8 guessing probability of an 8-bit SAS.
+ * - c_rfid is [private]: the model assumes the attacker cannot read the card.
+ *   MIFARE Classic (Crypto1) does not meet this in practice.
+ * - The NVS pepper is leaked together with the sealed boxes (flash-dump attacker).
+ * - The PIN factor is not modelled.
+ * Run with: proverif proverif/trivault_protocol.pv
  * ============================================================================ *)
 
 free c_wifi : channel.
@@ -34,7 +44,7 @@ reduc forall m: bitstring, k: key; dec(enc(m, k), k) = m.
 (* Per-Card Secrets & NVS Pepper *)
 free secret_doc_A : bitstring [private].
 free secret_doc_B : bitstring [private].
-free K_nvs_pepper : share [private].
+free K_nvs_pepper : share.   (* stored in NVS: public to a flash-dump attacker *)
 free uid_A        : bitstring.
 free uid_B        : bitstring.
 
@@ -101,7 +111,6 @@ let ClientPhone(uid: bitstring) =
   out(c_wifi, r_c);
 
   let sas_tx = h_sas(pk_c, pk_s, r_c, r_s, uid) in
-  out(c_wifi, sas_tx);
   out(c_lifi, sas_tx);
 
   in(c_wifi, (cb: bitstring, ct: bitstring));
@@ -123,7 +132,7 @@ process
   let ct_B = enc(secret_doc_B, k_rest_B) in let tag_B = hmac(k_rest_B, ct_B) in
 
   (* Post-Compromise Flash Dump Leak: attacker gets both Sealed Boxes from NVS *)
-  out(c_wifi, (e_pub_A, ct_A, tag_A, e_pub_B, ct_B, tag_B));
+  out(c_wifi, (e_pub_A, ct_A, tag_A, e_pub_B, ct_B, tag_B, K_nvs_pepper));
   (
     !PhysicalCard(uid_A, k_card_A, sk_card_A) |
     !PhysicalCard(uid_B, k_card_B, sk_card_B) |

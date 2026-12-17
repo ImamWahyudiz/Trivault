@@ -234,14 +234,14 @@ footer {
       <div>
         <div class="card-tag">Factor 2 · Knowledge</div>
         <h3>Per-Card PIN Proof</h3>
-        <p>Salted SHA-256 verifier bound to single-use tap nonce and X25519 commitment. One wrong attempt aborts the session; identity stays hidden until unlock.</p>
+        <p>Salted SHA-256 verifier, proven with an HMAC keyed by the X25519 secret so sniffed traffic cannot be brute-forced. One wrong attempt aborts the session; identity stays hidden until unlock.</p>
       </div>
     </div>
     <div class="card">
       <div>
         <div class="card-tag">Band 2 · 2.4 GHz</div>
         <h3>X25519 CBR &amp; Portals</h3>
-        <p>Constant-time RFC 7748 X25519 with 3-move Commit-Before-Reveal, SHA-256-CTR transport encryption, and isolated User (/), Admin (/admin), and Tracker (/tracker) routes.</p>
+        <p>Constant-time RFC 7748 X25519 with 3-move Commit-Before-Reveal, SHA-256-CTR + HMAC transport encryption, and isolated User (/), Admin (/admin), and Tracker (/tracker) routes.</p>
       </div>
     </div>
     <div class="card">

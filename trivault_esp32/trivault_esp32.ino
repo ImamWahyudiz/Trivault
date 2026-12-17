@@ -163,6 +163,7 @@ String  sessionPlainDocVolatile;
 String  encNonceHex;
 String  encCipherHex;
 String  revealedCardBindHex;
+String  encTagHex;
 
 // -------------------- BUZZER NON-BLOCKING UNIVERSAL --------------------
 struct BeepStep { uint16_t onMs; uint16_t offMs; };
@@ -330,6 +331,7 @@ void triggerAlarm(const String& type, const String& detail, AlertScope scope = S
   encNonceHex = "";
   encCipherHex = "";
   revealedCardBindHex = "";
+  encTagHex = "";
   String fullMsg = type + ": " + detail;
   if (scope == SCOPE_ADMIN) {
     setAdminAlert(fullMsg, 12000);
@@ -814,6 +816,7 @@ void pollRfid(uint32_t nowMs) {
   encNonceHex = "";
   encCipherHex = "";
   revealedCardBindHex = "";
+  encTagHex = "";
   setUserAlert("");
   nodeMode = MODE_WAIT_COMMIT;
   modeUntilMs = nowMs + 45000;
@@ -853,6 +856,11 @@ void finalizeUnlockedPayload() {
   uint8_t* cipherBuf = (uint8_t*)malloc(len);
   if (cipherBuf) {
     sha256CtrXor(kSession, nonce, (const uint8_t*)plainJson.c_str(), cipherBuf, len);
+    uint8_t tTag[32];
+    computeTransportTag(kSession, nonce, cipherBuf, len, tTag);
+    char tHex[65];
+    bytesToHex(tTag, 32, tHex);
+    encTagHex = String(tHex);
     char nHex[33];
     bytesToHex(nonce, 16, nHex);
     encNonceHex = String(nHex);
@@ -949,22 +957,6 @@ void handleDhCommit() {
     return;
   }
 
-  // Per-Card PIN Challenge-Response (single wrong attempt aborts session & requires re-tap)
-  if (cards[activeCardIdx].hasPin) {
-    String pinProofHex = server.arg("pinProof");
-    pinProofHex.trim(); pinProofHex.toUpperCase();
-    uint8_t candPinProof[32], expectedPinProof[32];
-    bool validFormat = hexToBytes(pinProofHex.c_str(), candPinProof, 32);
-    if (validFormat) {
-      computeCardPinProof(cards[activeCardIdx].pinHash, sessionTapNonce, candPkClient, candCommit, expectedPinProof);
-    }
-    if (!validFormat || !ctEqual(candPinProof, expectedPinProof, 32)) {
-      triggerAlarm("Invalid Card PIN", "Incorrect card PIN. Session aborted; tap the card again.", SCOPE_USER);
-      sendJson(403, "{\"ok\":false,\"msg\":\"Incorrect card PIN. Session aborted; tap the card again.\"}");
-      return;
-    }
-  }
-
   memcpy(sessionPkClient, candPkClient, 32);
   memcpy(sessionCommit, candCommit, 32);
 
@@ -983,11 +975,11 @@ void handleDhCommit() {
   bytesToHex(sessionPkServer, 32, pkSHex);
   bytesToHex(sessionRs, 16, rsHex);
 
-  addSniffPacket("CLIENT -> ESP32", "MOVE 1: X25519 PK_C + COMMIT + PINPROOF", "PK_C=" + pkHex.substring(0, 32) + "... | H=" + cmHex.substring(0, 32) + "...");
+  addSniffPacket("CLIENT -> ESP32", "MOVE 1: X25519 PK_C + COMMIT", "PK_C=" + pkHex.substring(0, 32) + "... | H=" + cmHex.substring(0, 32) + "...");
   addSniffPacket("ESP32 -> CLIENT", "MOVE 2: X25519 PK_S + R_S", "PK_S=" + String(pkSHex).substring(0, 32) + "... | R_S=" + String(rsHex));
 
   nodeMode = MODE_WAIT_REVEAL;
-  modeUntilMs = millis() + 20000;
+  modeUntilMs = millis() + 10000;   // a real client reveals right after Move 2
   sendJson(200, "{\"ok\":true,\"pkServer\":\"" + String(pkSHex) + "\",\"rs\":\"" + String(rsHex) + "\",\"uid\":\"" + jsonEsc(cards[activeCardIdx].uid) + "\"}");
 }
 
@@ -1010,8 +1002,28 @@ void handleDhReveal() {
     return;
   }
 
+  // Per-Card PIN proof, keyed by K_x25519 so a passive sniffer cannot brute-force it offline.
+  // A single wrong attempt aborts the session and requires a fresh physical tap.
+  if (cards[activeCardIdx].hasPin) {
+    String pinProofHex = server.arg("pinProof");
+    pinProofHex.trim(); pinProofHex.toUpperCase();
+    uint8_t candPinProof[32], expectedPinProof[32];
+    bool validFormat = hexToBytes(pinProofHex.c_str(), candPinProof, 32);
+    if (validFormat) {
+      computeCardPinProof(sessionKx25519, sessionRc, sessionRs, cards[activeCardIdx].pinHash,
+                          sessionTapNonce, sessionPkClient, sessionPkServer, expectedPinProof);
+    }
+    bool pinOk = validFormat && ctEqual(candPinProof, expectedPinProof, 32);
+    secureZero(expectedPinProof, sizeof(expectedPinProof));
+    if (!pinOk) {
+      triggerAlarm("Invalid Card PIN", "Incorrect card PIN. Session aborted; tap the card again.", SCOPE_USER);
+      sendJson(403, "{\"ok\":false,\"msg\":\"Incorrect card PIN. Session aborted; tap the card again.\"}");
+      return;
+    }
+  }
+
   uint8_t sas8 = computeCommittedSas8(sessionPkClient, sessionPkServer, sessionRc, sessionRs, cards[activeCardIdx].uid.c_str());
-  addSniffPacket("CLIENT -> ESP32", "MOVE 3: REVEAL R_C", "R_C=" + rcHex + " (SAS_8 NEVER TRANSMITTED OVER WI-FI)");
+  addSniffPacket("CLIENT -> ESP32", "MOVE 3: REVEAL R_C + PINPROOF", "R_C=" + rcHex + " (SAS_8 NEVER TRANSMITTED OVER WI-FI)");
 
   lifi.arm(sas8, millis(), 25000, readLdrBright());
   nodeMode = MODE_WAIT_LIFI;
@@ -1056,7 +1068,7 @@ void handleState() {
   }
 
   if (nodeMode == MODE_UNLOCKED && encCipherHex.length() > 0) {
-    json += "\"enc\":{\"nonce\":\"" + encNonceHex + "\",\"cipher\":\"" + encCipherHex + "\",\"cardBind\":\"" + revealedCardBindHex + "\"},";
+    json += "\"enc\":{\"nonce\":\"" + encNonceHex + "\",\"cipher\":\"" + encCipherHex + "\",\"tag\":\"" + encTagHex + "\",\"cardBind\":\"" + revealedCardBindHex + "\"},";
   }
 
   json += "\"packets\":[";
